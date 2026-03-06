@@ -144,3 +144,29 @@ def test_find_by_name(tools):
         os.remove(os.path.join(dummy_dir, "nano_awesome_ui.py"))
         os.remove(os.path.join(dummy_dir, ".hidden_script.sh"))
         os.rmdir(dummy_dir)
+
+def test_update_task_plan(tools):
+    import os
+    res1 = tools.update_task_plan(
+        title="Test Project",
+        description="A dummy test for planning",
+        steps=[
+            {"id": "1", "title": "Setup", "status": "completed"},
+            {"id": "2", "title": "Implement", "status": "in_progress"},
+            {"id": "3", "title": "Testing", "status": "pending"}
+        ]
+    )
+    assert "Successfully updated task plan at" in res1
+    
+    task_file_path = os.path.join(tools.workspace_root, ".nano", "agent_task.md")
+    assert os.path.exists(task_file_path)
+    
+    with open(task_file_path, "r", encoding="utf-8") as f:
+        content = f.read()
+        assert "Test Project" in content
+        assert "A dummy test for planning" in content
+        assert "[x] **Step 1**: Setup (completed)" in content
+        assert "[-] **Step 2**: Implement (in_progress)" in content
+        assert "[ ] **Step 3**: Testing (pending)" in content
+        
+    os.remove(task_file_path)

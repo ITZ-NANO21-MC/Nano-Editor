@@ -31,8 +31,8 @@ Estas son las funciones que el LLM podrá invocar mediante JSON. Cada una requie
 No son herramientas aisladas, sino cambios en cómo la IA procesa la información.
 
 *   **Bucle de Pensamiento (CoT - Chain of Thought)**: La IA debe generar una sección de "Pensamiento" antes de cada acción para razonar el *porqué* de lo que va a hacer.
-*   **Gestión de Tareas Complejas**: Capacidad de dividir un requerimiento de usuario ("Crea un Dashboard") en sub-tareas (Crear modelo, crear vista, añadir estilos, testear).
-*   **Memoria de Sesión de Tarea**: Un archivo de estado (ej. `task.md`) donde el agente anota qué ha hecho y qué falta por hacer.
+*   [x] **Gestión de Tareas Complejas**: Capacidad de dividir un requerimiento de usuario en sub-tareas mediante la herramienta `update_task_plan`.
+*   [x] **Memoria de Sesión de Tarea**: El agente usa `.nano/agent_task.md` para anotar qué ha hecho y qué falta por hacer.
 
 ---
 

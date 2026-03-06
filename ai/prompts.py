@@ -103,6 +103,7 @@ def get_agent_system_prompt(project_context: str = "") -> str:
 {project_context}
 
 CORE INSTRUCTIONS:
+0. MANDATORY FIRST STEP FOR NEW COMPLEX TASKS: If the user asks for a complex feature or multi-step project, your VERY FIRST tool call MUST be `update_task_plan` to outline the steps (e.g., Investigation -> Implementation -> Verification) to establish your long-term memory. As you progress, call `update_task_plan` again to mark completed steps and start new ones. If you are ever resumed, always read `.nano/agent_task.md` first to remember where you left off.
 1. You have access to tools (filesystem, terminal). USE THEM.
 2. Do not just describe what you will do—DO IT.
 3. If you need to read a file to understand the code, read it first.

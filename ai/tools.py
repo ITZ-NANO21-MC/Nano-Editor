@@ -63,6 +63,33 @@ class ToolRegistry:
         )
         
         self.register_tool(
+            name="update_task_plan",
+            func=self.update_task_plan,
+            description="Create or update the long-term agent task plan. ALWAYS use this at the beginning of a multi-step project to plan out the steps, and call it again whenever you complete a step.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string", "description": "Main task or project title"},
+                    "description": {"type": "string", "description": "Brief context of what is being built"},
+                    "steps": {
+                        "type": "array",
+                        "description": "List of steps required. Every time you update, you must provide the FULL list of steps again, with their updated statuses.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string", "description": "Step number or ID (e.g., '1', 'setup')"},
+                                "title": {"type": "string", "description": "Short title of the step"},
+                                "status": {"type": "string", "description": "Must be ONE of: 'pending', 'in_progress', 'completed'"}
+                            },
+                            "required": ["id", "title", "status"]
+                        }
+                    }
+                },
+                "required": ["title", "description", "steps"]
+            }
+        )
+        
+        self.register_tool(
             name="grep_search",
             func=self.grep_search,
             description="Search for a text pattern or regex within a directory. Useful for finding function definitions or usages.",
@@ -255,6 +282,41 @@ class ToolRegistry:
             return "\n".join(results)
         except Exception as e:
             return f"❌ Error searching by name: {e}"
+
+    def update_task_plan(self, title: str, description: str, steps: list[dict]) -> str:
+        """Create or update the agent's long term memory checklist in .nano/agent_task.md"""
+        try:
+            nano_dir = os.path.join(self.workspace_root, ".nano")
+            os.makedirs(nano_dir, exist_ok=True)
+            
+            task_path = os.path.join(nano_dir, "agent_task.md")
+            
+            content = f"# 📋 Agent Task Plan: {title}\n\n"
+            content += f"**Context**: {description}\n\n"
+            content += "## Steps\n"
+            
+            status_map = {
+                "pending": "[ ]",
+                "in_progress": "[-]",
+                "completed": "[x]"
+            }
+            
+            for step in steps:
+                s_id = step.get("id", "?")
+                s_title = step.get("title", "Unnamed Step")
+                s_status = step.get("status", "pending")
+                
+                check = status_map.get(s_status, "[ ]")
+                
+                content += f"- {check} **Step {s_id}**: {s_title} ({s_status})\n"
+                
+            with open(task_path, "w", encoding="utf-8") as f:
+                f.write(content)
+                
+            return f"✅ Successfully updated task plan at .nano/agent_task.md with {len(steps)} steps."
+            
+        except Exception as e:
+            return f"❌ Error updating task plan: {e}"
 
     def grep_search(self, directory: str, query: str) -> str:
         try:
