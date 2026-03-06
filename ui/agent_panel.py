@@ -130,6 +130,7 @@ class AgentPanel(customtkinter.CTkFrame):
             dialog.geometry("450x300")
             dialog.attributes("-topmost", True)
             dialog.transient(self.winfo_toplevel())
+            dialog.wait_visibility() # Ensure window is visible before grabbing focus
             dialog.grab_set() # Make modal
             
             # Content
