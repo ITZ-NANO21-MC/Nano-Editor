@@ -530,12 +530,28 @@ class SettingsPanel(ctk.CTkFrame):
         self.style_var = ctk.StringVar(value="monokai")
         
         self.providers = {
-            "Gemini": ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash-exp", "gemini-1.5-flash", "gemini-1.5-pro"],
-            "OpenAI": ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"],
-            "Anthropic": ["claude-3-5-sonnet", "claude-3-5-haiku", "claude-3-opus", "claude-3-sonnet"],
-            "DeepSeek": ["deepseek-chat", "deepseek-coder"],
-            "Groq": ["llama-3.1-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768"],
-            "Ollama": ["llama3", "mistral", "codellama"]
+            "Gemini": [
+                "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash",
+                "gemini-2.5-flash-lite", "gemini-1.5-pro", "gemini-1.5-flash"
+            ],
+            "OpenAI": [
+                "gpt-4o", "gpt-4o-mini", "o3-mini", "o1-mini", "gpt-4-turbo", "gpt-3.5-turbo"
+            ],
+            "Anthropic": [
+                "claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022",
+                "claude-3-5-haiku-20241022", "claude-3-opus-20240229"
+            ],
+            "DeepSeek": [
+                "deepseek-reasoner", "deepseek-chat", "deepseek-coder"
+            ],
+            "Groq": [
+                "llama-3.3-70b-versatile", "llama-3.1-8b-instant",
+                "groq/compound", "meta-llama/llama-4-maverick-17b-128e-instruct",
+                "meta-llama/llama-guard-4-12b", "qwen/qwen3-32b"
+            ],
+            "Ollama": [
+                "llama3.2", "qwen2.5:14b", "deepseek-coder-v2", "mistral"
+            ]
         }
         
         from config import config
@@ -592,13 +608,18 @@ class SettingsPanel(ctk.CTkFrame):
         provider = self.provider_var.get()
         prefix = provider.lower()
         
-        if prefix == "openai":
-             full_model = f"{prefix}/{choice}"
-        elif prefix == "gemini":
-             if not choice.startswith("gemini/"):
-                full_model = f"{prefix}/{choice}"
-             else:
-                full_model = choice
+        if choice.startswith(f"{prefix}/"):
+            full_model = choice
+        elif "/" in choice and not choice.startswith("models/"):
+            # If it already has a provider prefix, but it's not the same prefix
+            # e.g., 'groq/compound' chosen under Groq provider or 'qwen/qwen3-32b'
+            # LiteLLM needs the specific provider prefix. We'll strip any existing 
+            # routing prefixes if it's identical to the litellm provider.
+            # But the simplest is just let litellm handle it if it already has a '/'.
+            full_model = f"{prefix}/{choice}"
+            # Clean up groq/groq/...
+            if full_model.startswith("groq/groq/"):
+                full_model = full_model.replace("groq/groq/", "groq/")
         else:
              full_model = f"{prefix}/{choice}"
 
