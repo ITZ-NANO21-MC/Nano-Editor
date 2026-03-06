@@ -8,17 +8,17 @@ Para que Nano-Editor funcione como un agente autónomo (estilo Antigravity), se 
 Estas son las funciones que el LLM podrá invocar mediante JSON. Cada una requiere un "Handler" en el backend de Nano-Editor.
 
 ### 📂 Gestión de Archivos y Sistema
-*   **`view_file(path, start_line, end_line)`**: Permite a la IA leer fragmentos específicos de código.
-*   **`list_dir(path)`**: Explorar la estructura de carpetas.
-*   **`write_to_file(path, content)`**: Crear archivos nuevos con código generado.
-*   **`replace_file_content(path, target_text, replacement_text)`**: Realizar ediciones precisas en archivos existentes sin reescribirlos enteros.
-*   **`find_by_name(pattern)`**: Buscar archivos por nombre en todo el workspace.
-*   **`grep_search(query)`**: Buscar texto dentro de los archivos (usando el `ripgrep` propuesto en la estrategia de optimización).
+*   [x] **`view_file(path, start_line, end_line)`**: Implementado como `fs_read_file` (lee archivo completo).
+*   [x] **`list_dir(path)`**: Explorar la estructura de carpetas.
+*   [x] **`write_to_file(path, content)`**: Crear archivos nuevos con código generado (implementado como `fs_write_file`).
+*   [x] **`replace_file_content(path, target_text, replacement_text)`**: Realizar ediciones precisas en archivos existentes sin reescribirlos enteros.
+*   [ ] **`find_by_name(pattern)`**: Buscar archivos por nombre en todo el workspace.
+*   [x] **`grep_search(query)`**: Buscar texto dentro de los archivos.
 
 ### 🖥️ Ejecución y Control
-*   **`run_command(command)`**: Ejecutar comandos en la terminal integrada (ej. `pytest`, `npm start`, `python script.py`).
-*   **`command_status(command_id)`**: Consultar si un comando de larga duración ya terminó y ver su salida.
-*   **`send_command_input(command_id, input)`**: Interactuar con procesos que piden datos (como el `input()` de Python).
+*   [x] **`run_command(command)`**: Ejecutar comandos en la terminal integrada (ej. `pytest`, `npm start`, `python script.py`). Ahora de forma asíncrona.
+*   [x] **`command_status(command_id)`**: Consultar si un comando de larga duración ya terminó y ver su salida acumulada sin bloquear al agente.
+*   [x] **`send_command_input(command_id, input)`**: Interactuar con procesos que piden datos (como confirmar [y/N] o insertar nombres).
 
 ### 🌐 Investigación y Visión
 *   **`search_web(query)`**: Buscar soluciones en Google/StackOverflow/Docs.

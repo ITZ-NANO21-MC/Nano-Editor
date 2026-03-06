@@ -17,6 +17,7 @@ class AISecurityManager:
         self.unsafe_tools = {
             "fs_write_file",
             "terminal_run",
+            "send_command_input",
             "fs_create_file",
             "fs_delete_file",
             "replace_file_content"

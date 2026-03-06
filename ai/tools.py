@@ -5,6 +5,8 @@ Defines the tools (functions) that the AI Agent can execute.
 import os
 import subprocess
 import json
+import uuid
+import threading
 from typing import Dict, Any, List, Callable, Optional
 from config import config
 from logger import logger
@@ -16,6 +18,8 @@ class ToolRegistry:
         self._tools: Dict[str, Callable] = {}
         self._schemas: List[Dict[str, Any]] = []
         self.workspace_root: str = os.getcwd()
+        self.active_processes: Dict[str, subprocess.Popen] = {}
+        self.process_outputs: Dict[str, str] = {}
         
         # Register basic tools
         self.register_tool(
@@ -90,13 +94,40 @@ class ToolRegistry:
         self.register_tool(
             name="terminal_run",
             func=self.terminal_run,
-            description="Run a shell command and get output.",
+            description="Run a shell command asynchronously in the background. Returns a command_id immediately.",
             parameters={
                 "type": "object",
                 "properties": {
                     "command": {"type": "string", "description": "Shell command to execute"}
                 },
                 "required": ["command"]
+            }
+        )
+        
+        self.register_tool(
+            name="command_status",
+            func=self.command_status,
+            description="Get the status and cumulative output of a background command using its command_id.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "command_id": {"type": "string", "description": "The ID of the command"}
+                },
+                "required": ["command_id"]
+            }
+        )
+        
+        self.register_tool(
+            name="send_command_input",
+            func=self.send_command_input,
+            description="Send text input (stdin) to a running background command.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "command_id": {"type": "string", "description": "The ID of the command"},
+                    "input_text": {"type": "string", "description": "The text to write, ending with a newline if executing."}
+                },
+                "required": ["command_id", "input_text"]
             }
         )
 
@@ -253,30 +284,85 @@ class ToolRegistry:
         except Exception as e:
             return f"❌ Error writing file: {e}"
 
+    def _read_process_output(self, proc: subprocess.Popen, cmd_id: str):
+        """Background thread to capture process output without blocking."""
+        def read_stream(stream):
+            for line in iter(stream.readline, ''):
+                if not line: break
+                self.process_outputs[cmd_id] += line
+        
+        # Start threads to read stdout and stderr
+        t1 = threading.Thread(target=read_stream, args=(proc.stdout,), daemon=True)
+        t2 = threading.Thread(target=read_stream, args=(proc.stderr,), daemon=True)
+        t1.start()
+        t2.start()
+        
+        proc.wait()
+        
+        # Ensure we capture everything
+        t1.join()
+        t2.join()
+
     def terminal_run(self, command: str) -> str:
         try:
-            # TODO: Integrate with TerminalPanel for real-time output
-            # For now, use subprocess
-            result = subprocess.run(
+            cmd_id = str(uuid.uuid4())[:8]
+            self.process_outputs[cmd_id] = ""
+            
+            proc = subprocess.Popen(
                 command, 
                 shell=True, 
-                capture_output=True, 
-                text=True, 
-                timeout=30
+                cwd=self.workspace_root,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, 
+                stderr=subprocess.PIPE, 
+                text=True,
+                bufsize=1, # Line buffered
+                universal_newlines=True
             )
-            stdout = result.stdout.strip()
-            stderr = result.stderr.strip()
             
-            output = ""
-            if stdout:
-                output += f"STDOUT:\n{stdout}\n"
-            if stderr:
-                output += f"STDERR:\n{stderr}\n"
-            if not output:
-                output = "(No output)"
-                
-            return output
-        except subprocess.TimeoutExpired:
-            return "❌ Error: Command timed out (30s limit)."
+            self.active_processes[cmd_id] = proc
+            
+            # Start a background listener so we don't block
+            threading.Thread(target=self._read_process_output, args=(proc, cmd_id), daemon=True).start()
+            
+            return f"✅ Command started in background. ID: {cmd_id}\nUse 'command_status' with this ID to read output."
+            
         except Exception as e:
             return f"❌ Error running command: {e}"
+
+    def command_status(self, command_id: str) -> str:
+        if command_id not in self.active_processes:
+            return f"❌ Error: No such command ID: {command_id}"
+            
+        proc = self.active_processes[command_id]
+        output = self.process_outputs.get(command_id, "")
+        status = "RUNNING" if proc.poll() is None else "DONE"
+        
+        res = f"Status: {status}\nOutput:\n{output}"
+        
+        # Cap extremely long outputs
+        if len(res) > 20000:
+             res = res[:10000] + "\n\n... [OUTPUT TRUNCATED] ...\n\n" + res[-10000:]
+             
+        return res
+
+    def send_command_input(self, command_id: str, input_text: str) -> str:
+        if command_id not in self.active_processes:
+            return f"❌ Error: No such command ID: {command_id}"
+            
+        proc = self.active_processes[command_id]
+        
+        if proc.poll() is not None:
+             return f"❌ Error: Process {command_id} is already finished."
+             
+        try:
+            if proc.stdin:
+                proc.stdin.write(input_text)
+                proc.stdin.flush()
+                # Also echo the input visually in output
+                self.process_outputs[command_id] += f"> {input_text}"
+                return f"✅ Input sent to {command_id}"
+            else:
+                return f"❌ Error: Process {command_id} stdin is not writable."
+        except Exception as e:
+            return f"❌ Error sending input: {e}"

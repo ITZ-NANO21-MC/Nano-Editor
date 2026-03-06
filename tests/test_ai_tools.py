@@ -75,3 +75,43 @@ def test_replace_file_content_not_found(tools, temp_workspace):
     res = tools.replace_file_content(target_file, "foo", "bar") # "foo" appears twice now
     assert "❌ Error" in res
     assert "multiple times" in res
+
+def test_terminal_run_async(tools):
+    # Run a simple echo command
+    res = tools.terminal_run("echo 'hello async world'")
+    assert "✅" in res
+    assert "ID:" in res
+    
+    # Extract ID
+    cmd_id = res.split("ID: ")[1].split("\n")[0].strip()
+    assert len(cmd_id) == 8
+    
+    # Check status
+    import time
+    time.sleep(0.2) # Let it finish
+    status_res = tools.command_status(cmd_id)
+    assert "Status: DONE" in status_res
+    assert "hello async world" in status_res
+
+def test_send_command_input(tools):
+    # Run a python script that waits for input
+    script = 'import sys; name = input(); print(f"Hello {name}")'
+    res = tools.terminal_run(f'python3 -c \'{script}\'')
+    
+    cmd_id = res.split("ID: ")[1].split("\n")[0].strip()
+    
+    import time
+    time.sleep(0.5) 
+    # process should be RUNNING and waiting
+    status1 = tools.command_status(cmd_id)
+    assert "Status: RUNNING" in status1
+    
+    # Send input
+    input_res = tools.send_command_input(cmd_id, "Nano\n")
+    assert "✅ Input sent" in input_res
+    
+    time.sleep(0.5)
+    # process should be DONE now
+    status2 = tools.command_status(cmd_id)
+    assert "Status: DONE" in status2
+    assert "Hello Nano" in status2
