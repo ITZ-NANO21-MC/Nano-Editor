@@ -12,7 +12,7 @@ Estas son las funciones que el LLM podrá invocar mediante JSON. Cada una requie
 *   [x] **`list_dir(path)`**: Explorar la estructura de carpetas.
 *   [x] **`write_to_file(path, content)`**: Crear archivos nuevos con código generado (implementado como `fs_write_file`).
 *   [x] **`replace_file_content(path, target_text, replacement_text)`**: Realizar ediciones precisas en archivos existentes sin reescribirlos enteros.
-*   [ ] **`find_by_name(pattern)`**: Buscar archivos por nombre en todo el workspace.
+*   [x] **`find_by_name(pattern)`**: Buscar archivos por nombre en todo el workspace.
 *   [x] **`grep_search(query)`**: Buscar texto dentro de los archivos.
 
 ### 🖥️ Ejecución y Control

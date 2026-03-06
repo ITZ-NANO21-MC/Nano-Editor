@@ -7,6 +7,7 @@ import subprocess
 import json
 import uuid
 import threading
+import fnmatch
 from typing import Dict, Any, List, Callable, Optional
 from config import config
 from logger import logger
@@ -45,6 +46,19 @@ class ToolRegistry:
                     "path": {"type": "string", "description": "Absolute path to the directory"}
                 },
                 "required": ["path"]
+            }
+        )
+        
+        self.register_tool(
+            name="find_by_name",
+            func=self.find_by_name,
+            description="Robustly search for files or directories by name matching a glob pattern (e.g., '*.py', '*auth*') within the workspace.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "pattern": {"type": "string", "description": "Glob pattern to match file names"}
+                },
+                "required": ["pattern"]
             }
         )
         
@@ -198,6 +212,49 @@ class ToolRegistry:
             return "\n".join(output)
         except Exception as e:
             return f"❌ Error listing directory: {e}"
+
+    def find_by_name(self, pattern: str) -> str:
+        """Search for files in the workspace matching a glob pattern."""
+        try:
+            results = []
+            max_results = 100
+            
+            # Common ignore dirs to speed up searches
+            ignore_dirs = {'.git', '__pycache__', 'node_modules', 'venv', 'env', '.pytest_cache'}
+            
+            for root, dirs, files in os.walk(self.workspace_root):
+                # Prune ignored directories
+                dirs[:] = [d for d in dirs if d not in ignore_dirs]
+                
+                # Check files
+                for filename in files:
+                    if fnmatch.fnmatch(filename, pattern):
+                        # Construct a clean path relative to the workspace
+                        full_path = os.path.join(root, filename)
+                        rel_path = os.path.relpath(full_path, self.workspace_root)
+                        results.append(f"<FILE> {rel_path}")
+                        
+                        if len(results) >= max_results:
+                            results.append(f"... (Truncated to first {max_results} results)")
+                            return "\n".join(results)
+                            
+                # Check directories themselves if someone searches for a dirname
+                for dirname in dirs:
+                    if fnmatch.fnmatch(dirname, pattern):
+                        full_path = os.path.join(root, dirname)
+                        rel_path = os.path.relpath(full_path, self.workspace_root)
+                        results.append(f"<DIR> {rel_path}")
+                        
+                        if len(results) >= max_results:
+                            results.append(f"... (Truncated to first {max_results} results)")
+                            return "\n".join(results)
+                            
+            if not results:
+                return f"No files found matching pattern '{pattern}'"
+                
+            return "\n".join(results)
+        except Exception as e:
+            return f"❌ Error searching by name: {e}"
 
     def grep_search(self, directory: str, query: str) -> str:
         try:

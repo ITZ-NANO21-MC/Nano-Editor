@@ -115,3 +115,32 @@ def test_send_command_input(tools):
     status2 = tools.command_status(cmd_id)
     assert "Status: DONE" in status2
     assert "Hello Nano" in status2
+
+def test_find_by_name(tools):
+    import os
+    # Create some dummy files in CWD specifically for finding
+    dummy_dir = "test_find_dummy_dir"
+    os.makedirs(dummy_dir, exist_ok=True)
+    with open(os.path.join(dummy_dir, "nano_awesome_script.py"), "w") as f:
+        f.write("# dummy")
+    with open(os.path.join(dummy_dir, "nano_awesome_ui.py"), "w") as f:
+        f.write("# dummy")
+    with open(os.path.join(dummy_dir, ".hidden_script.sh"), "w") as f:
+        f.write("# dummy")
+        
+    try:
+        # Test standard pattern
+        res1 = tools.find_by_name("nano_awesome_*.py")
+        assert "nano_awesome_script.py" in res1
+        assert "nano_awesome_ui.py" in res1
+        
+        # Test no matches
+        res2 = tools.find_by_name("nonexistent_pattern_12345.xyz")
+        assert "No files found matching pattern" in res2
+        
+    finally:
+        # Cleanup
+        os.remove(os.path.join(dummy_dir, "nano_awesome_script.py"))
+        os.remove(os.path.join(dummy_dir, "nano_awesome_ui.py"))
+        os.remove(os.path.join(dummy_dir, ".hidden_script.sh"))
+        os.rmdir(dummy_dir)
