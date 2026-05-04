@@ -11,6 +11,8 @@ NanoEditor integra una IA avanzada con capacidades agénticas que puede razonar 
 - [x] **Limpieza Automática:** El código generado se limpia de etiquetas Markdown para inserción directa.
 - [x] **Optimización de Código:** Comando dedicado para mejorar el fragmento seleccionado.
 - [x] **AI Code Completion:** Sugerencias de código en línea tipo "Ghost Text" mientras escribes.
+- [x] **Interfaz de Supervisión (Human-in-the-Loop):** Popup visual de `[ Aprobar / Rechazar ]` para herramientas sensibles (`fs_write_file`, `replace_file_content`, `terminal_run`) protegiendo el código.
+- [x] **Toolbelt Avanzado:** Herramientas implementadas `grep_search` (búsqueda recursiva), `replace_file_content` (reemplazo preciso) y `list_dir` (exploración).
 
 ## 🛠️ Próximos Pasos (Pendiente)
 - [ ] **Auto-Bug Detection:** Escaneo en segundo plano para detectar errores potenciales con IA.

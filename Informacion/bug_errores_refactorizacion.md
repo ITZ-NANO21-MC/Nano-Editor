@@ -1,7 +1,7 @@
 # 🐛 Bugs y Errores Pendientes de Refactorización
 
-**Fecha de detección:** 2026-02-22  
-**Estado:** Pendiente (resolver después de completar la migración de directorios)
+**Última actualización:** 2026-05-04  
+**Estado:** En Proceso de Resolución (v4.0.1)
 
 ---
 
@@ -40,7 +40,7 @@ Un widget de `customtkinter` intenta crear un pixmap (buffer gráfico) con dimen
 ### Solución Propuesta
 - [ ] Buscar todos los usos de `tksvg.SvgImage` y convertirlos a `CTkImage`
 - [ ] Agregar validación de dimensiones mínimas (>0) antes de crear pixmaps
-- [ ] Investigar qué widget específico causa el crash con logs de depuración
+- [x] **Confirmado:** El error se origina en `ui/sidebar.py:L78` al usar `icon_to_image` sin envoltorio `CTkImage`.
 
 ---
 
@@ -88,3 +88,45 @@ La herramienta `terminal_run` se registra dos veces durante la inicialización. 
 ### Solución Propuesta
 - [ ] Identificar dónde se llama `register_tool("terminal_run", ...)` por segunda vez
 - [ ] Eliminar el registro duplicado
+- [ ] **Nota:** Investigar si `AIAgent` y `AIAssistant` instancian `ToolRegistry` por separado.
+
+---
+
+## Bug 4: Grep Search Silencioso (UnicodeDecodeError)
+
+**Severidad:** 🟡 Media  
+**Componente:** AI / Tools (`ai/tools.py`)
+
+### Descripción
+El método `grep_search` captura excepciones de decodificación de forma silenciosa (`pass`). Esto hace que el agente crea que no hay resultados en archivos que tengan caracteres especiales o codificaciones mixtas, en lugar de intentar una lectura binaria o reportar el error de codificación.
+
+### Solución Propuesta
+- [ ] Implementar detección de codificación (chardet) o usar `errors='ignore'` en la apertura de archivos.
+- [ ] Notificar al agente si un archivo fue omitido por errores de lectura.
+
+---
+
+## Bug 5: Desincronización de Directorio de Trabajo (CWD)
+
+**Severidad:** 🟡 Media  
+**Componente:** Terminal / Agent Tools
+
+### Descripción
+Cuando el usuario ejecuta comandos `cd` en la terminal integrada, el `workspace_root` de las herramientas de IA (File System Tools) no se actualiza automáticamente. Esto provoca que el agente intente leer o escribir archivos en rutas que ya no coinciden con la ubicación actual del usuario en la terminal.
+
+### Solución Propuesta
+- [ ] Sincronizar el estado del directorio entre el proceso de la terminal y el `ToolRegistry` a través del `EventBus`.
+
+---
+
+## Bug 6: Fallo de `replace_file_content` por Indentación Hallucinada
+
+**Severidad:** 🟡 Media  
+**Componente:** AI / Tools (`ai/tools.py`)
+
+### Descripción
+La herramienta de reemplazo exige una coincidencia exacta del bloque de texto. Si la IA alucina un solo espacio o tabulación diferente (muy común en bloques grandes), el reemplazo falla. El sistema actual de "normalización" es insuficiente para diferencias de indentación complejas.
+
+### Solución Propuesta
+- [ ] Implementar un sistema de reemplazo basado en "fuzzy matching" o por rangos de líneas.
+- [ ] Mejorar el pre-procesamiento del `target_text` para ignorar variaciones de espacios en blanco al final de la línea.
