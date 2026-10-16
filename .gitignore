@@ -55,6 +55,7 @@ htmlcov/
 
 # NanoEditor specific
 .nanoeditor/
+.nano/
 
 # Temporary files
 *.tmp

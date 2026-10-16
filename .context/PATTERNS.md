@@ -1,0 +1,61 @@
+# PATTERNS - NanoEditor
+
+> Guía de implementación y patrones del proyecto. Todo código nuevo debe respetar estas reglas.
+> Última actualización: 2026-10-15
+
+## 🧱 Capas y Responsabilidades
+
+| Capa | Directorio | Responsabilidad |
+| :--- | :--- | :--- |
+| Motor (Core) | `core/` | Lógica de edición, archivos, tabs, highlight, git, debugger, refactoring |
+| IA | `ai/` | Cliente LiteLLM, agente, assistants, tools, seguridad, ghost text |
+| GUI | `ui/` | Widgets, paneles, diálogos, menús (sin lógica de negocio pesada) |
+| Terminal | `terminal/` | Interfaz y gestión de procesos shell |
+| Navegación | `navigation/` | Goto definition, búsqueda, contexto de proyecto |
+
+**Regla de oro:** la UI no debe contener lógica de negocio; el core no debe importar de `ui/`.
+
+## 📡 Comunicación entre Componentes
+
+- Usar **`event_bus.py`** (pub/sub) para desacoplar componentes:
+  ```python
+  event_bus.subscribe("file.opened", on_file_opened)
+  event_bus.publish("file.opened", {"path": path})
+  ```
+- Evitar dependencias circulares; los imports deben ser absolutos por paquete.
+
+## 🎨 Estilo de Código
+
+- Identificadores y nombres en **inglés**; comentarios y textos de usuario en **español**.
+- Usar documentstrings estilo Google en clases y métodos públicos.
+- Tipado donde aplique; funciones pequeñas y de responsabilidad única (SOLID).
+- No añadir comentarios redundantes.
+
+## 🗂️ Acceso a Datos / Disco
+
+- Todas las operaciones de archivo pasan por `core/file_handler.py`.
+- Límite de tamaño: 10MB. Crear backups `.bak` antes de sobrescribir.
+- Estado en runtime se persiste en `.nano/` (`session.json`, `tasks.json`).
+
+## 🛡️ Seguridad
+
+- Sanitizar comandos con `shlex`.
+- Operaciones de terminal/agente deben pasar por `ai/security.py` (Human-in-the-loop).
+- Nunca loguear ni versionar secretos; usar `config.py` / `.env`.
+
+## 🤖 Integración IA
+
+- Toda llamada a modelos pasa por `ai/client.py` (abstracción LiteLLM).
+- Prompts centralizados en `ai/prompts.py`; no incrustar prompts en la UI.
+- Streaming en tiempo real para respuestas de chat.
+
+## 🧪 Pruebas
+
+- Framework: **pytest**. Ubicación: `tests/` (un archivo por módulo: `test_<modulo>.py`).
+- Todo módulo nuevo requiere pruebas unitarias; usar mocks (`pytest-mock`) para IA/red/terminal.
+- Meta de cobertura: Unit ≥ 80%.
+- Ejecutar con `./run_tests.sh` o `pytest`.
+
+## 📦 ML (si aplica)
+
+No aplica actualmente: NanoEditor no entrena modelos; consume LLMs vía LiteLLM.
