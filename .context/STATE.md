@@ -8,8 +8,21 @@
 - **Fase activa:** Fase 2 — Características IDE (parcial)
 - **Módulo en curso:** `core/debugger/` (pendiente: variable inspector, call stack viewer, debugger JS)
 - **Versión del proyecto:** v4.0 (Modular Edition)
-- **Rama Git actual:** (ver `git branch --show-current`)
-- **Bloqueos:** Ninguno
+- **Rama Git actual:** `main`
+- **Bloqueos:** 6 bugs activos (ver abajo)
+
+## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
+
+| # | Bug | Severidad |
+| :--- | :--- | :--- |
+| 1 | Crash X11 `X_CreatePixmap` | 🔴 Crítica |
+| 2 | Agente alucina (fallos de tool call) | 🔴 Alta |
+| 3 | Doble registro de `terminal_run` | 🟠 Media |
+| 4 | `grep`/tools devuelven salida vacía | 🟠 Media |
+| 5 | CWD desincronizado con el workspace | 🟠 Media |
+| 6 | `replace_file_content` altera indentación | 🟠 Media |
+
+**Acción prioritaria:** resolver bugs #1 y #2 antes de avanzar de fase.
 
 ## ✅ Última Acción
 
@@ -30,5 +43,5 @@
 
 ## 📝 Notas
 
-- El proyecto ya tenía documentación extensa en `Informacion/`; se conserva como referencia histórica.
+- El proyecto ya tenía documentación extensa en `Docs/` (antes `Informacion/`); se conserva como referencia histórica.
 - Los `.bak` y `legacy/` no forman parte del código activo.

@@ -23,7 +23,7 @@
 
 - **Fecha:** 2026-10-15
 - **Estado:** Aceptada
-- **Contexto:** El proyecto NanoEditor contaba con documentación dispersa en `Informacion/` y sin archivos de contexto unificados para trabajo asistido por IA.
+- **Contexto:** El proyecto NanoEditor contaba con documentación dispersa en `Docs/` (antes `Informacion/`) y sin archivos de contexto unificados para trabajo asistido por IA.
 - **Decisión:** Adoptar la metodología SDD mediante `/adopt`, generando `.context/` y `.prompts/`.
 - **Justificación:** Centraliza el contexto del proyecto, facilita la planificación por fases y estandariza el flujo con agentes de IA.
 - **Consecuencias:**
@@ -44,3 +44,20 @@
   - (+) Mejor organización y navegabilidad.
   - (−) Esfuerzo de migración (ya completado en v4.0).
 - **Alternativas consideradas:** Mantener estructura plana.
+
+---
+
+## ADR-002: Consolidación documental (rename `Informacion/` → `Docs/`)
+
+- **Fecha:** 2026-10-15
+- **Estado:** Aceptada
+- **Contexto:** La carpeta `Informacion/` contenía 45 `.md` de tres generaciones (v2.x, v3.0/v3.9, v4.0) con mucha duplicación; varias funcionalidades futuras solo existían ahí y no en `.context/`.
+- **Decisión:**
+  1. Renombrar `Informacion/` → `Docs/`.
+  2. Migrar el backlog de funcionalidades pendientes a `.context/ROADMAP.md` (fuente de verdad).
+  3. Conservar como referencia histórica; purgar tras migrar (decisión posterior).
+- **Justificación:** Unificar la fuente de verdad del backlog en `.context/`, evitar divergencia y ordenar la documentación.
+- **Consecuencias:**
+  - (+) Backlog centralizado y trazable; documentación organizada.
+  - (−) Requiere actualizar referencias y revisar estado real (los docs tienen contradicciones, p. ej. plugins "✅" vs "no implementado").
+- **Alternativas consideradas:** Mantener `Informacion/` como fuente de backlog (rechazada: duplicaría el roadmap).

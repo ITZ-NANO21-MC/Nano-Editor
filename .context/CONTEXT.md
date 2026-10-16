@@ -41,7 +41,7 @@ Nano-Editor/
 ├── navigation/             # 🧭 Navegación: goto_definition, project_context, project_search
 ├── tests/                  # 🧪 Suite de tests (pytest)
 ├── scripts/                # Scripts de setup/test manuales (.sh, .py)
-├── Informacion/            # Documentación histórica y guías (READMEs, roadmaps, guías)
+├── Docs/                   # Documentación histórica y guías (READMEs, roadmaps, guías)
 ├── legacy/                 # 💾 Versiones antiguas (v1, v2, v3 planas)
 ├── .nano/                  # Estado en runtime: session.json, tasks.json
 └── .context/               # 📌 Metodología SDD (este directorio)

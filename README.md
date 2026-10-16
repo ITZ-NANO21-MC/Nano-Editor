@@ -178,7 +178,7 @@ Nano_Editor/
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
 ├── tests/                     # Suite de pruebas unitarias (60+ tests)
-├── Informacion/               # Documentación y métricas
+├── Docs/                      # Documentación y métricas
 └── scripts/                   # Scripts de utilidad
 ```
 
@@ -195,7 +195,7 @@ coverage report
 
 ## 📚 Documentación
 
-Documentación completa en `Informacion/`:
+Documentación completa en `Docs/`:
 
 - `README_AI_ASSISTANT.md` - Guía detallada de IA
 - `COMPREHENSIVE_ANALYSIS.md` - Análisis completo del proyecto
