@@ -52,7 +52,6 @@ Nano-Editor/
 - `session.json` — sesión del editor (archivos abiertos, estado de UI). Ubicación: `.nano/`
 - `tasks.json` — tareas del workspace/ejecución. Ubicación: `.nano/`
 - `.env` — configuración y claves de API (NO versionar secretos).
-- `models.json` — catálogo de modelos IA disponibles.
 - `.bak` — backups automáticos de archivos editados.
 
 ## 📜 Reglas de Negocio Fijas
