@@ -65,13 +65,13 @@ git clone https://github.com/ITZ-NANO21-MC/Nano-Editor.git
 cd Nano_Editor
 
 # 2. Ejecutar script de setup
-./setup_env.sh
+./scripts/setup_env.sh
 
 # 3. Configurar API key de Gemini (opcional)
-./configure_apikey.sh
+./scripts/configure_apikey.sh
 
 # 4. Ejecutar
-./run.sh
+./scripts/run.sh
 ```
 
 ### Setup Manual
@@ -160,7 +160,6 @@ python3 main.py
 ```
 Nano_Editor/
 ├── main.py                    # Punto de entrada principal
-├── run.sh                     # Script de ejecución
 ├── core/                      # Componentes principales del editor
 │   ├── editor_view.py         # Aplicación principal (App)
 │   ├── text_area.py           # Editor de texto base
@@ -187,7 +186,7 @@ Nano_Editor/
 
 ```bash
 # Ejecutar todos los tests (headless)
-./run_tests.sh
+./scripts/run_tests.sh
 
 # Ejecutar tests con reporte de cobertura
 coverage run -m unittest discover -s tests -p 'test_*.py'

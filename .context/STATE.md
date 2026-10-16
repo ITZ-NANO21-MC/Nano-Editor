@@ -26,7 +26,7 @@
 
 - **Marcos:** pytest (15 archivos de test en `tests/`).
 - **Documentación previa reporta:** 76 tests, 100% passed.
-- **Verificación local pendiente:** ejecutar `./run_tests.sh` para confirmar cobertura actual.
+- **Verificación local pendiente:** ejecutar `./scripts/run_tests.sh` para confirmar cobertura actual.
 
 ## 📝 Notas
 

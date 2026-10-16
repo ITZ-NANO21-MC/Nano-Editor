@@ -69,5 +69,5 @@ Nano-Editor/
 ## 📌 Puntos de Entrada
 
 - **App (GUI):** `core/editor_view.py` → clase `App`
-- **Ejecución:** `python3 main.py` (o `./run.sh`, que activa el venv)
+- **Ejecución:** `python3 main.py` (o `./scripts/run.sh`, que activa el venv)
 - **Configuración global:** instancia singleton `config` en `config.py`

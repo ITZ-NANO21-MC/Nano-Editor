@@ -54,7 +54,7 @@
 - Framework: **pytest**. Ubicación: `tests/` (un archivo por módulo: `test_<modulo>.py`).
 - Todo módulo nuevo requiere pruebas unitarias; usar mocks (`pytest-mock`) para IA/red/terminal.
 - Meta de cobertura: Unit ≥ 80%.
-- Ejecutar con `./run_tests.sh` o `pytest`.
+- Ejecutar con `./scripts/run_tests.sh` o `pytest`.
 
 ## 📦 ML (si aplica)
 

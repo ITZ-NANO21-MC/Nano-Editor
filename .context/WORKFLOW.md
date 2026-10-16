@@ -117,10 +117,10 @@ docker-compose -f .docker/docker-compose.yml up --build
 ## 📝 NOTAS ESPECÍFICAS DEL PROYECTO
 
 - Aplicación de **escritorio (GUI)**: para probar cambios de UI puede requerirse entorno con display.
-- **Entorno virtual:** `run.sh` activa `/home/nano/Documentos/env`. Para tests usar `./run_tests.sh`.
+- **Entorno virtual:** `scripts/run.sh` activa `/home/nano/Documentos/env`. Para tests usar `./scripts/run_tests.sh`.
 - Documentación histórica en `Informacion/` (no duplicar; referenciar).
 - `legacy/` y archivos `.bak` NO forman parte del código activo.
-- Antes de un commit, ejecutar la suite de tests (`./run_tests.sh`).
+- Antes de un commit, ejecutar la suite de tests (`./scripts/run_tests.sh`).
 
 ---
 

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Run all tests for NanoEditor
 
-cd "$(dirname "$0")"
+# Ejecutar desde la raíz del proyecto (independiente del CWD)
+cd "$(dirname "$0")/.." || exit 1
 
 echo "Running NanoEditor Tests..."
 echo "============================"

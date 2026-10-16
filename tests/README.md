@@ -29,7 +29,7 @@ Tests unitarios y de integración básica para NanoEditor v3.2.
 
 ### Opción 1: Script (Recomendado)
 ```bash
-./run_tests.sh
+./scripts/run_tests.sh
 ```
 
 ### Opción 2: Cobertura (Detailed Report)
@@ -66,7 +66,7 @@ coverage report
 2. Importar unittest
 3. Crear clase que herede de `unittest.TestCase`
 4. Agregar métodos que empiecen con `test_`
-5. Ejecutar con `./run_tests.sh`
+5. Ejecutar con `./scripts/run_tests.sh`
 
 Ejemplo:
 ```python
