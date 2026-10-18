@@ -142,15 +142,15 @@ python3 main.py
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (20 tests)**
+- [x] **Suite de Tests Robusta (124 tests en 15 archivos)**
 - [x] **Robustez de módulos (importación sin UI)**
-- [x] Type hints (61 funciones)
+- [x] Type hints
 - [x] Event Bus (bajo acoplamiento)
 
 ### 🔄 Próximas Mejoras
 
-- [ ] Aumentar cobertura de tests (39% → 70%)
-- [ ] Migrar a Event Bus completo
+- [ ] Aumentar cobertura de tests hacia el 70%
+- [ ] Resolver bugs conocidos (ver `.context/STATE.md`)
 - [ ] Implementar CI/CD
 - [ ] Sistema de plugins
 - [ ] Más temas
@@ -158,12 +158,14 @@ python3 main.py
 ## 📁 Estructura del Proyecto
 
 ```
-Nano_Editor/
-├── main.py                    # Punto de entrada principal
+Nano-Editor/
+├── main.py                    # Punto de entrada principal (v4.0)
 ├── core/                      # Componentes principales del editor
 │   ├── editor_view.py         # Aplicación principal (App)
 │   ├── text_area.py           # Editor de texto base
-│   └── tab_manager.py         # Gestión de pestañas y archivos abiertos
+│   ├── tab_manager.py         # Gestión de pestañas y archivos abiertos
+│   ├── workspace/             # Workspaces
+│   └── tasks/                 # Ejecución de tareas
 ├── ui/                        # Interfaz gráfica y paneles
 │   ├── sidebar.py             # Barra lateral y explorador
 │   ├── menu_bar.py            # Barra de menú superior
@@ -177,9 +179,12 @@ Nano_Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas unitarias (60+ tests)
-├── Docs/                      # Documentación y métricas
-└── scripts/                   # Scripts de utilidad
+├── tests/                     # Suite de pruebas (15 archivos, 124 tests)
+├── Docs/                      # Documentación y guías
+├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)
+├── legacy/                    # Snapshots archivados v1/v2 (sin mantenimiento)
+├── .context/                  # Documentación SDD (CONTEXT, ROADMAP, STATE, ...)
+└── .prompts/                  # Prompts de roles IA
 ```
 
 ## 🧪 Testing
@@ -195,13 +200,13 @@ coverage report
 
 ## 📚 Documentación
 
-Documentación completa en `Docs/`:
-
-- `README_AI_ASSISTANT.md` - Guía detallada de IA
-- `COMPREHENSIVE_ANALYSIS.md` - Análisis completo del proyecto
-- `PROJECT_FINAL_SUMMARY.md` - Resumen final
-- `TESTING_GUIDE.md` - Guía de testing
-- `SECURITY_IMPROVEMENTS.md` - Mejoras de seguridad
+- **Contexto SDD** en `.context/`: `CONTEXT.md`, `ROADMAP.md`, `STATE.md`, `DECISIONS.md`, `PATTERNS.md`, `WORKFLOW.md`.
+- **Guías** en `Docs/`:
+  - `Guia_Editor_Core.md`, `Guia_Terminal.md`, `Guia_IA_Agent.md`, `Guia_Workspace.md`
+  - `Guia_Plugins.md`, `Guia_Refactoring.md`, `Guia_Git.md`, `Guia_Debugging.md`
+  - `Guia_Colaboracion_Testing.md`, `TESTING_GUIDE.md`
+  - `README_AI_ASSISTANT.md`, `PROJECT_ANALYSIS_V4.md`, `CHANGELOG_V4.md`
+  - `bug_errores_refactorizacion.md` (bugs conocidos)
 
 ## 🔧 Configuración
 
@@ -209,9 +214,8 @@ Documentación completa en `Docs/`:
 
 ```bash
 GEMINI_API_KEY=your-api-key-here
-AI_MODEL=models/gemini-2.5-flash
+AI_MODEL=gemini/gemini-2.5-flash
 AI_TIMEOUT=60
-AI_CONTEXT_TOKEN_LIMIT=8000
 ```
 
 ### Logs
@@ -235,6 +239,12 @@ grep ERROR ~/.nanoeditor/logs/nanoeditor.log
 5. Abre un Pull Request
 
 ## 📝 Changelog
+
+### v4.0.1 (Mantenimiento de repositorio) - Octubre 2026
+- ✅ **Consolidación de documentación**: `Informacion/` renombrada a `Docs/`; eliminados 26 documentos históricos.
+- ✅ **Adopción SDD**: creados `.context/` (CONTEXT, ROADMAP, STATE, DECISIONS, PATTERNS, WORKFLOW) y `.prompts/`.
+- ✅ **Limpieza del repositorio**: eliminados `__pycache__`, `.bak`, `.pytest_cache`, `piedra_papel_tijeras.py` y `models.json`.
+- ✅ **Scripts reubicados**: `run.sh` y `run_tests.sh` movidos a `scripts/`.
 
 ### v4.0 (Modular Architecture) - Febrero 2026
 - ✅ **Arquitectura Modular**: Refactorización masiva organizando el proyecto en `core/`, `ui/`, `ai/`, `terminal/` y `navigation/`.
@@ -310,7 +320,7 @@ grep ERROR ~/.nanoeditor/logs/nanoeditor.log
 | Seguridad | 9/10 ⭐⭐⭐⭐⭐ |
 | UX | 10/10 ⭐⭐⭐⭐⭐ |
 | Performance | 9/10 ⭐⭐⭐⭐⭐ |
-| **TOTAL** | **8.5/10** ⭐⭐⭐⭐⭐ |
+| **TOTAL** | **9/10** ⭐⭐⭐⭐⭐ |
 
 ## 📄 Licencia
 
