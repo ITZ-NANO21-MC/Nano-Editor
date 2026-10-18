@@ -1,7 +1,7 @@
 # PATTERNS - NanoEditor
 
 > Guía de implementación y patrones del proyecto. Todo código nuevo debe respetar estas reglas.
-> Última actualización: 2026-10-15
+> Última actualización: 2026-10-18
 
 ## 🧱 Capas y Responsabilidades
 
@@ -56,6 +56,20 @@
 - Meta de cobertura: Unit ≥ 80%.
 - Ejecutar con `./scripts/run_tests.sh` o `pytest`.
 
+## 🧹 Linting y Calidad de Código
+
+- **Linter/Formatter:** [Ruff](https://docs.astral.sh/ruff/) — configuración en `pyproject.toml`.
+- Ejecutar antes de commitear:
+  ```bash
+  ruff check .        # análisis
+  ruff format .       # formateo
+  ```
+- Reglas activas: `E`/`W` (pycodestyle), `F` (pyflakes), `I` (imports), `N` (naming), `UP` (pyupgrade), `B` (bugbear), `C4` (comprehensions).
+- Longitud de línea: 100. Target: Python 3.11.
+- Excluye `.context/`, `legacy/` y `env/`.
+- No añadir `# noqa` sin justificación.
+
 ## 📦 ML (si aplica)
+
 
 No aplica actualmente: NanoEditor no entrena modelos; consume LLMs vía LiteLLM.

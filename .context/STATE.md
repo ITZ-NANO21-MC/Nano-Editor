@@ -46,3 +46,5 @@
 - El proyecto ya tenía documentación extensa en `Docs/` (antes `Informacion/`); se conserva como referencia histórica.
 - Los `.bak` y `legacy/` no forman parte del código activo.
 - **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). El proveedor Groq ya funciona vía LiteLLM, pero falta exponer `GROQ_API_KEY` en `ai/client.py` (tarea pendiente).
+
+**Tareas**: Ver `.tasks/TASKS.md` para el detalle de tareas IA/Humano.
