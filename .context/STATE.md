@@ -1,7 +1,7 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-10-15
+> Última actualización: 2026-10-18
 
 ## 📍 Estado Actual
 
@@ -26,8 +26,8 @@
 
 ## ✅ Última Acción
 
-- **Acción:** Adopción del proyecto a la metodología SDD (`/adopt`).
-- **Resultado:** Archivos de contexto (`.context/`) y roles (`.prompts/`) generados a partir del análisis del código existente.
+- **Acción:** Limpieza documental y de configuración.
+- **Resultado:** `Informacion/` → `Docs/` (26 docs purgados), READMEs (raíz, `legacy/`, `tests/`) actualizados al estado real, y `.env.example` reducido a las **7 variables realmente usadas** (ver ADR-003). Commits `a9c3bd0`, `407c157`, `005939d`, `bc7fa1c` pusheados a `origin/main`.
 
 ## ⏭️ Siguiente Acción
 
@@ -45,3 +45,4 @@
 
 - El proyecto ya tenía documentación extensa en `Docs/` (antes `Informacion/`); se conserva como referencia histórica.
 - Los `.bak` y `legacy/` no forman parte del código activo.
+- **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). El proveedor Groq ya funciona vía LiteLLM, pero falta exponer `GROQ_API_KEY` en `ai/client.py` (tarea pendiente).

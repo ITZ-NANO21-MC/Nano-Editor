@@ -1,7 +1,7 @@
 # DECISIONS - NanoEditor
 
 > Registro de Decisiones de Arquitectura (ADR). Añadir una entrada por cada decisión relevante.
-> Última actualización: 2026-10-15
+> Última actualización: 2026-10-18
 
 ## Formato ADR
 
@@ -61,3 +61,29 @@
   - (+) Backlog centralizado y trazable; documentación organizada.
   - (−) Requiere actualizar referencias y revisar estado real (los docs tienen contradicciones, p. ej. plugins "✅" vs "no implementado").
 - **Alternativas consideradas:** Mantener `Informacion/` como fuente de backlog (rechazada: duplicaría el roadmap).
+
+---
+
+## ADR-003: Estandarización de variables de entorno (`.env`)
+
+- **Fecha:** 2026-10-18
+- **Estado:** Aceptada
+- **Contexto:** `.env.example` declaraba 13 variables, pero el código solo lee **7**. El resto (`EDITOR_THEME`, `EDITOR_FONT_SIZE`, `EDITOR_FONT_FAMILY`, `AI_MAX_TOKENS`, `AUTOCOMPLETE_ENABLED`, `AUTOCOMPLETE_DELAY`, `SYNTAX_HIGHLIGHT_ENABLED`, `SYNTAX_HIGHLIGHT_STYLE`) no se usa en ningún módulo (el tema se gestiona por `customtkinter`, no por `.env`). Además, el proveedor **Groq funciona vía LiteLLM** pero `ai/client.py` no expone `GROQ_API_KEY`.
+- **Decisión:** Reescribir `.env.example` como plantilla mínima con solo las variables reales, documentando el formato `AI_MODEL=<proveedor>/<modelo>` (LiteLLM).
+- **Variables realmente soportadas:**
+
+  | Variable | Propósito | Por defecto |
+  | :--- | :--- | :--- |
+  | `GEMINI_API_KEY` | Clave API de Gemini | — |
+  | `OPENAI_API_KEY` | Clave API de OpenAI | — |
+  | `ANTHROPIC_API_KEY` | Clave API de Anthropic | — |
+  | `DEEPSEEK_API_KEY` | Clave API de DeepSeek | — |
+  | `AI_MODEL` | Modelo a usar (`proveedor/modelo`) | `gemini/gemini-2.0-flash` |
+  | `AI_TIMEOUT` | Timeout de peticiones IA (s) | `60` |
+  | `AI_CONTEXT_TOKEN_LIMIT` | Tokens máx. de contexto de proyecto | `8000` |
+
+- **Justificación:** Evitar una plantilla engañosa y alinear la documentación con el comportamiento real del código.
+- **Consecuencias:**
+  - (+) Plantilla fiel, menos confusión; queda claro el formato multi-proveedor.
+  - (−) `GROQ_API_KEY` sigue sin exponerse explícitamente (pendiente).
+- **Alternativas consideradas:** Mantener la plantilla extensa (rechazada). Añadir Groq ahora (posible tarea futura: exponer `GROQ_API_KEY` en `ai/client.py` y en la plantilla).
