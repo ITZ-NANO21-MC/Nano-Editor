@@ -26,14 +26,13 @@
 
 ## ✅ Última Acción
 
-- **Acción:** Limpieza documental y de configuración.
-- **Resultado:** `Informacion/` → `Docs/` (26 docs purgados), READMEs (raíz, `legacy/`, `tests/`) actualizados al estado real, y `.env.example` reducido a las **7 variables realmente usadas** (ver ADR-003). Commits `a9c3bd0`, `407c157`, `005939d`, `bc7fa1c` pusheados a `origin/main`.
+- **Acción:** Plan de tareas de la Fase 2 (`/task-plan --phase 2`).
+- **Resultado:** 18 tareas generadas (15 IA, 3 Humano) en `.tasks/`; 2 tareas IA bloqueadas por la decisión humana T-H001.
 
 ## ⏭️ Siguiente Acción
 
-1. Revisar y ajustar `CONTEXT.md` y `ROADMAP.md`.
-2. Ejecutar `/plan-phase --phase 1` para planificar el siguiente módulo de la Fase 2
-   (o iniciar Fase 3 si se prioriza extensibilidad).
+1. Completar las tareas humanas de `.tasks/HUMAN_TASKS.md` (empezando por T-H001, que desbloquea T-014/T-015).
+2. Ejecutar `/task-run --until-blocked` para iniciar las tareas de IA de la Fase 2.
 
 ## 🧪 Estado de Tests
 
@@ -47,4 +46,5 @@
 - Los `.bak` y `legacy/` no forman parte del código activo.
 - **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). El proveedor Groq ya funciona vía LiteLLM, pero falta exponer `GROQ_API_KEY` en `ai/client.py` (tarea pendiente).
 
-**Tareas**: Ver `.tasks/TASKS.md` para el detalle de tareas IA/Humano.
+**Tareas generadas para la fase actual**: 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS.md`
+**Tareas humanas pendientes**: 3 (ver `.tasks/HUMAN_TASKS.md`) · 2 tareas IA bloqueadas por humano (T-014, T-015).
