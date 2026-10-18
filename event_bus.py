@@ -55,5 +55,8 @@ class Events:
     FOLDER_OPENED = "folder_opened"
     WORKSPACE_CHANGED = "workspace_changed"
 
+    # Terminal events
+    CWD_CHANGED = "cwd_changed"
+
 # Global event bus instance
 event_bus = EventBus()

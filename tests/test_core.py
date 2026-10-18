@@ -65,5 +65,48 @@ class TestCoreModuleImports(unittest.TestCase):
 
 
 
+class TestIconUtils(unittest.TestCase):
+    """Bug #1: el renderizado de iconos nunca debe producir pixmaps 0x0."""
+
+    def _patch(self, **kwargs):
+        from unittest.mock import patch
+        from core import icon_utils
+        return patch.object(icon_utils, "icon_to_image", **kwargs)
+
+    def test_render_icon_valid(self):
+        class FakeImage:
+            def width(self):
+                return 20
+
+            def height(self):
+                return 20
+
+        with self._patch(return_value=FakeImage()):
+            from core import icon_utils
+            self.assertIsInstance(icon_utils.render_icon("play"), FakeImage)
+
+    def test_render_icon_zero_size_returns_none(self):
+        class ZeroImage:
+            def width(self):
+                return 0
+
+            def height(self):
+                return 0
+
+        with self._patch(return_value=ZeroImage()):
+            from core import icon_utils
+            self.assertIsNone(icon_utils.render_icon("play"))
+
+    def test_render_icon_exception_returns_none(self):
+        with self._patch(side_effect=RuntimeError("boom")):
+            from core import icon_utils
+            self.assertIsNone(icon_utils.render_icon("play"))
+
+    def test_render_icon_without_size_returns_none(self):
+        with self._patch(return_value=object()):
+            from core import icon_utils
+            self.assertIsNone(icon_utils.render_icon("play"))
+
+
 if __name__ == '__main__':
     unittest.main()

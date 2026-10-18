@@ -1,11 +1,11 @@
-import customtkinter
-import tkinter
-import threading
 import datetime
-import re
-from typing import Callable, Optional
-from ai.utils import process_ai_code_output, clean_ai_json_response
-from tkfontawesome import icon_to_image
+import threading
+import tkinter
+from typing import Callable
+
+import customtkinter
+
+from ai.utils import process_ai_code_output
 from core.syntax_highlighter import SyntaxHighlighter
 
 

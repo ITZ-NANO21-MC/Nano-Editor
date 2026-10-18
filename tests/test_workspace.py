@@ -85,7 +85,19 @@ def test_task_runner_execute(mock_app):
     }
     
     assert runner.execute_task("Echo") is True
-    # Verify proper quote escaping
-    mock_app.terminal.send_input.assert_called_with("echo 'Hello World'")
-    
+    # Verify proper quote escaping is passed to the terminal executor
+    mock_app.terminal._execute_command.assert_called_with("echo 'Hello World'")
+
     assert runner.execute_task("Unknown") is False
+
+
+def test_task_runner_sets_terminal_cwd(mock_app):
+    """Tasks run in the workspace root directory."""
+    with tempfile.TemporaryDirectory() as temp_dir:
+        mock_app.workspace_manager.folders = [temp_dir]
+        runner = TaskRunner(mock_app)
+        runner.tasks = {
+            "Echo": {"label": "Echo", "command": "echo", "args": ["Hi"]}
+        }
+        assert runner.execute_task("Echo") is True
+        assert mock_app.terminal.cwd == temp_dir

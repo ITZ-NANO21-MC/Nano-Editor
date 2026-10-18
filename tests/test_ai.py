@@ -76,12 +76,22 @@ class TestToolRegistryBasic(unittest.TestCase):
     """Test ToolRegistry basic functionality."""
 
     def test_instantiation(self):
-        """ToolRegistry should instantiate with default tools."""
+        """ToolRegistry should instantiate with the default tools."""
         from ai.tools import ToolRegistry
         tr = ToolRegistry()
         self.assertIsNotNone(tr)
-        # ToolRegistry auto-registers 4 tools: fs_read_file, fs_list_dir, fs_write_file, terminal_run
-        self.assertEqual(len(tr.get_tool_schemas()), 4)
+        names = [s["function"]["name"] for s in tr.get_tool_schemas()]
+        for tool in ("fs_read_file", "fs_write_file", "terminal_run"):
+            self.assertIn(tool, names)
+        # Bug #3: terminal_run must be registered exactly once.
+        self.assertEqual(names.count("terminal_run"), 1)
+
+    def test_no_duplicate_tool_names(self):
+        """Bug #3: default registration must not produce duplicate schemas."""
+        from ai.tools import ToolRegistry
+        tr = ToolRegistry()
+        names = [s["function"]["name"] for s in tr.get_tool_schemas()]
+        self.assertEqual(len(names), len(set(names)))
 
     def test_register_and_list_no_duplicates(self):
         """ToolRegistry should register tools without duplicates."""

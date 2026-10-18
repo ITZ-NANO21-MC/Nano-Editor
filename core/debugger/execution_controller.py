@@ -15,21 +15,27 @@ class ExecutionController:
 
     def __init__(self, on_output: Optional[Callable[[str], None]] = None,
                  on_line_change: Optional[Callable[[int], None]] = None,
-                 on_finished: Optional[Callable[[], None]] = None):
+                 on_finished: Optional[Callable[[], None]] = None,
+                 on_capture: Optional[Callable[[str, str], None]] = None):
         """Initialize the controller with optional callbacks.
         
         Args:
             on_output: Called with each line of pdb output.
             on_line_change: Called with the current line number when execution pauses.
             on_finished: Called when the debug session ends.
+            on_capture: Called with (kind, text) when a capture request completes.
         """
         self.on_output = on_output
         self.on_line_change = on_line_change
         self.on_finished = on_finished
+        self.on_capture = on_capture
         self._process: Optional[subprocess.Popen] = None
         self._reader_thread: Optional[threading.Thread] = None
         self._running = False
         self._finished_called = False
+        self._capture_kind: Optional[str] = None
+        self._capture_buffer: List[str] = []
+        self._capture_token: Optional[str] = None
 
     @property
     def is_running(self) -> bool:
@@ -61,6 +67,9 @@ class ExecutionController:
             )
             self._running = True
             self._finished_called = False
+            self._capture_kind = None
+            self._capture_token = None
+            self._capture_buffer = []
             logger.info(f"Debug session started: {file_path}")
 
             # Start reader thread
@@ -93,8 +102,26 @@ class ExecutionController:
             logger.error(f"Debug: Failed to send command: {e}")
             self._running = False
 
+    def request_variables(self):
+        """Ask pdb for local variables and deliver them via on_capture."""
+        self._begin_capture("variables", "p locals()")
+
+    def request_call_stack(self):
+        """Ask pdb for the call stack and deliver it via on_capture."""
+        self._begin_capture("call_stack", "w")
+
+    def _begin_capture(self, kind: str, command: str):
+        """Send ``command`` then a sentinel so the response can be delimited."""
+        if not self._running:
+            return
+        token = f"__NANO_CAPTURE_{kind.upper()}__"
+        self._capture_kind = kind
+        self._capture_buffer = []
+        self._capture_token = token
+        self.send_command(command)
+        self.send_command(f'p "{token}"')
+
     def stop(self):
-        """Terminate the debug session."""
         self._running = False
 
         if self._process:
@@ -126,6 +153,25 @@ class ExecutionController:
                     break
 
                 line = line.rstrip('\n')
+
+                # Capture mode: buffer output until the sentinel token appears
+                if self._capture_kind and self._capture_token:
+                    if self._capture_token in line:
+                        text = "\n".join(self._capture_buffer)
+                        kind = self._capture_kind
+                        self._capture_kind = None
+                        self._capture_token = None
+                        self._capture_buffer = []
+                        if self.on_capture:
+                            try:
+                                self.on_capture(kind, text)
+                            except Exception:
+                                pass
+                    else:
+                        cleaned = line
+                        if cleaned.startswith('(Pdb) '):
+                            cleaned = cleaned[len('(Pdb) '):]
+                        self._capture_buffer.append(cleaned)
 
                 # Notify output listener
                 if self.on_output:

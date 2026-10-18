@@ -165,7 +165,9 @@ class App(ctk.CTk, AIHandler, FileHandler):
         # Setup execution controller
         self._exec_controller = ExecutionController(
             on_output=self._on_debug_output,
-            on_finished=self._on_debug_finished
+            on_finished=self._on_debug_finished,
+            on_line_change=self._on_debug_line_change,
+            on_capture=self._on_debug_capture
         )
         self.debug_panel_view.exec_controller = self._exec_controller
 
@@ -551,6 +553,35 @@ class App(ctk.CTk, AIHandler, FileHandler):
         try:
             if hasattr(self, 'debug_panel_view'):
                 self.after(0, lambda: self.debug_panel_view.append_output(line))
+        except Exception:
+            pass
+
+    def _on_debug_line_change(self, line: int):
+        """Callback from ExecutionController: execution paused at a line."""
+        try:
+            if not hasattr(self, 'debug_panel_view'):
+                return
+
+            def _refresh():
+                self.debug_panel_view.highlight_current_line(line)
+                if self._exec_controller:
+                    self._exec_controller.request_variables()
+                    self._exec_controller.request_call_stack()
+
+            self.after(0, _refresh)
+        except Exception:
+            pass
+
+    def _on_debug_capture(self, kind: str, text: str):
+        """Callback from ExecutionController: captured variables/call stack."""
+        try:
+            if not hasattr(self, 'debug_panel_view'):
+                return
+            panel = self.debug_panel_view
+            if kind == "variables":
+                self.after(0, lambda: panel.set_variables_text(text))
+            elif kind == "call_stack":
+                self.after(0, lambda: panel.set_call_stack_text(text))
         except Exception:
             pass
 

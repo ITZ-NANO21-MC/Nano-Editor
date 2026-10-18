@@ -11,16 +11,25 @@ import fnmatch
 from typing import Dict, Any, List, Callable, Optional
 from config import config
 from logger import logger
+from event_bus import event_bus, Events
 
 class ToolRegistry:
     """Registry for AI-callable tools."""
     
-    def __init__(self):
+    def __init__(self, subscribe_to_events: bool = True):
         self._tools: Dict[str, Callable] = {}
         self._schemas: List[Dict[str, Any]] = []
         self.workspace_root: str = os.getcwd()
         self.active_processes: Dict[str, subprocess.Popen] = {}
         self.process_outputs: Dict[str, str] = {}
+        self._subscribed = False
+
+        # Bug #5: keep the tools' working directory in sync with the terminal
+        # and the active workspace via the EventBus.
+        if subscribe_to_events:
+            event_bus.subscribe(Events.CWD_CHANGED, self._on_cwd_changed)
+            event_bus.subscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
+            self._subscribed = True
         
         # Register basic tools
         self.register_tool(
@@ -190,6 +199,34 @@ class ToolRegistry:
         self._schemas.append(schema)
         logger.info(f"Tool registered: {name}")
 
+    def set_workspace_root(self, path: str) -> bool:
+        """Update the base directory used to resolve relative tool paths (Bug #5)."""
+        if not path:
+            return False
+        abs_path = os.path.abspath(path)
+        if not os.path.isdir(abs_path):
+            return False
+        if abs_path != self.workspace_root:
+            logger.info(f"ToolRegistry workspace_root -> {abs_path}")
+        self.workspace_root = abs_path
+        return True
+
+    def _on_cwd_changed(self, cwd: str) -> None:
+        """Terminal changed directory: follow it."""
+        self.set_workspace_root(cwd)
+
+    def _on_workspace_changed(self, folders: list) -> None:
+        """Workspace folders changed: default to the first root folder."""
+        if folders:
+            self.set_workspace_root(folders[0])
+
+    def dispose(self) -> None:
+        """Unsubscribe from events (used in tests / teardown)."""
+        if self._subscribed:
+            event_bus.unsubscribe(Events.CWD_CHANGED, self._on_cwd_changed)
+            event_bus.unsubscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
+            self._subscribed = False
+
     def get_tool_schemas(self) -> List[Dict[str, Any]]:
         """Get the list of tool schemas for the AI model."""
         return self._schemas
@@ -323,70 +360,152 @@ class ToolRegistry:
             directory = self._resolve_path(directory)
             if not os.path.isdir(directory):
                 return f"❌ Error: Not a valid directory: {directory}"
-            
+
             # Simple python-based recursive search
             results = []
+            unreadable = []
             import re
             pattern = re.compile(query)
-            
+
             for root, _, files in os.walk(directory):
                 # Ignore common hidden/binary folders
                 if any(x in root for x in [".git", "__pycache__", "venv", "env", "node_modules"]):
                     continue
-                    
+
                 for file in files:
                     if file.endswith((".pyc", ".pyo", ".pyd", ".so", ".dll", ".exe", ".png", ".jpg")):
                         continue
-                        
+
                     file_path = os.path.join(root, file)
+                    rel_path = os.path.relpath(file_path, directory)
+
+                    # Read raw bytes so binary files are skipped explicitly and
+                    # decoding never fails silently (Bug #4).
                     try:
-                        with open(file_path, 'r', encoding='utf-8') as f:
-                            for i, line in enumerate(f, 1):
-                                if pattern.search(line) or query in line:
-                                    rel_path = os.path.relpath(file_path, directory)
-                                    results.append(f"{rel_path}:{i}:{line.strip()}")
-                                    if len(results) >= 50:  # Cap at 50 to avoid flooding
-                                        results.append("... (more results truncated) ...")
-                                        return "\n".join(results)
-                    except UnicodeDecodeError:
-                        pass # binary file
-                    except Exception:
-                        pass
-                        
-            if not results:
-                return "No matches found."
-            return "\n".join(results)
+                        with open(file_path, 'rb') as fb:
+                            raw = fb.read()
+                    except OSError as e:
+                        unreadable.append(f"{rel_path}: {e}")
+                        logger.warning(f"grep_search could not read {rel_path}: {e}")
+                        continue
+
+                    if b'\x00' in raw[:1024]:
+                        # Binary file: skip without error.
+                        continue
+
+                    text = raw.decode('utf-8', errors='replace')
+                    for i, line in enumerate(text.splitlines(), 1):
+                        if pattern.search(line) or query in line:
+                            results.append(f"{rel_path}:{i}:{line.strip()}")
+                            if len(results) >= 50:  # Cap at 50 to avoid flooding
+                                results.append("... (more results truncated) ...")
+                                return self._format_grep_results(results, unreadable)
+
+            return self._format_grep_results(results, unreadable)
         except Exception as e:
             return f"❌ Error performing search: {e}"
+
+    @staticmethod
+    def _format_grep_results(results, unreadable) -> str:
+        """Join grep results and surface any unreadable files (Bug #4)."""
+        if not results:
+            message = "No matches found."
+        else:
+            message = "\n".join(results)
+
+        if unreadable:
+            shown = "; ".join(unreadable[:5])
+            suffix = "" if len(unreadable) <= 5 else f" (+{len(unreadable) - 5} more)"
+            message += f"\n\n⚠️ {len(unreadable)} file(s) could not be read: {shown}{suffix}"
+        return message
+
+    @staticmethod
+    def _common_indent(lines: List[str]) -> str:
+        """Return the whitespace prefix shared by every non-blank line."""
+        indents = [ln[: len(ln) - len(ln.lstrip())] for ln in lines if ln.strip()]
+        if not indents:
+            return ""
+        return os.path.commonprefix(indents)
+
+    def _replace_tolerant(
+        self, content: str, target_text: str, replacement_text: str
+    ) -> Optional[str]:
+        """
+        Indentation-tolerant replacement (Bug #6).
+
+        Matches ``target_text`` against the file ignoring leading/trailing
+        whitespace on each line, then re-indents the replacement block to the
+        indentation actually used in the file.
+        """
+        target_lines = target_text.split("\n")
+
+        # Ignore surrounding blank lines in the target block.
+        while target_lines and not target_lines[0].strip():
+            target_lines.pop(0)
+        while target_lines and not target_lines[-1].strip():
+            target_lines.pop()
+        if not target_lines:
+            return None
+
+        target_key = [ln.strip() for ln in target_lines]
+        content_lines = content.split("\n")
+
+        for start in range(len(content_lines) - len(target_lines) + 1):
+            window = content_lines[start:start + len(target_lines)]
+            if [ln.strip() for ln in window] == target_key:
+                base_indent = window[0][: len(window[0]) - len(window[0].lstrip())]
+                rep_lines = replacement_text.split("\n")
+                # A trailing newline yields a phantom empty line that would
+                # otherwise insert a blank line into the file.
+                if replacement_text.endswith("\n") and rep_lines and rep_lines[-1] == "":
+                    rep_lines.pop()
+                common = self._common_indent(rep_lines)
+                adjusted = [
+                    ln if not ln.strip() else base_indent + ln[len(common):]
+                    for ln in rep_lines
+                ]
+                new_lines = (
+                    content_lines[:start]
+                    + adjusted
+                    + content_lines[start + len(target_lines):]
+                )
+                return "\n".join(new_lines)
+        return None
 
     def replace_file_content(self, path: str, target_text: str, replacement_text: str) -> str:
         try:
             path = self._resolve_path(path)
             if not os.path.exists(path):
                 return f"❌ Error: File not found: {path}"
-                
+
             with open(path, 'r', encoding='utf-8') as f:
                 content = f.read()
-                
-            if target_text not in content:
-                # Try handling newline differences (CRLF vs LF)
-                normalized_content = content.replace('\\r\\n', '\\n')
-                normalized_target = target_text.replace('\\r\\n', '\\n')
-                
-                if normalized_target not in normalized_content:
-                    return "❌ Error: target_text exactly as provided was not found in the file. Ensure exact spacing and indentation."
+
+            # 1. Exact match.
+            if target_text in content:
+                if content.count(target_text) > 1:
+                    return "❌ Error: target_text appears multiple times. Provide more context to make it unique."
+                new_content = content.replace(target_text, replacement_text, 1)
+            else:
+                # 2. Newline normalization (CRLF vs LF).
+                normalized_content = content.replace('\r\n', '\n')
+                normalized_target = target_text.replace('\r\n', '\n')
+                if normalized_target in normalized_content:
+                    if normalized_content.count(normalized_target) > 1:
+                        return "❌ Error: target_text appears multiple times. Provide more context to make it unique."
+                    new_content = normalized_content.replace(normalized_target, replacement_text, 1)
                 else:
-                    target_text = normalized_target
-                    content = normalized_content
-                    
-            if content.count(target_text) > 1:
-                 return "❌ Error: target_text appears multiple times. Provide more context to make it unique."
-                
-            new_content = content.replace(target_text, replacement_text)
-            
+                    # 3. Indentation-tolerant fallback (Bug #6).
+                    new_content = self._replace_tolerant(content, target_text, replacement_text)
+                    if new_content is None:
+                        return (
+                            "❌ Error: target_text was not found in the file "
+                            "(even ignoring indentation). Ensure the block exists."
+                        )
+
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(new_content)
-                
+
             return f"✅ Block replaced successfully in {path}"
         except Exception as e:
             return f"❌ Error replacing content: {e}"

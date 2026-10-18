@@ -3,6 +3,8 @@ AI Agent Logic (The Brain)
 Implements the ReAct loop (Reasoning + Acting) for autonomous tasks.
 """
 import json
+import os
+import re
 import traceback
 from typing import List, Dict, Any, Optional, Callable
 from config import config
@@ -11,6 +13,16 @@ from ai.client import AIClient
 from ai.tools import ToolRegistry
 import ai.prompts as ai_prompts
 from ai.security import AISecurityManager, PermissionLevel
+
+
+_NOT_FOUND_RE = re.compile(r"not found|no such file|does not exist|no existe", re.IGNORECASE)
+_FILE_WRITE_TOOLS = {"fs_write_file", "replace_file_content"}
+
+
+def _basename(path: Any) -> str:
+    """Normalize a path to its basename for cross-form comparisons."""
+    normalized = str(path).replace("\\", "/").rstrip("/")
+    return os.path.basename(normalized)
 
 class AIAgent:
     """Autonomous Agent capable of using tools to solve complex tasks."""
@@ -21,7 +33,8 @@ class AIAgent:
         self.security = AISecurityManager(PermissionLevel.SAFE)
         self.max_steps = 10  # Prevent infinite loops
         self.history: List[Dict[str, Any]] = []
-        
+        self._unresolved_files: set = set()
+
     def start_task(
         self, 
         user_goal: str, 
@@ -43,12 +56,13 @@ class AIAgent:
             approval_callback: Function called when a tool needs user approval. Returns True if approved.
         """
         self.history = []
-        
-        # Set tools CWD scope
-        if workspace_root:
-            self.tools.workspace_root = workspace_root
-        else:
-            self.tools.workspace_root = os.getcwd()
+        # Bug #2: track files the agent failed to access so we never claim
+        # success based on hallucinated content.
+        self._unresolved_files: set = set()
+
+        # Set tools CWD scope (Bug #5: keep in sync with the workspace/terminal)
+        if not (workspace_root and self.tools.set_workspace_root(workspace_root)):
+            self.tools.set_workspace_root(os.getcwd())
         
         # 1. System Prompt
         system_prompt = ai_prompts.get_agent_system_prompt(project_context)
@@ -149,9 +163,11 @@ class AIAgent:
                         if callback: callback("tool", f"Executing {func_name}...")
                         
                         # Execute
+                        func_args: Dict[str, Any] = {}
                         try:
                             func_args = json.loads(func_args_str)
                             
+
                             # Security Check
                             if self.security.requires_approval(func_name, func_args):
                                 if approval_callback:
@@ -171,7 +187,10 @@ class AIAgent:
                             result = f"Error processing tool call: {e}"
                         
                         logger.info(f"🛠️ Tool Output ({func_name}): {result}")
-                        
+
+                        # Bug #2: track file accesses to prevent hallucination.
+                        self._track_file_access(func_name, func_args, result)
+
                         # Add tool result to history
                         self.history.append({
                             "role": "tool",
@@ -182,6 +201,19 @@ class AIAgent:
                 else:
                     # No tool calls -> Final Answer or Question
                     logger.info("✅ Agent finished (no more tools).")
+
+                    # Bug #2: never report success based on hallucinated content.
+                    if self._unresolved_files:
+                        msg = (
+                            "No pude completar la tarea: los siguientes archivos no "
+                            "existen o no se pudieron leer: "
+                            + ", ".join(sorted(self._unresolved_files))
+                            + ". Indica la ruta correcta o crea el archivo antes de continuar."
+                        )
+                        logger.warning(f"⚠️ {msg}")
+                        if callback: callback("error", msg)
+                        return msg
+
                     if callback: callback("answer", content)
                     return content
 
@@ -192,6 +224,31 @@ class AIAgent:
                 return f"Error: {e}"
         
         return "Max steps reached."
+
+    def _track_file_access(self, func_name, func_args, result):
+        """Record failed file accesses to prevent hallucinated success.
+
+        Bug #2: si una tool falla porque el archivo no existe y el agente no
+        lo crea/actualiza después, la tarea queda marcada como no resuelta.
+        """
+        if not isinstance(func_args, dict):
+            return
+
+        path = func_args.get("path")
+        if not path:
+            return
+
+        name = _basename(path)
+        if not name:
+            return
+
+        succeeded = not str(result).lstrip().startswith("❌")
+
+        if succeeded and func_name in _FILE_WRITE_TOOLS:
+            self._unresolved_files.discard(name)
+        elif not succeeded and _NOT_FOUND_RE.search(str(result)):
+            self._unresolved_files.add(name)
+            logger.warning(f"Agent referenced missing/unreadable file: {name}")
 
     def _call_llm(self, messages, tools=None):
         """Use AIClient for chat completions."""

@@ -73,6 +73,13 @@ class TerminalPanel(ctk.CTkFrame):
     def _on_workspace_changed(self, path: str):
         """Update terminal working directory when workspace changes."""
         self.set_working_directory(path)
+
+    def _emit_cwd(self):
+        """Broadcast the current working directory so the AI tools stay in sync."""
+        try:
+            event_bus.emit(Events.CWD_CHANGED, self.cwd)
+        except Exception:
+            pass
     
     def _detect_default_shell(self) -> str:
         """Detect the default shell for the system."""
@@ -516,6 +523,7 @@ Type 'help' for available commands, or start typing commands.
             
             if os.path.isdir(path):
                 self.cwd = path
+                self._emit_cwd()
                 self._write_to_output(f"Changed directory to: {self.cwd}\n", "directory")
             else:
                 self._write_to_output(f"Directory not found: {path}\n", "error")
@@ -791,6 +799,7 @@ EXAMPLES:
         """Set working directory."""
         if os.path.isdir(path):
             self.cwd = os.path.abspath(path)
+            self._emit_cwd()
             self._write_to_output(f"Working directory set to: {self.cwd}\n", "directory")
             if self.show_prompt:
                 self._write_prompt()

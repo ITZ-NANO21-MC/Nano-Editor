@@ -5,7 +5,9 @@ from ai.tools import ToolRegistry
 
 @pytest.fixture
 def tools():
-    return ToolRegistry()
+    registry = ToolRegistry()
+    yield registry
+    registry.dispose()
 
 @pytest.fixture
 def temp_workspace():
@@ -46,6 +48,38 @@ def test_grep_search_regex(tools, temp_workspace):
     assert "file2.py:1:def foo():" in res
     assert "file1.txt" not in res
 
+def test_grep_search_non_utf8_file(tools, temp_workspace):
+    """Bug #4: non-UTF8 files must not abort or silently hide matches."""
+    path = os.path.join(temp_workspace, "latin.txt")
+    with open(path, "wb") as f:
+        f.write("caf\xe9 target_word aqui\n".encode("latin-1"))
+
+    res = tools.grep_search(temp_workspace, "target_word")
+    assert "latin.txt:1:" in res
+    assert "target_word" in res
+
+
+def test_grep_search_skips_binary(tools, temp_workspace):
+    """Binary files (NUL bytes) are skipped cleanly."""
+    path = os.path.join(temp_workspace, "blob.bin")
+    with open(path, "wb") as f:
+        f.write(b"\x00\x01\x02target_word\x00")
+
+    res = tools.grep_search(temp_workspace, "target_word")
+    assert "blob.bin" not in res
+    assert "❌" not in res
+
+
+def test_grep_search_reports_unreadable(tools, temp_workspace):
+    """Bug #4: unreadable files are reported instead of being silently ignored."""
+    link = os.path.join(temp_workspace, "broken_link")
+    os.symlink(os.path.join(temp_workspace, "does_not_exist"), link)
+
+    res = tools.grep_search(temp_workspace, "Hello")
+    assert "file1.txt:1:" in res
+    assert "could not be read" in res
+
+
 def test_replace_file_content(tools, temp_workspace):
     target_file = os.path.join(temp_workspace, "file2.py")
     
@@ -75,6 +109,49 @@ def test_replace_file_content_not_found(tools, temp_workspace):
     res = tools.replace_file_content(target_file, "foo", "bar") # "foo" appears twice now
     assert "❌ Error" in res
     assert "multiple times" in res
+
+def test_replace_file_content_tolerates_indentation(tools, temp_workspace):
+    """Bug #6: match a block even when the AI got whitespace/tabs wrong."""
+    path = os.path.join(temp_workspace, "indent.py")
+    replacement = "def foo():\n    if x:\n        return 2\n"
+    with open(path, "w") as f:
+        f.write("def foo():\n    if x:\n        return 1\n")
+
+    target_with_tabs = "def foo():\n\tif x:\n\t\treturn 1\n"
+    res = tools.replace_file_content(path, target_with_tabs, replacement)
+
+    assert "✅" in res
+    with open(path) as f:
+        content = f.read()
+    assert content == replacement
+
+
+def test_replace_file_content_reindents_unindented_target(tools, temp_workspace):
+    """Bug #6: an unindented snippet adopts the file's indentation."""
+    path = os.path.join(temp_workspace, "nested.py")
+    with open(path, "w") as f:
+        f.write("if True:\n    value = 1\n    other = 2\n")
+
+    res = tools.replace_file_content(path, "value = 1", "value = 3")
+    assert "✅" in res
+
+    with open(path) as f:
+        content = f.read()
+    assert "    value = 3\n" in content
+    assert "    other = 2\n" in content
+
+
+def test_replace_file_content_still_fails_when_absent(tools, temp_workspace):
+    """Bug #6: tolerant matching must not invent matches."""
+    path = os.path.join(temp_workspace, "absent.py")
+    with open(path, "w") as f:
+        f.write("a = 1\n")
+
+    res = tools.replace_file_content(path, "totally = missing", "x = 2")
+    assert "❌ Error" in res
+    with open(path) as f:
+        assert f.read() == "a = 1\n"
+
 
 def test_terminal_run_async(tools):
     # Run a simple echo command
@@ -144,6 +221,23 @@ def test_find_by_name(tools):
         os.remove(os.path.join(dummy_dir, "nano_awesome_ui.py"))
         os.remove(os.path.join(dummy_dir, ".hidden_script.sh"))
         os.rmdir(dummy_dir)
+
+def test_workspace_root_follows_terminal_cwd(tools, temp_workspace):
+    """Bug #5: ToolRegistry follows the terminal's working directory."""
+    from event_bus import event_bus, Events
+    event_bus.emit(Events.CWD_CHANGED, temp_workspace)
+    assert tools.workspace_root == os.path.abspath(temp_workspace)
+    assert tools._resolve_path("file1.txt") == os.path.join(
+        os.path.abspath(temp_workspace), "file1.txt"
+    )
+
+
+def test_workspace_root_follows_workspace_changed(tools, temp_workspace):
+    """Bug #5: ToolRegistry adopts the first workspace folder."""
+    from event_bus import event_bus, Events
+    event_bus.emit(Events.WORKSPACE_CHANGED, [temp_workspace])
+    assert tools.workspace_root == os.path.abspath(temp_workspace)
+
 
 def test_update_task_plan(tools):
     import os

@@ -1,8 +1,10 @@
 """VS Code style sidebar with activity bar."""
-import customtkinter as ctk
 import tkinter as tk
-from tkfontawesome import icon_to_image
+
+import customtkinter as ctk
 from pygments.styles import get_all_styles
+
+from core.icon_utils import render_icon
 
 
 class VSCodeSidebar(ctk.CTkFrame):
@@ -72,13 +74,14 @@ class VSCodeSidebar(ctk.CTkFrame):
         """Creates FontAwesome icons and stores them in cache."""
         mode = ctk.get_appearance_mode()
         color = "#333333" if mode == "Light" else "#CCCCCC"
-        
+
         icon_names = ["copy", "search", "code-branch", "play", "robot", "brain", "boxes", "user-circle", "cog"]
         for name in icon_names:
-            # The SvgImage is not compatible with CTkImage, so we pass it directly.
-            # This might affect automatic color switching on theme change.
-            img = icon_to_image(name, fill=color, scale_to_width=20)
-            self.icons[name] = img
+            # Bug #1: si el icono se rasteriza a 0x0 se descarta para evitar
+            # crear un pixmap inválido (crash X11 `X_CreatePixmap` con 0x0).
+            img = render_icon(name, fill=color, width=20)
+            if img is not None:
+                self.icons[name] = img
     
     def _create_tooltip(self, widget, text):
         """Simple tooltip on hover."""

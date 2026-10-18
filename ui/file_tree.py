@@ -1,14 +1,15 @@
 """VS Code style file explorer."""
-import customtkinter as ctk
+import ast
+import os
+import re
+import subprocess
 import tkinter as tk
 from tkinter import ttk
-import os
-import subprocess
-import ast
-import re
-from typing import Optional
-from event_bus import event_bus, Events
-from tkfontawesome import icon_to_image
+
+import customtkinter as ctk
+
+from core.icon_utils import render_icon
+from event_bus import Events, event_bus
 
 
 class VSCodeFileTree(ctk.CTkFrame):
@@ -100,13 +101,13 @@ class VSCodeFileTree(ctk.CTkFrame):
         js_color = "#F7DF1E"
         
         self.tree_icons = {
-            "folder": icon_to_image("folder", fill=folder_color, scale_to_width=16),
-            "folder_open": icon_to_image("folder-open", fill=folder_color, scale_to_width=16),
-            "file": icon_to_image("file", fill=file_color, scale_to_width=16),
-            ".py": icon_to_image("python", fill=python_color, scale_to_width=16),
-            ".js": icon_to_image("js", fill=js_color, scale_to_width=16),
-            ".html": icon_to_image("html5", fill="#E34F26", scale_to_width=16),
-            ".css": icon_to_image("css3-alt", fill="#1572B6", scale_to_width=16),
+            "folder": render_icon("folder", fill=folder_color, width=16),
+            "folder_open": render_icon("folder-open", fill=folder_color, width=16),
+            "file": render_icon("file", fill=file_color, width=16),
+            ".py": render_icon("python", fill=python_color, width=16),
+            ".js": render_icon("js", fill=js_color, width=16),
+            ".html": render_icon("html5", fill="#E34F26", width=16),
+            ".css": render_icon("css3-alt", fill="#1572B6", width=16),
         }
 
     def _populate_tree(self, parent: str, path: str) -> None:
@@ -384,12 +385,12 @@ class VSCodeSections(ctk.CTkFrame):
         color = "#333333" if mode == "Light" else "#CCCCCC"
         
         self.symbol_icons = {
-            "class": icon_to_image("cube", fill="#B180D7", scale_to_width=14),
-            "function": icon_to_image("terminal", fill="#4A9EFF", scale_to_width=14),
-            "method": icon_to_image("bolt", fill="#4A9EFF", scale_to_width=14),
-            "variable": icon_to_image("info-circle", fill="#4FC1FF", scale_to_width=14),
-            "macro": icon_to_image("hashtag", fill="#CCCCCC", scale_to_width=14),
-            "namespace": icon_to_image("archive", fill="#D4A017", scale_to_width=14)
+            "class": render_icon("cube", fill="#B180D7", width=14),
+            "function": render_icon("terminal", fill="#4A9EFF", width=14),
+            "method": render_icon("bolt", fill="#4A9EFF", width=14),
+            "variable": render_icon("info-circle", fill="#4FC1FF", width=14),
+            "macro": render_icon("hashtag", fill="#CCCCCC", width=14),
+            "namespace": render_icon("archive", fill="#D4A017", width=14)
         }
         
     def toggle_outline(self):
