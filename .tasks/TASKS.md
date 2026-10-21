@@ -15,16 +15,16 @@
 
 | ID | Tarea | Dueño | Estado | Depende de | Bloquea a | Modelo sugerido |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| T-001 | Botón "Recargar configuraciones" de `launch.json` en el panel de debug | IA | ⏳ Pendiente | - | T-002 | mimo-v2.6-flash |
-| T-002 | "Run" ejecuta la entrada de la configuración seleccionada | IA | ⏳ Pendiente | T-001 | T-010 | mimo-v2.6-flash |
-| T-003 | Breakpoints: ruta completa en tooltip para desambiguar homónimos | IA | ⏳ Pendiente | - | T-010 | mimo-v2.6-flash |
-| T-004 | Selector de scope (locals/globals) en el inspector de variables | IA | ⏳ Pendiente | - | T-005, T-010 | deepseek-v4.1-flash |
-| T-005 | Watch expressions: evaluación de expresiones en el frame pausado | IA | ⏳ Pendiente | T-004 | T-010 | glm-5.3-flash |
-| T-006 | Popup de valores largos (valor completo con wrap) | IA | ⏳ Pendiente | - | T-010 | space-bunny |
-| T-007 | Mostrar argumentos de cada frame en el call stack | IA | ⏳ Pendiente | - | T-010 | deepseek-v4.1-flash |
-| T-008 | Entrada de comandos pdb manuales en la consola de debugging | IA | ⏳ Pendiente | - | T-010 | space-bunny |
-| T-009 | Iconos: `tksvg.SvgImage` → `CTkImage` (PIL) + soporte HiDPI | IA | ⏳ Pendiente | - | T-010 | deepseek-v4.1-flash |
-| T-010 | Tests de regresión de las mejoras UX del debugger | IA | ⏳ Pendiente | T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009 | - | big-pickle |
+| T-001 | Botón "Recargar configuraciones" de `launch.json` en el panel de debug | IA | ✅ Hecho | - | T-002 | mimo-v2.6-flash |
+| T-002 | "Run" ejecuta la entrada de la configuración seleccionada | IA | ✅ Hecho | T-001 | T-010 | mimo-v2.6-flash |
+| T-003 | Breakpoints: ruta completa en tooltip para desambiguar homónimos | IA | ✅ Hecho | - | T-010 | mimo-v2.6-flash |
+| T-004 | Selector de scope (locals/globals) en el inspector de variables | IA | ✅ Hecho | - | T-005, T-010 | deepseek-v4.1-flash |
+| T-005 | Watch expressions: evaluación de expresiones en el frame pausado | IA | ✅ Hecho | T-004 | T-010 | glm-5.3-flash |
+| T-006 | Popup de valores largos (valor completo con wrap) | IA | ✅ Hecho | - | T-010 | space-bunny |
+| T-007 | Mostrar argumentos de cada frame en el call stack | IA | ✅ Hecho | - | T-010 | deepseek-v4.1-flash |
+| T-008 | Entrada de comandos pdb manuales en la consola de debugging | IA | ✅ Hecho | - | T-010 | space-bunny |
+| T-009 | Iconos: `tksvg.SvgImage` → `CTkImage` (PIL) + soporte HiDPI | IA | ✅ Hecho | - | T-010 | deepseek-v4.1-flash |
+| T-010 | Tests de regresión de las mejoras UX del debugger | IA | ✅ Hecho | T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009 | - | big-pickle |
 | T-011 | `plugins/plugin_api.py`: API pública (comandos, hooks, providers) | IA | ⏳ Pendiente | - | T-012, T-013, T-015 | nemotron-3-ultra |
 | T-012 | `plugins/plugin_manager.py`: discovery y carga/descarga de plugins | IA | ⏳ Pendiente | T-011 | T-014, T-015, T-016, T-017, T-018, T-019, T-020 | deepseek-v4.1-flash |
 | T-013 | Registro de comandos de plugins en la UI (menú / barra) | IA | ⏳ Pendiente | T-011 | T-016 | space-bunny |
@@ -42,8 +42,8 @@
 | T-025 | UI: popup de sugerencias de snippets e inserción con placeholders | IA | ⏳ Pendiente | T-021, T-022, T-023 | T-027 | space-bunny |
 | T-026 | Generación de snippets con IA (tool `create_snippet`) + tests | IA | ⏳ Pendiente | T-021, T-H107 | - | glm-5.3-flash |
 | T-027 | Tests de snippets (motor, variables, import, biblioteca) | IA | ⏳ Pendiente | T-021, T-022, T-023, T-024, T-025 | - | deepseek-v4.1-flash |
-| T-028 | `core/testing/test_runner.py`: discovery (pytest) y ejecución en hilo | IA | ⏳ Pendiente | - | T-029, T-030, T-031, T-033 | deepseek-v4.1-flash |
-| T-029 | Modelo de resultados de test (estado, duración, traceback) | IA | ⏳ Pendiente | T-028 | T-030, T-035 | deepseek-v4.1-flash |
+| T-028 | `core/testing/test_runner.py`: discovery (pytest) y ejecución en hilo | IA | ✅ Hecho | - | T-029, T-030, T-031, T-033 | deepseek-v4.1-flash |
+| T-029 | Modelo de resultados de test (estado, duración, traceback) | IA | ✅ Hecho | T-028 | T-030, T-035 | deepseek-v4.1-flash |
 | T-030 | `ui/test_explorer.py`: árbol de tests y resultados en vivo | IA | ⏳ Pendiente | T-028, T-029 | T-035 | space-bunny |
 | T-031 | Integración de `coverage.py` y lectura de los datos de cobertura | IA | ⏳ Pendiente | T-028 | T-032 | deepseek-v4.1-flash |
 | T-032 | Visualización de cobertura en el editor (líneas cubiertas por fichero) | IA | ⏳ Pendiente | T-031 | - | space-bunny |

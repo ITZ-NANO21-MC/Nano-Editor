@@ -3,8 +3,18 @@ import re
 from dataclasses import dataclass
 from logger import logger
 
+
 _FRAME_RE = re.compile(r"^(.*?)\((\d+)\)(.*)$")
 _TRACEBACK_RE = re.compile(r'^File "(?P<path>[^"]+)", line (?P<line>\d+), in (?P<func>.+)$')
+
+
+def _extract_arguments(func_part: str) -> str:
+    """Extract the argument list of a pdb frame, e.g. ``inner(a, b)`` -> ``a, b``."""
+    start = func_part.find("(")
+    end = func_part.rfind(")")
+    if start == -1 or end == -1 or end <= start:
+        return ""
+    return func_part[start + 1:end].strip()
 
 
 @dataclass
@@ -16,6 +26,7 @@ class StackFrame:
     line: int
     function: str
     is_current: bool = False
+    arguments: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -24,6 +35,7 @@ class StackFrame:
             "line": self.line,
             "function": self.function,
             "is_current": self.is_current,
+            "arguments": self.arguments,
         }
 
 
@@ -105,6 +117,7 @@ class CallStack:
                     continue
                 func_part = match.group(3).strip()
                 function = func_part.split("(")[0].strip() or "<module>"
+                arguments = _extract_arguments(func_part)
             else:
                 # Formato de traceback estándar: File "x.py", line 12, in main
                 tb_match = _TRACEBACK_RE.match(clean)
@@ -118,6 +131,7 @@ class CallStack:
                 except ValueError:
                     continue
                 function = tb_match.group("func").strip() or "<module>"
+                arguments = ""
 
             frames.append(
                 StackFrame(
@@ -126,6 +140,7 @@ class CallStack:
                     line=line_no,
                     function=function,
                     is_current=is_current,
+                    arguments=arguments,
                 )
             )
         return frames

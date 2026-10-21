@@ -520,33 +520,54 @@ class App(ctk.CTk, AIHandler, FileHandler):
         if not tab or not tab.file_path:
             messagebox.showwarning("No File", "Save file first")
             return
-        
-        # Validate file path
-        if not os.path.isfile(tab.file_path):
-            logger.error(f"File not found: {tab.file_path}")
+
+        self.save_file()
+        self.run_program(tab.file_path)
+
+    def run_program(self, program: str, args=None, cwd=None) -> None:
+        """Run a program in the integrated terminal.
+
+        Args:
+            program: Path of the program to run.
+            args: Extra command line arguments.
+            cwd: Working directory for the execution.
+        """
+        if not program:
+            return
+
+        path = program
+        if not os.path.isabs(path):
+            path = os.path.join(cwd or os.getcwd(), path)
+
+        if not os.path.isfile(path):
+            logger.error(f"File not found: {path}")
             messagebox.showerror("Error", "File does not exist")
             return
-        
-        self.save_file()
-        ext = os.path.splitext(tab.file_path)[1]
-        
+
+        ext = os.path.splitext(path)[1]
+
         # Sanitized commands using list format (prevents injection)
         commands = {
-            ".py": ["python3", tab.file_path],
-            ".js": ["node", tab.file_path],
-            ".sh": ["bash", tab.file_path]
+            ".py": ["python3"],
+            ".js": ["node"],
+            ".sh": ["bash"]
         }
-        
-        cmd_list = commands.get(ext)
-        if cmd_list:
-            # Convert list to shell command string safely
-            cmd = " ".join(shlex.quote(arg) for arg in cmd_list)
-            logger.info(f"Running: {tab.file_path}")
-            self.feedback.show_info("Running file...")
-            self.terminal.run_command(cmd)
-        else:
+
+        runner = commands.get(ext)
+        if not runner:
             logger.warning(f"No runner for: {ext}")
             messagebox.showinfo("Run", f"No runner for {ext}")
+            return
+
+        if cwd and os.path.isdir(cwd):
+            self.terminal.set_working_directory(cwd)
+
+        cmd_list = runner + [path] + [str(a) for a in (args or [])]
+        # Convert list to shell command string safely
+        cmd = " ".join(shlex.quote(arg) for arg in cmd_list)
+        logger.info(f"Running: {cmd}")
+        self.feedback.show_info("Running file...")
+        self.terminal.run_command(cmd)
 
     def _on_debug_output(self, line: str):
         """Callback from ExecutionController: forward pdb output to debug panel."""
@@ -564,9 +585,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
             def _refresh():
                 self.debug_panel_view.highlight_current_line(line)
-                if self._exec_controller:
-                    self._exec_controller.request_variables()
-                    self._exec_controller.request_call_stack()
+                self.debug_panel_view.request_debug_data()
 
             self.after(0, _refresh)
         except Exception:
@@ -578,10 +597,14 @@ class App(ctk.CTk, AIHandler, FileHandler):
             if not hasattr(self, 'debug_panel_view'):
                 return
             panel = self.debug_panel_view
-            if kind == "variables":
-                self.after(0, lambda: panel.set_variables_text(text))
+            if kind.startswith("variables"):
+                scope = kind.split(":", 1)[1] if ":" in kind else "local"
+                self.after(0, lambda s=scope: panel.set_variables_text(text, s))
             elif kind == "call_stack":
                 self.after(0, lambda: panel.set_call_stack_text(text))
+            elif kind.startswith("expression:"):
+                expression = kind.split(":", 1)[1]
+                self.after(0, lambda e=expression: panel.set_watch_result(e, text))
         except Exception:
             pass
 

@@ -8,7 +8,7 @@ from tkinter import ttk
 
 import customtkinter as ctk
 
-from core.icon_utils import render_icon
+from core.icon_utils import render_ctk_icon, render_icon
 from event_bus import Events, event_bus
 
 
@@ -101,14 +101,22 @@ class VSCodeFileTree(ctk.CTkFrame):
         js_color = "#F7DF1E"
         
         self.tree_icons = {
-            "folder": render_icon("folder", fill=folder_color, width=16),
-            "folder_open": render_icon("folder-open", fill=folder_color, width=16),
-            "file": render_icon("file", fill=file_color, width=16),
-            ".py": render_icon("python", fill=python_color, width=16),
-            ".js": render_icon("js", fill=js_color, width=16),
-            ".html": render_icon("html5", fill="#E34F26", width=16),
-            ".css": render_icon("css3-alt", fill="#1572B6", width=16),
+            "folder": self._tree_icon("folder", folder_color, 16),
+            "folder_open": self._tree_icon("folder-open", folder_color, 16),
+            "file": self._tree_icon("file", file_color, 16),
+            ".py": self._tree_icon("python", python_color, 16),
+            ".js": self._tree_icon("js", js_color, 16),
+            ".html": self._tree_icon("html5", "#E34F26", 16),
+            ".css": self._tree_icon("css3-alt", "#1572B6", 16),
         }
+
+    @staticmethod
+    def _tree_icon(name, color, size):
+        """Icono del árbol como `CTkImage` (nítido en HiDPI) con fallback."""
+        image = render_ctk_icon(name, fill=color, size=size)
+        if image is None:
+            image = render_icon(name, fill=color, width=size)
+        return image
 
     def _populate_tree(self, parent: str, path: str) -> None:
         """Populate tree with files and folders."""
@@ -385,12 +393,12 @@ class VSCodeSections(ctk.CTkFrame):
         color = "#333333" if mode == "Light" else "#CCCCCC"
         
         self.symbol_icons = {
-            "class": render_icon("cube", fill="#B180D7", width=14),
-            "function": render_icon("terminal", fill="#4A9EFF", width=14),
-            "method": render_icon("bolt", fill="#4A9EFF", width=14),
-            "variable": render_icon("info-circle", fill="#4FC1FF", width=14),
-            "macro": render_icon("hashtag", fill="#CCCCCC", width=14),
-            "namespace": render_icon("archive", fill="#D4A017", width=14)
+            "class": self._tree_icon("cube", "#B180D7", 14),
+            "function": self._tree_icon("terminal", "#4A9EFF", 14),
+            "method": self._tree_icon("bolt", "#4A9EFF", 14),
+            "variable": self._tree_icon("info-circle", "#4FC1FF", 14),
+            "macro": self._tree_icon("hashtag", "#CCCCCC", 14),
+            "namespace": self._tree_icon("archive", "#D4A017", 14)
         }
         
     def toggle_outline(self):

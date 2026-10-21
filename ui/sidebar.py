@@ -4,7 +4,7 @@ import tkinter as tk
 import customtkinter as ctk
 from pygments.styles import get_all_styles
 
-from core.icon_utils import render_icon
+from core.icon_utils import render_ctk_icon, render_icon
 
 
 class VSCodeSidebar(ctk.CTkFrame):
@@ -79,7 +79,10 @@ class VSCodeSidebar(ctk.CTkFrame):
         for name in icon_names:
             # Bug #1: si el icono se rasteriza a 0x0 se descarta para evitar
             # crear un pixmap inválido (crash X11 `X_CreatePixmap` con 0x0).
-            img = render_icon(name, fill=color, width=20)
+            # `CTkImage` evita el aviso de CustomTkinter y escala en HiDPI.
+            img = render_ctk_icon(name, fill=color, size=20)
+            if img is None:
+                img = render_icon(name, fill=color, width=20)
             if img is not None:
                 self.icons[name] = img
     

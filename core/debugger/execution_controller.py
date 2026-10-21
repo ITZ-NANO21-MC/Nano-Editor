@@ -36,6 +36,7 @@ class ExecutionController:
         self._capture_kind: Optional[str] = None
         self._capture_buffer: List[str] = []
         self._capture_token: Optional[str] = None
+        self._pending_captures: List[tuple] = []
 
     @property
     def is_running(self) -> bool:
@@ -70,6 +71,7 @@ class ExecutionController:
             self._capture_kind = None
             self._capture_token = None
             self._capture_buffer = []
+            self._pending_captures = []
             logger.info(f"Debug session started: {file_path}")
 
             # Start reader thread
@@ -102,19 +104,43 @@ class ExecutionController:
             logger.error(f"Debug: Failed to send command: {e}")
             self._running = False
 
-    def request_variables(self):
-        """Ask pdb for local variables and deliver them via on_capture."""
-        self._begin_capture("variables", "p locals()")
+    def request_variables(self, scope: str = "local"):
+        """Ask pdb for the variables of a scope and deliver them via on_capture.
+
+        Args:
+            scope: ``"local"`` (``p locals()``) or ``"global"`` (``p globals()``).
+        """
+        command = "p globals()" if scope == "global" else "p locals()"
+        self._begin_capture(f"variables:{scope}", command)
 
     def request_call_stack(self):
         """Ask pdb for the call stack and deliver it via on_capture."""
         self._begin_capture("call_stack", "w")
 
+    def request_expression(self, expression: str):
+        """Evaluate an expression in the paused frame (watch expressions)."""
+        if not expression:
+            return
+        self._begin_capture(f"expression:{expression}", f"p {expression}")
+
     def _begin_capture(self, kind: str, command: str):
-        """Send ``command`` then a sentinel so the response can be delimited."""
+        """Queue ``command`` and capture its output delimited by a sentinel."""
         if not self._running:
             return
-        token = f"__NANO_CAPTURE_{kind.upper()}__"
+        self._pending_captures.append((kind, command))
+        if self._capture_kind is None:
+            self._start_next_capture()
+
+    def _start_next_capture(self):
+        """Send the next queued capture command (if any)."""
+        if not self._pending_captures:
+            self._capture_kind = None
+            self._capture_token = None
+            return
+
+        kind, command = self._pending_captures.pop(0)
+        safe_kind = "".join(ch if ch.isalnum() else "_" for ch in kind.upper())
+        token = f"__NANO_CAPTURE_{safe_kind}__"
         self._capture_kind = kind
         self._capture_buffer = []
         self._capture_token = token
@@ -123,6 +149,9 @@ class ExecutionController:
 
     def stop(self):
         self._running = False
+        self._pending_captures = []
+        self._capture_kind = None
+        self._capture_token = None
 
         if self._process:
             try:
@@ -167,6 +196,8 @@ class ExecutionController:
                                 self.on_capture(kind, text)
                             except Exception:
                                 pass
+                        # Continúa con la siguiente captura en cola.
+                        self._start_next_capture()
                     else:
                         cleaned = line
                         if cleaned.startswith('(Pdb) '):
