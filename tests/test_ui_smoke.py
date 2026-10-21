@@ -1,0 +1,70 @@
+"""Smoke tests de la GUI que requieren un display X11.
+
+Cubren la regresión del bug #1 (crash `X_CreatePixmap` con pixmaps 0x0) y
+validan que la UI se construye sin errores X11.
+
+Se saltan automáticamente si no hay `DISPLAY`. Para ejecutarlos:
+
+    Xvfb :99 -screen 0 1280x900x24 &
+    DISPLAY=:99 pytest tests/test_ui_smoke.py -q
+"""
+import os
+
+import pytest
+
+pytestmark = pytest.mark.skipif(
+    not os.environ.get("DISPLAY"),
+    reason="Requiere un display X11 (variable DISPLAY)",
+)
+
+
+@pytest.fixture(scope="module")
+def app():
+    from core.editor_view import App
+
+    instance = App()
+    yield instance
+    try:
+        instance.destroy()
+    except Exception:
+        pass
+
+
+def test_app_starts_without_x_error(app):
+    """La app arranca y redibuja sin abortar el servidor X."""
+    app.update_idletasks()
+    app.update()
+    assert app.winfo_exists()
+    assert app.winfo_width() > 0
+
+
+def test_sidebar_icons_are_valid(app):
+    """Los iconos de la sidebar se rasterizan con tamaño > 0 (bug #1)."""
+    icons = getattr(app.sidebar, "icons", {})
+    assert icons, "La sidebar no renderizó ningún icono"
+    for name, img in icons.items():
+        assert img is not None, f"icono '{name}' no renderizado"
+        assert img.width() > 0 and img.height() > 0, f"icono '{name}' con tamaño 0x0"
+
+
+def test_file_tree_icons_are_valid(app):
+    """Los iconos del árbol tienen tamaño válido o se descartan (bug #1)."""
+    tree_icons = getattr(app.file_tree, "tree_icons", {})
+    assert tree_icons, "El árbol de archivos no renderizó ningún icono"
+    for name, img in tree_icons.items():
+        if img is None:
+            continue  # icono descartado de forma segura
+        assert img.width() > 0 and img.height() > 0, f"icono '{name}' con tamaño 0x0"
+
+
+def test_file_tree_populates_items(app, tmp_path):
+    """Poblar el árbol con iconos no debe lanzar errores de Tcl/X11."""
+    (tmp_path / "modulo.py").write_text("print('hola')\n")
+    (tmp_path / "carpeta").mkdir()
+
+    tree = app.file_tree
+    tree._populate_tree("", str(tmp_path))
+    app.update_idletasks()
+
+    children = tree.tree.get_children("")
+    assert children, "el árbol no muestra ningún elemento"

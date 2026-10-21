@@ -203,6 +203,18 @@ class TestCallStack:
     def test_parse_empty(self):
         assert CallStack.parse_where("") == []
 
+    def test_parse_traceback_format(self):
+        """También se parsea el formato de traceback estándar."""
+        output = (
+            '  File "/tmp/a.py", line 15, in inner\n'
+            '  File "/tmp/b.py", line 20, in outer\n'
+        )
+        frames = CallStack.parse_where(output)
+        assert [(f.file_path, f.line, f.function) for f in frames] == [
+            ("/tmp/a.py", 15, "inner"),
+            ("/tmp/b.py", 20, "outer"),
+        ]
+
     def test_current_frame(self):
         stack = CallStack()
         stack.set_frames(CallStack.parse_where("> /a.py(1)m()\n  /b.py(2)n()"))

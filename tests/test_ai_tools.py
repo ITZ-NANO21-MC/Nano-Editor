@@ -153,6 +153,19 @@ def test_replace_file_content_still_fails_when_absent(tools, temp_workspace):
         assert f.read() == "a = 1\n"
 
 
+def _wait_for_status(tools, cmd_id, expected, timeout=15.0):
+    """Espera activa a que el comando alcance el estado esperado."""
+    import time
+    deadline = time.time() + timeout
+    status = ""
+    while time.time() < deadline:
+        status = tools.command_status(cmd_id)
+        if expected in status:
+            return status
+        time.sleep(0.05)
+    return status
+
+
 def test_terminal_run_async(tools):
     # Run a simple echo command
     res = tools.terminal_run("echo 'hello async world'")
@@ -164,9 +177,7 @@ def test_terminal_run_async(tools):
     assert len(cmd_id) == 8
     
     # Check status
-    import time
-    time.sleep(0.2) # Let it finish
-    status_res = tools.command_status(cmd_id)
+    status_res = _wait_for_status(tools, cmd_id, "Status: DONE")
     assert "Status: DONE" in status_res
     assert "hello async world" in status_res
 
@@ -177,19 +188,16 @@ def test_send_command_input(tools):
     
     cmd_id = res.split("ID: ")[1].split("\n")[0].strip()
     
-    import time
-    time.sleep(0.5) 
     # process should be RUNNING and waiting
-    status1 = tools.command_status(cmd_id)
+    status1 = _wait_for_status(tools, cmd_id, "Status: RUNNING")
     assert "Status: RUNNING" in status1
     
     # Send input
     input_res = tools.send_command_input(cmd_id, "Nano\n")
     assert "✅ Input sent" in input_res
     
-    time.sleep(0.5)
     # process should be DONE now
-    status2 = tools.command_status(cmd_id)
+    status2 = _wait_for_status(tools, cmd_id, "Status: DONE")
     assert "Status: DONE" in status2
     assert "Hello Nano" in status2
 
