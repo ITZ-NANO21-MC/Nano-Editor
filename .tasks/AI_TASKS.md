@@ -22,5 +22,9 @@ _(ninguna)_
 
 ## Bloqueadas
 
-- [ ] **T-014**: Adaptador DAP (JavaScript) (bloqueada por: T-H001 - Humano)
-- [ ] **T-015**: Adaptador GDB / otros lenguajes (bloqueada por: T-H001 - Humano)
+_(ninguna)_
+
+## Descartadas
+
+- [x] **T-014**: Adaptador DAP (JavaScript) — fuera de alcance por decisión humana T-H001 (2026-10-21)
+- [x] **T-015**: Adaptador GDB / otros lenguajes — fuera de alcance por decisión humana T-H001 (2026-10-21)

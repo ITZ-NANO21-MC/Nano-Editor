@@ -15,8 +15,8 @@
 | T-011 | `launch.json` — esquema + loader en `core/debugger/` | IA | ✅ Completada | - | T-012, T-013 | deepseek-v4.1-flash |
 | T-012 | `launch.json` — UI de selección de configuraciones | IA | ✅ Completada | T-011 | - | space-bunny |
 | T-013 | Tests de debugger (variables, call stack, launch) | IA | ✅ Completada | T-007, T-009, T-011 | - | deepseek-v4.1-flash |
-| T-014 | Adaptador DAP (JavaScript) | IA | 🔒 Bloqueada | T-H001 | - | glm-5.3-flash |
-| T-015 | Adaptador GDB / otros lenguajes | IA | 🔒 Bloqueada | T-H001 | - | glm-5.3-flash |
-| T-H001 | Decidir alcance/prioridad del debugger multi-lenguaje (DAP vs GDB/LSP) | Humano | ⏳ Pendiente | - | T-014, T-015 | - |
-| T-H002 | Validar fix de bug #1 en entorno con display (X11) | Humano | ⏳ Pendiente | - | - | - |
-| T-H003 | Revisión/validación UX del panel de debugger | Humano | ⏳ Pendiente | - | - | - |
+| T-014 | Adaptador DAP (JavaScript) | IA | ❌ Fuera de alcance (T-H001) | T-H001 | - | - |
+| T-015 | Adaptador GDB / otros lenguajes | IA | ❌ Fuera de alcance (T-H001) | T-H001 | - | - |
+| T-H001 | Decidir alcance/prioridad del debugger multi-lenguaje (DAP vs GDB/LSP) | Humano | ✅ Completada | - | T-014, T-015 | - |
+| T-H002 | Validar fix de bug #1 en entorno con display (X11) | Humano | ✅ Completada | - | - | - |
+| T-H003 | Revisión/validación UX del panel de debugger | Humano | ✅ Completada | - | - | - |

@@ -5,11 +5,11 @@
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 2 — Características IDE (parcial)
-- **Módulo en curso:** todos los módulos de Fase 2 completados; sólo restan tareas bloqueadas (debugger multi-lenguaje T-014/T-015) y validación humana.
+- **Fase activa:** Fase 2 — Características IDE (**completa**: 13 tareas IA + 3 humanas resueltas)
+- **Módulo en curso:** ninguno — Fase 2 cerrada, sin tareas IA pendientes ni bloqueadas.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 2 tareas IA bloqueadas por decisión humana (T-H001) — ver `.tasks/TASKS.md`.
+- **Bloqueos:** ninguno.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -26,19 +26,21 @@
 
 ## ✅ Última Acción
 
-- **Acción:** `/task-run --until-blocked` — completados los 6 bug fixes **T-001 … T-006** (tras las tareas de debugger T-007 … T-013).
-- **Resultado:** guard de iconos `core/icon_utils.py` (bug #1); guard anti-alucinación en `ai/agent.py` + prompt (bug #2); test de regresión de registro único (bug #3); `grep_search` tolerante a binarios/ilegibles (bug #4); sincronización CWD terminal↔`ToolRegistry` vía `event_bus` (bug #5); `replace_file_content` con fallback tolerante a indentación (bug #6). Nuevos tests en `test_agent_guard.py`, `test_ai_tools.py`, `test_workspace.py`, `test_ai.py`.
+- **Acción:** cierre de la Fase 2 — resueltas las 3 tareas humanas (T-H001, T-H002, T-H003).
+- **Decisión T-H001:** el debugger de Fase 2 soporta **sólo Python**; T-014 (DAP/JS) y T-015 (GDB/LSP) quedan **fuera de alcance** y ya no bloquean el trabajo de IA.
+- **T-H002 (bug #1 en X11):** validado automáticamente bajo X11 virtual con `tests/test_ui_smoke.py` (4 tests). Xvfb no está instalado en el sistema; se usó un binario extraído sin root en `/tmp/opencode`.
+- **T-H003 (UX del panel):** checklist en `.tasks/DEBUGGER_UX_CHECKLIST.md` + validación automatizada `tests/test_debug_panel_ui.py` (7 tests). Mejoras aplicadas: resaltado real de la línea en pausa, recarga de `launch.json` al cambiar de workspace, marcado del frame activo, parser de call stack compatible con traceback, desuscripción del `EventBus` al destruir el panel.
 
 ## ⏭️ Siguiente Acción
 
-1. Tareas humanas: **T-H001** (decide alcance debugger multi-lenguaje → desbloquea T-014/T-015), T-H002 (validar bug #1 en X11), T-H003 (UX del panel debugger).
-2. Tras T-H001, retomar `/task-run --until-blocked` con T-014/T-015.
+1. Definir la Fase 3 (no hay tareas IA pendientes ni bloqueadas en Fase 2).
+2. Pendientes de UX señalados en el checklist (decisión humana): selector de scope de variables, botón "Run" usando la configuración seleccionada, path completo en breakpoints, expresiones de watch, `CTkImage` para iconos HiDPI.
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (16 archivos de test en `tests/`).
-- **Verificación local (dev-env):** `176 passed, 0 failed` (los 2 fallos pre-existentes quedaron resueltos por T-003 y T-005).
-- **Commit de referencia del baseline:** `f33713f` (cambios de esta sesión sin commitear).
+- **Marcos:** pytest (18 archivos de test en `tests/`).
+- **Verificación local (dev-env):** `188 passed, 0 failed` (sin `DISPLAY`; los 11 tests de UI se saltan). Con X11 virtual: `tests/test_debug_panel_ui.py` + `tests/test_ui_smoke.py` = 11 passed.
+- **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
 ## 📝 Notas
 
@@ -47,5 +49,5 @@
 - **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). El proveedor Groq ya funciona vía LiteLLM, pero falta exponer `GROQ_API_KEY` en `ai/client.py` (tarea pendiente).
 
 **Tareas generadas para la fase actual**: 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS.md`
-**Tareas IA completadas**: 13 (T-001 … T-013) · **pendientes**: 0 · **bloqueadas**: 2 (T-014, T-015)
-**Tareas humanas pendientes**: 3 (T-H001, T-H002, T-H003 — ver `.tasks/HUMAN_TASKS.md`).
+**Tareas IA completadas**: 13 (T-001 … T-013) · **pendientes**: 0 · **bloqueadas**: 0 · **descartadas**: 2 (T-014, T-015)
+**Tareas humanas completadas**: 3 (T-H001, T-H002, T-H003 — ver `.tasks/HUMAN_TASKS.md`).
