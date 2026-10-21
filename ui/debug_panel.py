@@ -4,11 +4,13 @@ Includes execution controls, breakpoint list, launch configuration picker,
 variable inspector and call stack views.
 """
 import customtkinter as ctk
+from tkinter import TclError
 
 from core.debugger.breakpoint_manager import BreakpointManager
 from core.debugger.variable_inspector import VariableInspector
 from core.debugger.call_stack import CallStack
 from core.debugger.launch_config import LaunchConfigManager
+from event_bus import event_bus, Events
 from logger import logger
 
 
@@ -28,6 +30,8 @@ class DebugPanel(ctk.CTkFrame):
         self._current_line = None
 
         self._load_launch_config()
+        # Recargar `launch.json` cuando cambia el workspace.
+        event_bus.subscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
 
         # ── Header ──────────────────────────────────────────
         header = ctk.CTkFrame(self, height=35, fg_color=("#E8E8E8", "#2D2D2D"), corner_radius=0)
@@ -48,6 +52,7 @@ class DebugPanel(ctk.CTkFrame):
         )
         self.config_menu.set(config_names[0])
         self.config_menu.pack(fill="x", padx=10, pady=(8, 2))
+        self._refresh_config_menu()
 
         # ── Run Controls ────────────────────────────────────
         controls = ctk.CTkFrame(self, fg_color="transparent")
@@ -153,6 +158,14 @@ class DebugPanel(ctk.CTkFrame):
         self.output_text.pack(fill="both", expand=True, padx=5, pady=5)
         self.output_text.configure(state="disabled", font=("Consolas", 10))
 
+    def destroy(self):
+        """Unsubscribe from the event bus before destroying the panel."""
+        try:
+            event_bus.unsubscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
+        except Exception:
+            pass
+        super().destroy()
+
     # ── Configuration ───────────────────────────────────────
     def _load_launch_config(self):
         """Load ``.nano/launch.json`` from the active workspace if available."""
@@ -163,6 +176,25 @@ class DebugPanel(ctk.CTkFrame):
                     self.launch_manager.load_from_workspace(folders[0])
         except Exception as e:
             logger.error(f"Failed to load launch configuration: {e}")
+        self._refresh_config_menu()
+
+    def _on_workspace_changed(self, folders):
+        """Workspace changed: reload the launch configurations."""
+        self._load_launch_config()
+
+    def _refresh_config_menu(self):
+        """Refresh the configuration picker with the currently loaded configs."""
+        menu = getattr(self, 'config_menu', None)
+        if menu is None:
+            return
+        configs = self.launch_manager.get_configurations()
+        names = [c.name for c in configs] or ["No configurations"]
+        try:
+            menu.configure(values=names)
+            current = menu.get()
+            menu.set(current if current in names else names[0])
+        except Exception as e:
+            logger.error(f"Failed to refresh configuration picker: {e}")
 
     # ── Breakpoints ─────────────────────────────────────────
     def _on_breakpoint_changed(self, file_path, line, added):
@@ -271,11 +303,14 @@ class DebugPanel(ctk.CTkFrame):
 
         for frame in frames:
             filename = frame.file_path.split('/')[-1]
+            prefix = "▶ " if frame.is_current else "  "
             label = ctk.CTkLabel(
                 self.cs_scroll,
-                text=f"{filename}:{frame.line}  {frame.function}",
-                anchor="w", font=("Consolas", 10),
-                text_color=("#333333", "#CCCCCC"), cursor="hand2"
+                text=f"{prefix}{filename}:{frame.line}  {frame.function}",
+                anchor="w",
+                font=("Consolas", 10, "bold") if frame.is_current else ("Consolas", 10),
+                text_color=("#0451A5", "#4EC9B0") if frame.is_current else ("#333333", "#CCCCCC"),
+                cursor="hand2"
             )
             label.pack(fill="x", pady=1, padx=2)
             label.bind("<Button-1>", lambda _e, f=frame: self._goto_frame(f))
@@ -325,10 +360,32 @@ class DebugPanel(ctk.CTkFrame):
         """Clear variables and call stack views."""
         self.variable_inspector.clear()
         self.call_stack.clear()
+        self._clear_current_line_highlight()
+
+    def _clear_current_line_highlight(self):
+        """Remove the debug highlight tag from the editor."""
+        try:
+            text_area = self.app.tab_manager.text_area
+            text_area.tag_remove("debug_current", "1.0", "end")
+        except (TclError, AttributeError):
+            pass
 
     def highlight_current_line(self, line):
-        """Record the currently paused line."""
+        """Highlight the currently paused line in the editor."""
         self._current_line = line
+        try:
+            text_area = self.app.tab_manager.text_area
+        except AttributeError:
+            return
+        if not line:
+            return
+        try:
+            text_area.tag_remove("debug_current", "1.0", "end")
+            text_area.tag_config("debug_current", background="#825502")
+            text_area.tag_add("debug_current", f"{line}.0", f"{line}.end")
+            text_area.see(f"{line}.0")
+        except (TclError, AttributeError):
+            pass
 
     def _debug_continue(self):
         if self.exec_controller:

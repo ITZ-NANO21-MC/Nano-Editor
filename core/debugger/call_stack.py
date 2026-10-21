@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from logger import logger
 
 _FRAME_RE = re.compile(r"^(.*?)\((\d+)\)(.*)$")
+_TRACEBACK_RE = re.compile(r'^File "(?P<path>[^"]+)", line (?P<line>\d+), in (?P<func>.+)$')
 
 
 @dataclass
@@ -96,19 +97,27 @@ class CallStack:
             clean = stripped[1:].strip() if stripped.startswith(">") else stripped
 
             match = _FRAME_RE.match(clean)
-            if not match:
-                continue
-
-            file_path = match.group(1).strip()
-            if not file_path:
-                continue
-            try:
-                line_no = int(match.group(2))
-            except ValueError:
-                continue
-
-            func_part = match.group(3).strip()
-            function = func_part.split("(")[0].strip() or "<module>"
+            if match:
+                file_path = match.group(1).strip()
+                try:
+                    line_no = int(match.group(2))
+                except ValueError:
+                    continue
+                func_part = match.group(3).strip()
+                function = func_part.split("(")[0].strip() or "<module>"
+            else:
+                # Formato de traceback estándar: File "x.py", line 12, in main
+                tb_match = _TRACEBACK_RE.match(clean)
+                if not tb_match:
+                    continue
+                file_path = tb_match.group("path").strip()
+                if not file_path:
+                    continue
+                try:
+                    line_no = int(tb_match.group("line"))
+                except ValueError:
+                    continue
+                function = tb_match.group("func").strip() or "<module>"
 
             frames.append(
                 StackFrame(
