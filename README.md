@@ -205,7 +205,8 @@ coverage report
   - `Guia_Editor_Core.md`, `Guia_Terminal.md`, `Guia_IA_Agent.md`, `Guia_Workspace.md`
   - `Guia_Plugins.md`, `Guia_Refactoring.md`, `Guia_Git.md`, `Guia_Debugging.md`
   - `Guia_Colaboracion_Testing.md`, `TESTING_GUIDE.md`
-  - `README_AI_ASSISTANT.md`, `PROJECT_ANALYSIS_V4.md`, `CHANGELOG_V4.md`
+  - `Lista_Tools_Funcionalidades_Agente.md` (catálogo de tools del agente)
+  - `Estrategia_Optimizacion_Futura.md`
   - `bug_errores_refactorizacion.md` (bugs conocidos)
 
 ## 🔧 Configuración
@@ -242,6 +243,7 @@ grep ERROR ~/.nanoeditor/logs/nanoeditor.log
 
 ### v4.0.1 (Mantenimiento de repositorio) - Octubre 2026
 - ✅ **Consolidación de documentación**: `Informacion/` renombrada a `Docs/`; eliminados 26 documentos históricos.
+- ✅ **Depuración de documentación obsoleta**: retirados los documentos de comparativa, roadmap de paridad, plan de migración, análisis de proyecto, README del AI Assistant y CHANGELOG (la information vigente está en las guías de `Docs/` y en `.context/`).
 - ✅ **Adopción SDD**: creados `.context/` (CONTEXT, ROADMAP, STATE, DECISIONS, PATTERNS, WORKFLOW) y `.prompts/`.
 - ✅ **Limpieza del repositorio**: eliminados `__pycache__`, `.bak`, `.pytest_cache`, `piedra_papel_tijeras.py` y `models.json`.
 - ✅ **Scripts reubicados**: `run.sh` y `run_tests.sh` movidos a `scripts/`.

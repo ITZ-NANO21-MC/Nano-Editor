@@ -1,9 +1,9 @@
 # ROADMAP - NanoEditor
 
-> Plan de fases derivado del estado real del proyecto (v4.0), de `Docs/ROADMAP_V4.md`,
-> `Docs/PLAN_MIGRACION_AGENTE.md`, `Docs/Lista_Tools_Funcionalidades_Agente.md`,
-> `Docs/Guia_*.md`, `Docs/Estrategia_Optimizacion_Futura.md` y `Docs/bug_errores_refactorizacion.md`.
-> Última actualización: 2026-10-15
+> Plan de fases derivado del estado real del proyecto (v4.0), de
+> `Docs/Lista_Tools_Funcionalidades_Agente.md`, `Docs/Guia_*.md`,
+> `Docs/Estrategia_Optimizacion_Futura.md` y `Docs/bug_errores_refactorizacion.md`.
+> Última actualización: 2026-10-21
 
 ## 🎯 Objetivo del Proyecto
 
@@ -58,7 +58,7 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 - Visualización de cobertura · Tests de integración/E2E/performance
 
 **IA / Agente:**
-- Bucle de ejecución de `tool_calls` (`Docs/PLAN_MIGRACION_AGENTE.md`, único pendiente del plan)
+- Bucle de ejecución de `tool_calls` (ejecuta las tools hasta completar el objetivo sin depender de un plan externo)
 - Tools: `search_web`, `read_url_content`, `browser_action` (Playwright), `notify_user`
 - Bucle CoT explícito ("Thinking") · Auto-Bug Detection · Explicación dinámica de errores de terminal
 - Panel de Progreso Agéntico (Task Boundaries) · Visor de Artefactos (`implementation_plan.md`, `walkthrough.md`)
