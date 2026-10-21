@@ -1,24 +1,58 @@
-# TAREAS HUMANAS - NanoEditor (Fase 2)
+# TAREAS HUMANAS - NanoEditor (Fase 3)
+
+> 8 tareas humanas planificadas el 2026-10-21. Ninguna completada todavía.
+> Tabla maestra: `.tasks/TASKS.md` · Tareas IA: `.tasks/AI_TASKS.md`.
+> Las 8 decisiones bloquean tareas concretas de la **Parte 4**; las Partes 1-3 (36 tareas) no dependen de ninguna.
 
 ## 🔴 Alta prioridad (bloquean trabajo de IA)
 
-- [x] **T-H001**: Decidir alcance/prioridad del debugger multi-lenguaje (DAP vs GDB/LSP) — **RESUELTO 2026-10-21**
-    - Decisión: el debugger de Fase 2 soporta **sólo Python** (pdb). Los adaptadores DAP (JS) y GDB/LSP quedan **fuera de alcance** → T-014 y T-015 se descartan.
-    - Nivel exigido para el soporte Python: MVP con breakpoints + variables + call stack (ya implementado en T-007…T-013).
-    - Dependencias externas: permitidas sin restricción (`pyproject.toml`).
-    - Consecuencia: no hay tareas IA bloqueadas; se puede abrir una nueva fase.
+- [ ] **T-H101**: Aprobar el orden/prioridad de los módulos de la Fase 3
+    - Bloquea: T-001 (arranque de fase)
+    - Propuesta: Onda 1 = cierre UX del debugger (A) · Onda 2 = plugins + snippets (B, C) · Onda 3 = testing + IA (D, E)
+    - Instrucciones: responder "s" a la propuesta o indicar otro orden
+
+- [ ] **T-H102**: Aprobar la política de sandboxing de plugins
+    - Bloquea: T-018
+    - Decidir la superficie de API permitida a los plugins: `fs` (sólo lectura o también escritura), `subprocess`, red, y si los plugins se ejecutan en proceso o en subproceso aislado
+    - Instrucciones: documentar la política en `.context/DECISIONS.md` (nuevo ADR) antes de implementar
+
+- [ ] **T-H103**: Elegir proveedor de búsqueda web y configurar su API key
+    - Bloquea: T-037
+    - Opciones de referencia: Tavily, Brave Search, Serper (todas con plan gratuito limitado)
+    - Instrucciones: la clave va en `.env` como `SEARCH_API_KEY` (no versionar); documentar el proveedor en `.context/DECISIONS.md`
+
+- [ ] **T-H107**: Revisión de prompts de IA y de los datos enviados a terceros
+    - Bloquea: T-026, T-041, T-047
+    - Revisar los prompts nuevos (CoT, generación de snippets, code review) y qué código/contexto se envía a modelos externos
+    - Instrucciones: anotar correcciones en `.context/PATTERNS.md` y aprobar antes de que la IA escriba los prompts
 
 ## 🟡 Media prioridad
 
-- [x] **T-H002**: Validar fix de bug #1 (crash X11 `X_CreatePixmap`) en un entorno con display real — **RESUELTO 2026-10-21**
-    - Validado automáticamente bajo X11 virtual (Xvfb) con `tests/test_ui_smoke.py` (4 tests): la app arranca, redibuja y puebla el árbol de archivos sin errores de Tcl/X11.
-    - Nota: Xvfb no está instalado en el sistema; se usó un binario extraído localmente en `/tmp/opencode` (sin root). Para uso habitual: `sudo apt-get install xvfb`.
+- [ ] **T-H104**: Decidir si `browser_action` (Playwright) entra en el alcance
+    - Bloquea: T-040
+    - Impacto: instala `playwright` + descarga de navegadores (~300MB) y añade una dependencia de red
+    - Instrucciones: "sí, con Playwright" / "no, usar sólo `search_web` + `read_url_content`" / "aplazar a la Fase 4"
 
-- [x] **T-H003**: Revisar/validar la UX del panel de debugger — **RESUELTO 2026-10-21**
-    - Revisión por consola + checklist en `.tasks/DEBUGGER_UX_CHECKLIST.md`.
-    - Validación automatizada en `tests/test_debug_panel_ui.py` (7 tests) bajo Xvfb.
-    - Mejoras aplicadas: resaltado real de la línea en pausa, recarga de `launch.json` al cambiar de workspace, marcado del frame activo del call stack, soporte del formato de traceback en el parser, desuscripción del `EventBus` al destruir el panel.
+- [ ] **T-H105**: Definir el endpoint/índice del marketplace u omitir el marketplace
+    - Bloquea: T-019
+    - Opciones: índice propio (URL + esquema JSON), marketplace público, o instalación local por carpeta
+    - Instrucciones: si se omite, T-019 se descarta y se documenta la decisión
+
+- [ ] **T-H106**: Revisión UX de Extensions / Snippets / Test Explorer
+    - Bloquea: cierre de la fase
+    - Revisión visual y de flujo de los tres paneles nuevos, con el mismo formato que `.tasks/DEBUGGER_UX_CHECKLIST.md`
+    - Instrucciones: ejecutar la app bajo display (real o Xvfb) y documentar checklist + validación automatizada
 
 ## 🟢 Baja prioridad
 
-- [ ] (ninguna)
+- [ ] **T-H108**: Política de cache de respuestas
+    - Bloquea: T-046
+    - Decidir qué respuestas se cachean (sólo consultas de lectura y sin secretos), TTL por defecto y si la caché se persiste entre sesiones
+    - Instrucciones: documentar en `.context/DECISIONS.md`
+
+## 📌 Notas
+
+- La **Parte 1** (T-001…T-010, T-028, T-029 — 12 tareas) sólo depende de **T-H101**.
+- **T-H101** es la única decisión imprescindible para arrancar la fase; el resto sólo afecta a 8 tareas concretas de la Parte 4.
+- Una tarea IA bloqueada no detiene el resto del trabajo: se puede avanzar en las 40 tareas IA no bloqueadas.
+- Orden de trabajo sugerido: resolver T-H102, T-H103 y T-H107 mientras se ejecutan las Partes 1-3, para llegar a la Parte 4 con las decisiones ya tomadas.

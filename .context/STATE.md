@@ -1,15 +1,15 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-10-18
+> Última actualización: 2026-10-21
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 2 — Características IDE (**completa**: 13 tareas IA + 3 humanas resueltas)
-- **Módulo en curso:** ninguno — Fase 2 cerrada, sin tareas IA pendientes ni bloqueadas.
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**planificada**: 56 tareas = 48 IA + 8 humanas, en 4 partes de 12)
+- **Módulo en curso:** ninguno — fase planificada, pendiente de arranque (Parte 1 = cierre UX del debugger + runner de tests)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** ninguno.
+- **Bloqueos:** 8 tareas IA bloqueadas por decisiones humanas (T-H102, T-H103, T-H104, T-H105, T-H107, T-H108); las 40 restantes pueden ejecutarse ya.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -22,19 +22,22 @@
 | 5 | CWD desincronizado con el workspace | 🟠 Media | ✅ Corregido (T-005) |
 | 6 | `replace_file_content` altera indentación | 🟠 Media | ✅ Corregido (T-006) |
 
-**Nota:** bug #1 pendiente de validación humana en entorno con display (T-H002).
+**Nota:** bug #1 validado en entorno con display (T-H002) — 4 tests bajo X11 virtual (`tests/test_ui_smoke.py`).
 
 ## ✅ Última Acción
 
-- **Acción:** cierre de la Fase 2 — resueltas las 3 tareas humanas (T-H001, T-H002, T-H003).
+- **Acción:** cierre de la Fase 2 y **planificación de la Fase 3** (56 tareas: 48 IA + 8 humanas) → `.tasks/TASKS.md`.
 - **Decisión T-H001:** el debugger de Fase 2 soporta **sólo Python**; T-014 (DAP/JS) y T-015 (GDB/LSP) quedan **fuera de alcance** y ya no bloquean el trabajo de IA.
 - **T-H002 (bug #1 en X11):** validado automáticamente bajo X11 virtual con `tests/test_ui_smoke.py` (4 tests). Xvfb no está instalado en el sistema; se usó un binario extraído sin root en `/tmp/opencode`.
 - **T-H003 (UX del panel):** checklist en `.tasks/DEBUGGER_UX_CHECKLIST.md` + validación automatizada `tests/test_debug_panel_ui.py` (7 tests). Mejoras aplicadas: resaltado real de la línea en pausa, recarga de `launch.json` al cambiar de workspace, marcado del frame activo, parser de call stack compatible con traceback, desuscripción del `EventBus` al destruir el panel.
+- **Fase 2 archivada:** `.tasks/TASKS_FASE2.md`. Los 8 pendientes UX del checklist se han formalizado como T-001…T-010 (Módulo A de la Fase 3).
+- **Documentación:** 6 documentos obsoletos de `Docs/` eliminados (comparativa, roadmap de paridad, plan de migración, análisis de proyecto, README del AI Assistant, CHANGELOG) e índices de `README.md` y `.context/ROADMAP.md` actualizados.
 
 ## ⏭️ Siguiente Acción
 
-1. Definir la Fase 3 (no hay tareas IA pendientes ni bloqueadas en Fase 2).
-2. Pendientes de UX señalados en el checklist (decisión humana): selector de scope de variables, botón "Run" usando la configuración seleccionada, path completo en breakpoints, expresiones de watch, `CTkImage` para iconos HiDPI.
+1. Resolver **T-H101** (orden/prioridad de los módulos) para arrancar la Parte 1.
+2. Ejecutar `/task-run --until-blocked` con la Parte 1 (T-001…T-010, T-028, T-029).
+3. Resolver en paralelo T-H102, T-H103, T-H107 (desbloquean 4 tareas de la Parte 4).
 
 ## 🧪 Estado de Tests
 
@@ -48,6 +51,7 @@
 - Los `.bak` y `legacy/` no forman parte del código activo.
 - **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). El proveedor Groq ya funciona vía LiteLLM, pero falta exponer `GROQ_API_KEY` en `ai/client.py` (tarea pendiente).
 
-**Tareas generadas para la fase actual**: 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS.md`
-**Tareas IA completadas**: 13 (T-001 … T-013) · **pendientes**: 0 · **bloqueadas**: 0 · **descartadas**: 2 (T-014, T-015)
-**Tareas humanas completadas**: 3 (T-H001, T-H002, T-H003 — ver `.tasks/HUMAN_TASKS.md`).
+**Tareas generadas para la fase actual**: 56 tareas (48 IA, 8 Humano) en 4 partes de 12 → ver `.tasks/TASKS.md`
+**Tareas IA**: 48 pendientes · 0 completadas · 8 bloqueadas (T-018, T-019, T-026, T-037, T-040, T-041, T-046, T-047) · 40 ejecutables
+**Tareas humanas**: 8 pendientes (T-H101 … T-H108 — ver `.tasks/HUMAN_TASKS.md`); 1 imprescindible (T-H101), 7 bloquean tareas concretas.
+**Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

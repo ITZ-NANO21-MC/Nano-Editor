@@ -25,44 +25,43 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 
 **Dependencias:** ninguna (base).
 
-### 🟡 Fase 2: Características IDE — PARCIAL
-
-**Completado:**
+### ✅ Fase 2: Características IDE — COMPLETADA (2026-10-21)
 - Debug Python (pdb) + consola · Git completo · Refactoring · Workspace · Navegación
-
-**Pendiente:**
-- `core/debugger/` — Variable inspector (TreeView), Call stack viewer, JavaScript debugger (DAP), GDB/otros lenguajes
-- Configuraciones de launch (`launch.json`)
-- **🐛 Bugs activos** (de `Docs/bug_errores_refactorizacion.md`):
-  - Crash X11 `X_CreatePixmap` (crítico)
-  - Agente alucina (fallos de tool call)
-  - Doble registro de `terminal_run`
-  - `grep`/tools silenciosos (no devuelven salida)
-  - CWD desincronizado con el workspace
-  - `replace_file_content` altera indentación
+- `core/debugger/` — Variable inspector, Call stack viewer y `launch.json` (T-007 … T-013)
+- **🐛 Bugs corregidos** (de `Docs/bug_errores_refactorizacion.md`): crash X11 `X_CreatePixmap`, agente alucina, doble registro de `terminal_run`, `grep` silencioso, CWD desincronizado y `replace_file_content` (T-001 … T-006)
+- Decisión T-H001: debugger **sólo Python** (DAP/JS y GDB/LSP fuera de alcance)
 
 **Dependencias:** Fase 1.
 
-### ⬜ Fase 3: Extensibilidad, Snippets, Testing e IA — PENDIENTE
+### 🟡 Fase 3: Extensibilidad, Snippets, Testing e IA — PLANIFICADA (2026-10-21)
 
-**Extensibilidad (plugins):**
+**Plan de tareas:** 56 tareas (48 IA + 8 humanas) en **4 partes** de 12 tareas → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`.
+- **Parte 1** (T-001…T-010, T-028, T-029): cierre UX del debugger + base del runner de tests
+- **Parte 2** (T-011…T-017, T-020, T-030…T-033): extensibilidad (plugins) + Test Explorer y cobertura
+- **Parte 3** (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043): snippets + performance + bucle del agente
+- **Parte 4** (T-018, T-019, T-026, T-037, T-038, T-040, T-041, T-044…T-048): features avanzadas de IA y plugins (8 tareas bloqueadas por decisiones humanas)
+
+**Extensibilidad (plugins)** — Onda 2
 - `plugins/plugin_manager.py`, `plugins/plugin_api.py` — PluginManager + API + hot-reload + gestión de dependencias
 - Marketplace de extensiones · Sandboxing de plugins · Panel UI "Extensions"
 - Temas de terceros (import `.json` de VSCode)
 
-**Snippets:**
+**Snippets** — Onda 2
 - `core/snippets/snippet_manager.py` — Motor + biblioteca por lenguaje + variables (`$1`) + import VSCode + generación con IA
 
-**Testing:**
+**Testing** — Onda 3
 - `core/testing/test_runner.py` + `ui/test_explorer.py` — Discovery, runner, coverage
 - Visualización de cobertura · Tests de integración/E2E/performance
 
-**IA / Agente:**
+**IA / Agente** — Onda 3
 - Bucle de ejecución de `tool_calls` (ejecuta las tools hasta completar el objetivo sin depender de un plan externo)
 - Tools: `search_web`, `read_url_content`, `browser_action` (Playwright), `notify_user`
 - Bucle CoT explícito ("Thinking") · Auto-Bug Detection · Explicación dinámica de errores de terminal
 - Panel de Progreso Agéntico (Task Boundaries) · Visor de Artefactos (`implementation_plan.md`, `walkthrough.md`)
 - Ghost text mid-line · Cache de respuestas frecuentes · Code review automático
+
+**Cierre UX del debugger (heredado de Fase 2)** — Onda 1
+- Reload de `launch.json`, "Run" con la config seleccionada, ruta completa en breakpoints, scope locals/globals, watch expressions, valores largos, argumentos por frame, comandos pdb manuales, `CTkImage` para HiDPI
 
 **Dependencias:** Fase 2.
 
