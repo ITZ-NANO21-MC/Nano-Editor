@@ -7,15 +7,17 @@ Also provides :func:`render_ctk_icon`, which returns a ``CTkImage`` instead of
 a raw ``tksvg.SvgImage``: CustomTkinter warns (and does not scale) when a
 non-``CTkImage`` is used, and raw SVG images look blurry on HiDPI screens.
 """
+
 import os
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageTk
 from tkfontawesome import icon_to_image
 
 from logger import logger
 
 _CTK_ICON_CACHE: dict = {}
+_TK_ICON_CACHE: dict = {}
 
 
 def render_icon(name: str, fill=None, width: int = 20):
@@ -39,6 +41,43 @@ def render_icon(name: str, fill=None, width: int = 20):
         logger.warning(f"Icon '{name}' rendered with invalid size {w}x{h}; skipping")
         return None
     return img
+
+
+def render_tk_icon(name: str, fill=None, size: int = 16, scale: float = 2.0):
+    """Renderiza un icono como ``ImageTk.PhotoImage`` para widgets ``ttk``.
+
+    ``CTkImage`` no es una imagen Tk: no expone un nombre Tcl y ``ttk.Treeview``
+    rechaza su representación como cadena. El SVG se rasteriza a ``size * scale``
+    y se reduce a ``size`` píxeles para conservar el antialiasing.
+
+    Devuelve ``None`` cuando el icono no puede renderizarse.
+    """
+    key = (name, fill, size, scale)
+    if key in _TK_ICON_CACHE:
+        return _TK_ICON_CACHE[key]
+
+    pixels = max(1, int(round(size * scale)))
+    svg = render_icon(name, fill=fill, width=pixels)
+    if svg is None:
+        return None
+
+    pil_image = _svg_to_pil(svg)
+    if pil_image is None:
+        return None
+
+    width = max(1, size)
+    height = max(1, int(round(size * pil_image.height / pil_image.width)))
+    if pil_image.size != (width, height):
+        pil_image = pil_image.resize((width, height), Image.Resampling.LANCZOS)
+
+    try:
+        image = ImageTk.PhotoImage(pil_image)
+    except Exception as e:
+        logger.warning(f"Failed to build PhotoImage for '{name}': {e}")
+        return None
+
+    _TK_ICON_CACHE[key] = image
+    return image
 
 
 def render_ctk_icon(name: str, fill=None, size: int = 20, scale: float = 2.0):

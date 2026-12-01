@@ -8,6 +8,7 @@ Se saltan automáticamente si no hay `DISPLAY`. Para ejecutarlos:
     Xvfb :99 -screen 0 1280x900x24 &
     DISPLAY=:99 pytest tests/test_ui_smoke.py -q
 """
+
 import os
 
 import pytest
@@ -38,13 +39,21 @@ def test_app_starts_without_x_error(app):
     assert app.winfo_width() > 0
 
 
+def _icon_size(img):
+    """Tamaño de un ``CTkImage``, ``PhotoImage`` o ``SvgImage``."""
+    if hasattr(img, "cget") and img.cget("size") is not None:
+        return img.cget("size")
+    return img.width(), img.height()
+
+
 def test_sidebar_icons_are_valid(app):
     """Los iconos de la sidebar se rasterizan con tamaño > 0 (bug #1)."""
     icons = getattr(app.sidebar, "icons", {})
     assert icons, "La sidebar no renderizó ningún icono"
     for name, img in icons.items():
         assert img is not None, f"icono '{name}' no renderizado"
-        assert img.width() > 0 and img.height() > 0, f"icono '{name}' con tamaño 0x0"
+        width, height = _icon_size(img)
+        assert width > 0 and height > 0, f"icono '{name}' con tamaño 0x0"
 
 
 def test_file_tree_icons_are_valid(app):
@@ -54,7 +63,8 @@ def test_file_tree_icons_are_valid(app):
     for name, img in tree_icons.items():
         if img is None:
             continue  # icono descartado de forma segura
-        assert img.width() > 0 and img.height() > 0, f"icono '{name}' con tamaño 0x0"
+        width, height = _icon_size(img)
+        assert width > 0 and height > 0, f"icono '{name}' con tamaño 0x0"
 
 
 def test_file_tree_populates_items(app, tmp_path):

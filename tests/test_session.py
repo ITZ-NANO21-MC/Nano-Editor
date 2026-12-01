@@ -29,24 +29,33 @@ class MockTabManager:
         self.current_tab_index = index
 
 
+class _Var:
+    """Sustituto headless de las variables Tk (sólo get/set)."""
+
+    def __init__(self, value):
+        self.value = value
+
+    def get(self):
+        return self.value
+
+    def set(self, value):
+        self.value = value
+
+
 class MockSettingsPanel:
     def __init__(self):
-        import tkinter as tk
-        root = tk.Tk()
-        root.withdraw()  # Hide the root window
-        self.font_size_var = tk.IntVar(root, value=13)
-        self.style_var = tk.StringVar(root, value="monokai")
-        self.show_terminal_var = tk.BooleanVar(root, value=True)
-        self.show_ai_var = tk.BooleanVar(root, value=True)
-        self.provider_var = tk.StringVar(root, value="Gemini")
-        self.ai_model_var = tk.StringVar(root, value="gemini-2.0-flash")
-        self._root = root
-    
+        self.font_size_var = _Var(13)
+        self.style_var = _Var("monokai")
+        self.show_terminal_var = _Var(True)
+        self.show_ai_var = _Var(True)
+        self.provider_var = _Var("Gemini")
+        self.ai_model_var = _Var("gemini-2.0-flash")
+
     def update_panels(self):
         pass
-    
+
     def destroy(self):
-        self._root.destroy()
+        pass
 
 
 class MockWorkspaceManager:
