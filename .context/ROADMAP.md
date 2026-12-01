@@ -3,7 +3,7 @@
 > Plan de fases derivado del estado real del proyecto (v4.0), de
 > `Docs/Lista_Tools_Funcionalidades_Agente.md`, `Docs/Guia_*.md`,
 > `Docs/Estrategia_Optimizacion_Futura.md` y `Docs/bug_errores_refactorizacion.md`.
-> Última actualización: 2026-10-21
+> Última actualización: 2026-12-01
 
 ## 🎯 Objetivo del Proyecto
 
@@ -33,13 +33,14 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 
 **Dependencias:** Fase 1.
 
-### 🟡 Fase 3: Extensibilidad, Snippets, Testing e IA — PLANIFICADA (2026-10-21)
+### 🟡 Fase 3: Extensibilidad, Snippets, Testing e IA — EN CURSO (Partes 1 y 2 completadas)
 
-**Plan de tareas:** 56 tareas (48 IA + 8 humanas) en **4 partes** de 12 tareas → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`.
-- **Parte 1** (T-001…T-010, T-028, T-029): cierre UX del debugger + base del runner de tests
-- **Parte 2** (T-011…T-017, T-020, T-030…T-033): extensibilidad (plugins) + Test Explorer y cobertura
+**Plan de tareas:** 66 tareas (56 IA + 10 humanas) en **4 partes** de 12 tareas + propuestas de Fase 4 → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`.
+- **Parte 1** (T-001…T-010, T-028, T-029): cierre UX del debugger + base del runner de tests — **✅ completada (12/12)**
+- **Parte 2** (T-011…T-017, T-020, T-030…T-033): extensibilidad (plugins) + Test Explorer y cobertura — **✅ completada (12/12)**
 - **Parte 3** (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043): snippets + performance + bucle del agente
 - **Parte 4** (T-018, T-019, T-026, T-037, T-038, T-040, T-041, T-044…T-048): features avanzadas de IA y plugins (8 tareas bloqueadas por decisiones humanas)
+- **Propuestas de Fase 4** (T-049…T-056, decisiones T-H109/T-H110): backend OpenCode opcional, skills/comandos, catálogo de modelos, serialización ACP y carga lazy. Ver `PLAN_TAREAS_PROPUESTAS.md`.
 
 **Extensibilidad (plugins)** — Onda 2
 - `plugins/plugin_manager.py`, `plugins/plugin_api.py` — PluginManager + API + hot-reload + gestión de dependencias
@@ -66,6 +67,8 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 **Dependencias:** Fase 2.
 
 ### ⬜ Fase 4: Colaboración, QA, Seguridad, Performance y Release — PENDIENTE
+
+**Antes de Fase 4:** ejecutar las propuestas T-049…T-056 (backend OpenCode, skills/comandos, modelos, lazy loading), previas a T-H109/T-H110.
 
 **Colaboración:**
 - `collaboration/server.py`, `collaboration/sync_engine.py` — WebSockets + OT/CRDT

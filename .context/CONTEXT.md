@@ -39,6 +39,7 @@ Nano-Editor/
 ├── ui/                     # 🖥️ GUI: sidebar, file_tree, panels (ai, agent, git, debug), dialogs
 ├── terminal/               # 💻 Terminal: panel + process manager (Pty/Subprocess)
 ├── navigation/             # 🧭 Navegación: goto_definition, project_context, project_search
+├── plugins/                # 🧩 API de plugins, manager, hot-reload e importador de temas
 ├── tests/                  # 🧪 Suite de tests (pytest)
 ├── scripts/                # Scripts de setup/test manuales (.sh, .py)
 ├── Docs/                   # Documentación histórica y guías (READMEs, roadmaps, guías)
@@ -51,6 +52,8 @@ Nano-Editor/
 
 - `session.json` — sesión del editor (archivos abiertos, estado de UI). Ubicación: `.nano/`
 - `tasks.json` — tareas del workspace/ejecución. Ubicación: `.nano/`
+- `plugins.json` — estado activo/inactivo de los plugins del workspace. Ubicación: `.nano/`
+- Los plugins se instalan como ficheros `.py` en `.nano/plugins/` de cada workspace.
 - `.env` — configuración y claves de API (NO versionar secretos).
 - `.bak` — backups automáticos de archivos editados.
 

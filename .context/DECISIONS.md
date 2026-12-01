@@ -1,7 +1,7 @@
 # DECISIONS - NanoEditor
 
 > Registro de Decisiones de Arquitectura (ADR). Añadir una entrada por cada decisión relevante.
-> Última actualización: 2026-10-18
+> Última actualización: 2026-12-01
 
 ## Formato ADR
 
@@ -87,3 +87,24 @@
   - (+) Plantilla fiel, menos confusión; queda claro el formato multi-proveedor.
   - (−) `GROQ_API_KEY` sigue sin exponerse explícitamente (pendiente).
 - **Alternativas consideradas:** Mantener la plantilla extensa (rechazada). Añadir Groq ahora (posible tarea futura: exponer `GROQ_API_KEY` en `ai/client.py` y en la plantilla).
+
+---
+
+## ADR-004: Sistema de plugins por workspace sin dependencias externas
+
+- **Fecha:** 2026-12-01
+- **Estado:** Aceptada
+- **Contexto:** La Fase 3 Parte 2 requería extensibilidad, hot-reload, dependencias entre plugins e importación de temas de VSCode. El repositorio no tenía sistema de plugins y existía la opción de usar librerías de terceros.
+- **Decisión:**
+  1. Definir una API propia en `plugins/plugin_api.py` (`Plugin`, `PluginMetadata`, `PluginContext`) sin dependencias externas.
+  2. Descubrir plugins como ficheros `.py` en `<workspace>/.nano/plugins/` mediante `PluginManager` (`plugins/plugin_manager.py`), con detección de cambios por `mtime`/`size`.
+  3. Persistir el estado activo/inactivo en `<workspace>/.nano/plugins.json`.
+  4. Publicar eventos de ciclo de vida en `event_bus.py` y reflejar los comandos activos en el menú **Plugins**.
+  5. Mantener `hooks()`/`providers()` como registro consultable, sin disparo automático por parte de la app; la reacción a eventos se hace vía `context.event_bus`.
+  6. Limitar el importador de temas de VSCode a cinco claves de `colors`, de las cuales cuatro se aplican en caliente (editor, cursor y barra de estado).
+  7. No incluir sandbox ni marketplace en esta entrega (T-018 y T-019 siguen pendientes de decisiones humanas).
+- **Justificación:** Yapsy está sin mantenimiento (última versión 2019) y añadiría una dependencia innecesaria. El directorio por workspace evita cargar extensiones globales no deseadas, y el `EventBus` ya es el mecanismo de desacoplamiento del proyecto.
+- **Consecuencias:**
+  - (+) API mínima y auditable, sin dependencias nuevas; plugins aislados por workspace; recarga en caliente y orden de activación por dependencias.
+  - (−) Los plugins se ejecutan como código Python de confianza (sin sandbox); el tema importado no se persiste ni cubre token colors; el manager queda ligado al workspace inicial hasta reiniciar.
+- **Alternativas consideradas:** Yapsy (descartada por falta de mantenimiento), `entry_points` globales (descartada: no son por workspace), marketplace remoto (pospuesto a T-019).

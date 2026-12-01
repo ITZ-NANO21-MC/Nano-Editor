@@ -1,15 +1,15 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-10-21
+> Última actualización: 2026-12-01
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**planificada**: 56 tareas = 48 IA + 8 humanas, en 4 partes de 12)
-- **Módulo en curso:** ninguno — fase planificada, pendiente de arranque (Parte 1 = cierre UX del debugger + runner de tests)
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 66 tareas = 56 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4)
+- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 pendiente (snippets + performance + agente)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 8 tareas IA bloqueadas por decisiones humanas (T-H102, T-H103, T-H104, T-H105, T-H107, T-H108); las 40 restantes pueden ejecutarse ya.
+- **Bloqueos:** 11 tareas IA bloqueadas por decisiones humanas (T-018, T-019, T-026, T-037, T-040, T-041, T-046, T-047, T-050, T-051, T-053); las 12 tareas pendientes de la Parte 3, 4 ejecutables de la Parte 4 y 2 propuestas sin dependencias (T-049, T-055) pueden avanzar; T-052, T-054 y T-056 están bloqueadas por dependencias.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -32,26 +32,30 @@
 - **T-H003 (UX del panel):** checklist en `.tasks/DEBUGGER_UX_CHECKLIST.md` + validación automatizada `tests/test_debug_panel_ui.py` (7 tests). Mejoras aplicadas: resaltado real de la línea en pausa, recarga de `launch.json` al cambiar de workspace, marcado del frame activo, parser de call stack compatible con traceback, desuscripción del `EventBus` al destruir el panel.
 - **Fase 2 archivada:** `.tasks/TASKS_FASE2.md`. Los 8 pendientes UX del checklist se han formalizado como T-001…T-010 (Módulo A de la Fase 3).
 - **Documentación:** 6 documentos obsoletos de `Docs/` eliminados (comparativa, roadmap de paridad, plan de migración, análisis de proyecto, README del AI Assistant, CHANGELOG) e índices de `README.md` y `.context/ROADMAP.md` actualizados.
+- **Parte 1 completada (12/12):** mejoras UX del debugger y base de `core/testing/` (T-001…T-010, T-028, T-029).
+- **Parte 2 completada (12/12):** sistema de plugins (`plugins/`, panel de extensiones comandos en el menú, hot-reload, dependencias, temas VSCode) y Test Explorer con cobertura (`ui/test_explorer.py`, `core/testing/coverage.py`, `core/testing/coverage_highlighter.py`).
+- **Sincronización de tareas:** volcadas 8 propuestas de Fase 4 en `.tasks/TASKS.md` como T-049…T-056 y 2 decisiones humanas T-H109/T-H110; detalle en `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`.
 
 ## ⏭️ Siguiente Acción
 
-1. Resolver **T-H101** (orden/prioridad de los módulos) para arrancar la Parte 1.
-2. Ejecutar `/task-run --until-blocked` con la Parte 1 (T-001…T-010, T-028, T-029).
-3. Resolver en paralelo T-H102, T-H103, T-H107 (desbloquean 4 tareas de la Parte 4).
+1. Resolver **T-H101** (orden/prioridad de los módulos) para arrancar formalmente la Parte 3.
+2. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043).
+3. Resolver en paralelo T-H102, T-H103, T-H107 (desbloquean 4 tareas de la Parte 4) y T-H109/T-H110 antes del bloque de propuestas.
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (18 archivos de test en `tests/`).
-- **Verificación local (dev-env):** `188 passed, 0 failed` (sin `DISPLAY`; los 11 tests de UI se saltan). Con X11 virtual: `tests/test_debug_panel_ui.py` + `tests/test_ui_smoke.py` = 11 passed.
+- **Marcos:** pytest (21 archivos de test en `tests/`).
+- **Verificación local (dev-env):** `193 passed, 21 skipped` sin `DISPLAY`. Con X11 virtual (`xvfb-run -a ... pytest -q`): **214 passed**. Ambos con el venv `/root/venv_proyecto` (Python 3.14.4).
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
 ## 📝 Notas
 
 - El proyecto ya tenía documentación extensa en `Docs/` (antes `Informacion/`); se conserva como referencia histórica.
 - Los `.bak` y `legacy/` no forman parte del código activo.
-- **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). El proveedor Groq ya funciona vía LiteLLM, pero falta exponer `GROQ_API_KEY` en `ai/client.py` (tarea pendiente).
+- **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). Falta exponer `GROQ_API_KEY` en `ai/client.py` (T-055) y `AI_BACKEND` para el selector LiteLLM/OpenCode (T-051).
+- **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
-**Tareas generadas para la fase actual**: 56 tareas (48 IA, 8 Humano) en 4 partes de 12 → ver `.tasks/TASKS.md`
-**Tareas IA**: 48 pendientes · 0 completadas · 8 bloqueadas (T-018, T-019, T-026, T-037, T-040, T-041, T-046, T-047) · 40 ejecutables
-**Tareas humanas**: 8 pendientes (T-H101 … T-H108 — ver `.tasks/HUMAN_TASKS.md`); 1 imprescindible (T-H101), 7 bloquean tareas concretas.
+**Tareas generadas para la fase actual**: 66 tareas (56 IA, 10 Humano) en 4 partes de 12 + propuestas de Fase 4 → ver `.tasks/TASKS.md`
+**Tareas IA**: 56 total · 12 completadas (Parte 1) · 44 pendientes · 11 bloqueadas por decisión humana (T-018, T-019, T-026, T-037, T-040, T-041, T-046, T-047, T-050, T-051, T-053) · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 30 ejecutables
+**Tareas humanas**: 10 pendientes (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); T-H101 era imprescindible para arrancar, 9 bloquean tareas concretas.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

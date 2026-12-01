@@ -1,8 +1,8 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 56 tareas: **48 IA** (40 ejecutables + 8 bloqueadas por decisiones humanas) + **8 humanas**.
-> Divisible en **4 partes** de 12 tareas. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
+> 66 tareas: **56 IA** (40 ejecutables + 8 bloqueadas por decisiones humanas + 8 propuestas de Fase 4) + **10 humanas**.
+> Divisible en **4 partes** de 12 tareas, más un bloque de propuestas de Fase 4. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
 
@@ -25,16 +25,16 @@
 | T-008 | Entrada de comandos pdb manuales en la consola de debugging | IA | ✅ Hecho | - | T-010 | space-bunny |
 | T-009 | Iconos: `tksvg.SvgImage` → `CTkImage` (PIL) + soporte HiDPI | IA | ✅ Hecho | - | T-010 | deepseek-v4.1-flash |
 | T-010 | Tests de regresión de las mejoras UX del debugger | IA | ✅ Hecho | T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009 | - | big-pickle |
-| T-011 | `plugins/plugin_api.py`: API pública (comandos, hooks, providers) | IA | ⏳ Pendiente | - | T-012, T-013, T-015 | nemotron-3-ultra |
-| T-012 | `plugins/plugin_manager.py`: discovery y carga/descarga de plugins | IA | ⏳ Pendiente | T-011 | T-014, T-015, T-016, T-017, T-018, T-019, T-020 | deepseek-v4.1-flash |
-| T-013 | Registro de comandos de plugins en la UI (menú / barra) | IA | ⏳ Pendiente | T-011 | T-016 | space-bunny |
-| T-014 | Hot-reload: detección de cambios en los ficheros del plugin | IA | ⏳ Pendiente | T-012 | T-020 | deepseek-v4.1-flash |
-| T-015 | Resolución de dependencias entre plugins y detección de conflictos | IA | ⏳ Pendiente | T-011, T-012 | T-020 | nemotron-3-ultra |
-| T-016 | `ui/extensions_panel.py`: listar, activar/desactivar y detalles | IA | ⏳ Pendiente | T-012, T-013 | T-020 | space-bunny |
-| T-017 | Temas de terceros: import de `.json` de VSCode y aplicación en runtime | IA | ⏳ Pendiente | T-012 | T-020 | deepseek-v4.1-flash |
+| T-011 | `plugins/plugin_api.py`: API pública (comandos, hooks, providers) | IA | ✅ Hecho | - | T-012, T-013, T-015 | nemotron-3-ultra |
+| T-012 | `plugins/plugin_manager.py`: discovery y carga/descarga de plugins | IA | ✅ Hecho | T-011 | T-014, T-015, T-016, T-017, T-018, T-019, T-020 | deepseek-v4.1-flash |
+| T-013 | Registro de comandos de plugins en la UI (menú / barra) | IA | ✅ Hecho | T-011 | T-016 | space-bunny |
+| T-014 | Hot-reload: detección de cambios en los ficheros del plugin | IA | ✅ Hecho | T-012 | T-020 | deepseek-v4.1-flash |
+| T-015 | Resolución de dependencias entre plugins y detección de conflictos | IA | ✅ Hecho | T-011, T-012 | T-020 | nemotron-3-ultra |
+| T-016 | `ui/extensions_panel.py`: listar, activar/desactivar y detalles | IA | ✅ Hecho | T-012, T-013 | T-020 | space-bunny |
+| T-017 | Temas de terceros: import de `.json` de VSCode y aplicación en runtime | IA | ✅ Hecho | T-012 | T-020 | deepseek-v4.1-flash |
 | T-018 | Sandboxing de plugins (fs, subprocess, red) + tests | IA | ⏳ Pendiente | T-012, T-H102 | - | nemotron-3-ultra |
 | T-019 | Cliente de marketplace: descarga e instalación de extensiones + tests | IA | ⏳ Pendiente | T-012, T-H105 | - | glm-5.3-flash |
-| T-020 | Tests del núcleo del sistema de plugins (unit + integración) | IA | ⏳ Pendiente | T-012, T-014, T-015, T-016, T-017 | - | deepseek-v4.1-flash |
+| T-020 | Tests del núcleo del sistema de plugins (unit + integración) | IA | ✅ Hecho | T-012, T-014, T-015, T-016, T-017 | - | deepseek-v4.1-flash |
 | T-021 | `core/snippets/snippet_manager.py`: motor de parsing (`$1`, `${1:default}`) | IA | ⏳ Pendiente | - | T-022, T-023, T-024, T-025, T-026 | deepseek-v4.1-flash |
 | T-022 | Biblioteca de snippets por lenguaje (ficheros JSON) | IA | ⏳ Pendiente | T-021 | T-024, T-025 | mimo-v2.6-flash |
 | T-023 | Variables contextuales de snippet (`TM_FILENAME`, clase, función) | IA | ⏳ Pendiente | T-021 | T-025 | deepseek-v4.1-flash |
@@ -44,10 +44,10 @@
 | T-027 | Tests de snippets (motor, variables, import, biblioteca) | IA | ⏳ Pendiente | T-021, T-022, T-023, T-024, T-025 | - | deepseek-v4.1-flash |
 | T-028 | `core/testing/test_runner.py`: discovery (pytest) y ejecución en hilo | IA | ✅ Hecho | - | T-029, T-030, T-031, T-033 | deepseek-v4.1-flash |
 | T-029 | Modelo de resultados de test (estado, duración, traceback) | IA | ✅ Hecho | T-028 | T-030, T-035 | deepseek-v4.1-flash |
-| T-030 | `ui/test_explorer.py`: árbol de tests y resultados en vivo | IA | ⏳ Pendiente | T-028, T-029 | T-035 | space-bunny |
-| T-031 | Integración de `coverage.py` y lectura de los datos de cobertura | IA | ⏳ Pendiente | T-028 | T-032 | deepseek-v4.1-flash |
-| T-032 | Visualización de cobertura en el editor (líneas cubiertas por fichero) | IA | ⏳ Pendiente | T-031 | - | space-bunny |
-| T-033 | Tests de integración/E2E del runner de tests | IA | ⏳ Pendiente | T-028, T-029 | - | deepseek-v4.1-flash |
+| T-030 | `ui/test_explorer.py`: árbol de tests y resultados en vivo | IA | ✅ Hecho | T-028, T-029 | T-035 | space-bunny |
+| T-031 | Integración de `coverage.py` y lectura de los datos de cobertura | IA | ✅ Hecho | T-028 | T-032 | deepseek-v4.1-flash |
+| T-032 | Visualización de cobertura en el editor (líneas cubiertas por fichero) | IA | ✅ Hecho | T-031 | - | space-bunny |
+| T-033 | Tests de integración/E2E del runner de tests | IA | ✅ Hecho | T-028, T-029 | - | deepseek-v4.1-flash |
 | T-034 | Tests de performance (arranque, highlight, ficheros grandes) | IA | ⏳ Pendiente | - | - | mimo-v2.6-flash |
 | T-035 | Persistencia del histórico de ejecuciones y configuración del runner | IA | ⏳ Pendiente | T-029, T-030 | - | deepseek-v4.1-flash |
 | T-036 | Bucle de `tool_calls` hasta cumplir el objetivo (sin depender de plan externo) | IA | ⏳ Pendiente | - | T-041, T-042, T-044, T-045, T-047, T-048 | nemotron-3-ultra |
@@ -71,3 +71,21 @@
 | T-H106 | Revisión UX de Extensions / Snippets / Test Explorer | Humano | ⏳ Pendiente | - | cierre de fase | - |
 | T-H107 | Revisión de prompts de IA y de los datos enviados a terceros | Humano | ⏳ Pendiente | - | T-026, T-041, T-047 | - |
 | T-H108 | Política de cache (qué se cachea, TTL, privacidad) | Humano | ⏳ Pendiente | - | T-046 | - |
+
+## 🚧 Propuestas de Fase 4 (backend OpenCode, skills y modelos)
+
+> Volcadas desde `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`. Origen: decisiones de este chat + validaciones V-1…V-4 ya ejecutadas.
+> LiteLLM sigue siendo el backend por defecto; OpenCode se añade como opcional. Para ver detalle de aceptación y secuenciación, ver el plan indicado.
+
+| ID | Tarea | Dueño | Estado | Depende de | Bloquea a | Modelo sugerido |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| T-049 | `ai/backend.py`: contrato `Backend`, `LiteLLMBackend` y factory lazy en `ai/client.py` | IA | ⏳ Pendiente | - | T-050, T-051, T-056 | nemotron-3-ultra |
+| T-050 | `OpenCodeBackend` sobre ACP real (JSON-RPC por líneas, `cwd` absoluto, permisos, `session/update`) | IA | ⏳ Pendiente | T-049, T-H109 | T-052, T-054, T-056 | nemotron-3-ultra |
+| T-051 | Selector de backend en `SettingsPanel` (`AI_BACKEND`) + evento `AI_BACKEND_CHANGED` + fallback | IA | ⏳ Pendiente | T-049, T-H109 | - | space-bunny |
+| T-052 | `ai/opencode_catalog.py`: skills/comandos de `.opencode/` y `~/.config/opencode/`, selección manual y recarga | IA | ⏳ Pendiente | T-050 | T-053 | deepseek-v4.1-flash |
+| T-053 | Auto-inyección opt-in de skills (`AI_SKILLS_AUTO`), máx. 1-2 y aviso visible | IA | ⏳ Pendiente | T-052, T-H110 | - | glm-5.3-flash |
+| T-054 | Serialización por sesión ACP (lock/queue local, sin cola global) | IA | ⏳ Pendiente | T-050 | T-056 | deepseek-v4.1-flash |
+| T-055 | `ai/model_catalog.py`: modelos locales de LiteLLM + listado vivo, y exponer `GROQ_API_KEY` | IA | ⏳ Pendiente | - | T-056 | deepseek-v4.1-flash |
+| T-056 | Tests de contrato e integración de los backends y del catálogo | IA | ⏳ Pendiente | T-049, T-050, T-052, T-054, T-055 | - | big-pickle |
+| T-H109 | Decidir si OpenCode es backend opcional o por defecto y quién gestiona credenciales | Humano | ⏳ Pendiente | - | T-050, T-051 | - |
+| T-H110 | Decidir si la auto-inyección de skills queda desactivada por defecto | Humano | ⏳ Pendiente | - | T-053 | - |

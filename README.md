@@ -127,6 +127,38 @@ python3 main.py
 - **Ejecutar archivo**: Menú Run → Run in Terminal
 - **Comandos**: Escribe directamente en el terminal
 
+### Plugins
+
+Para instalar un plugin, copia un fichero `.py` en `.nano/plugins/` del workspace abierto (todavía no hay marketplace):
+
+```python
+from plugins.plugin_api import Plugin, PluginMetadata
+
+class HolaPlugin(Plugin):
+    metadata = PluginMetadata(name="hola", description="Saluda desde el editor")
+
+    def activate(self):
+        self.context.event_bus.emit("plugin_saludo", "hola")
+
+    def commands(self):
+        return {"hola.saludar": lambda: print("¡Hola!")}
+```
+
+- Panel **Extensions** (icono `boxes`): lista, **Activar/Desactivar**, **Detalles** y **Recargar**.
+- Menú **Plugins**: comandos aportados por los plugins activos.
+- El estado se guarda en `.nano/plugins.json` y los cambios en los ficheros se detectan cada 2 s.
+- **Sin sandbox**: los plugins son código Python de confianza (T-018 pendiente).
+
+### Test Explorer y cobertura
+
+- Icono de matraz o **Run → Test Explorer**: descubre tests de pytest en `<workspace>/tests`.
+- Botones **Refrescar**, **Run all**, **Run selected** y **Stop**, con resultados en vivo por color.
+- **Run → Coverage** genera `.nano/coverage.json` y resalta las líneas cubiertas/no cubiertas del fichero abierto (requiere `coverage.py`).
+
+### Temas de VSCode
+
+En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `editor.background`, `editor.foreground`, `editorCursor.foreground`, `sideBar.background` y `statusBar.background`; se aplican en caliente el fondo, texto y cursor del editor y la barra de estado. El cambio no se persiste al reiniciar y no incluye token colors.
+
 ## 📊 Estado del Proyecto
 
 ### ✅ Completado (100%)
@@ -142,7 +174,9 @@ python3 main.py
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (124 tests en 15 archivos)**
+- [x] **Suite de Tests Robusta (214 tests en 21 archivos)**
+- [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
+- [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
 - [x] Type hints
 - [x] Event Bus (bajo acoplamiento)
@@ -152,7 +186,6 @@ python3 main.py
 - [ ] Aumentar cobertura de tests hacia el 70%
 - [ ] Resolver bugs conocidos (ver `.context/STATE.md`)
 - [ ] Implementar CI/CD
-- [ ] Sistema de plugins
 - [ ] Más temas
 
 ## 📁 Estructura del Proyecto
@@ -179,7 +212,8 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (15 archivos, 124 tests)
+├── tests/                     # Suite de pruebas (21 archivos, 214 tests)
+├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)
 ├── legacy/                    # Snapshots archivados v1/v2 (sin mantenimiento)

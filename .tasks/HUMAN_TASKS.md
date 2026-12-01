@@ -1,8 +1,8 @@
 # TAREAS HUMANAS - NanoEditor (Fase 3)
 
-> 8 tareas humanas planificadas el 2026-10-21. Ninguna completada todavía.
+> 10 tareas humanas: 8 planificadas el 2026-10-21 + 2 propuestas de Fase 4. Ninguna completada todavía.
 > Tabla maestra: `.tasks/TASKS.md` · Tareas IA: `.tasks/AI_TASKS.md`.
-> Las 8 decisiones bloquean tareas concretas de la **Parte 4**; las Partes 1-3 (36 tareas) no dependen de ninguna.
+> Las decisiones bloquean tareas concretas de la **Parte 4** y del bloque de propuestas; las Partes 1-3 (36 tareas) no dependen de ninguna.
 
 ## 🔴 Alta prioridad (bloquean trabajo de IA)
 
@@ -50,9 +50,21 @@
     - Decidir qué respuestas se cachean (sólo consultas de lectura y sin secretos), TTL por defecto y si la caché se persiste entre sesiones
     - Instrucciones: documentar en `.context/DECISIONS.md`
 
+## 🔵 Propuestas de Fase 4 (backend OpenCode / skills)
+
+- [ ] **T-H109**: Decidir si OpenCode es backend opcional o por defecto y quién gestiona credenciales
+    - Bloquea: T-050, T-051
+    - Contexto: `opencode` 1.19.5 instalado; ACP usa credenciales propias (`opencode auth login`) y no recarga configuración en caliente
+    - Instrucciones: mantener `AI_BACKEND=litellm` por defecto salvo decisión explícita; documentar en un ADR nuevo
+
+- [ ] **T-H110**: Decidir si la auto-inyección de skills queda desactivada por defecto
+    - Bloquea: T-053
+    - Recomendación: `AI_SKILLS_AUTO=false`; selección manual y máx. 1-2 skills con aviso visible
+    - Instrucciones: documentar la política en `.context/DECISIONS.md`
+
 ## 📌 Notas
 
-- La **Parte 1** (T-001…T-010, T-028, T-029 — 12 tareas) sólo depende de **T-H101**.
-- **T-H101** es la única decisión imprescindible para arrancar la fase; el resto sólo afecta a 8 tareas concretas de la Parte 4.
+- La **Parte 1** (T-001…T-010, T-028, T-029 — 12 tareas) está **completada**; dependió de **T-H101**.
+- **T-H101** era la única decisión imprescindible para arrancar la fase; el resto afecta a 11 tareas concretas (8 de la Parte 4 y 3 de propuestas).
 - Una tarea IA bloqueada no detiene el resto del trabajo: se puede avanzar en las 40 tareas IA no bloqueadas.
-- Orden de trabajo sugerido: resolver T-H102, T-H103 y T-H107 mientras se ejecutan las Partes 1-3, para llegar a la Parte 4 con las decisiones ya tomadas.
+- Orden de trabajo sugerido: resolver T-H102, T-H103 y T-H107 durante las Partes 2-3; T-H109/T-H110 antes de iniciar el bloque de propuestas de Fase 4.
