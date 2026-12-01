@@ -1,14 +1,15 @@
 """Testing module - test discovery and execution for NanoEditor."""
+from core.testing.coverage import CoverageData, CoverageReader
 from core.testing.test_result import (
     ALL_STATUSES,
     ERROR,
     FAILED,
     PASSED,
     SKIPPED,
-    TestResult,
-    TestRunSummary,
     XFAILED,
     XPASSED,
+    TestResult,
+    TestRunSummary,
 )
 from core.testing.test_runner import DiscoveredTest, TestRunner, discover_tests
 
@@ -25,4 +26,6 @@ __all__ = [
     "DiscoveredTest",
     "TestRunner",
     "discover_tests",
+    "CoverageData",
+    "CoverageReader",
 ]

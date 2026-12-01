@@ -4,7 +4,9 @@ import tkinter as tk
 from tkinter import filedialog, messagebox
 from core.tab_manager import TabManager
 from ui.file_tree import VSCodeFileTree, VSCodeSections
-from ui.sidebar import VSCodeSidebar, SearchPanel, ExtensionsPanel, SettingsPanel
+from ui.sidebar import VSCodeSidebar, SearchPanel, SettingsPanel
+from ui.extensions_panel import ExtensionsPanel
+from ui.test_explorer import TestExplorer
 from ui.git_panel import GitPanel
 from ui.ai_panel import AIAssistantPanel
 from ui.gemini_panel import GeminiPanel
@@ -19,7 +21,6 @@ from ai.assistant import AIAssistant
 from ui.shortcuts_window import ShortcutsWindow
 from ui.about_window import AboutWindow
 from ui.references_window import ReferencesWindow
-from ui.ai_menu import AIActionDialog, AIResultDialog
 from ai.file_operations import AIFileOperations
 from navigation.project_context import ProjectContext
 from navigation.project_search import ProjectSearchWindow
@@ -30,15 +31,18 @@ from core.refactoring.mover import Mover
 from core.workspace.workspace_manager import WorkspaceManager
 from core.tasks.task_runner import TaskRunner
 from core.session_manager import SessionManager
-from ai.utils import process_ai_code_output
+from core.testing import CoverageReader, TestRunner
+from core.testing.coverage_highlighter import apply_coverage, clear_coverage
+from plugins.plugin_manager import PluginManager
 from ai.handler import AIHandler
 from core.file_handler import FileHandler
 from ui.menu_bar import ModernMenuBar
 import os
 import shlex
 import shutil
-from typing import Optional, Callable
+from typing import Optional
 from logger import logger
+from event_bus import Events, event_bus
 from ui.visual_feedback import VisualFeedback
 
 
@@ -125,8 +129,10 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.debug_panel_view = DebugPanel(self.panel_container, self)
         self.run_panel = self.debug_panel_view  # Alias for backward compatibility
         self.ai_panel = AIAssistantPanel(self.panel_container, self)
-        self.extensions_panel = ExtensionsPanel(self.panel_container)
+        self.extensions_panel = ExtensionsPanel(self.panel_container, app=self)
         self.settings_panel = SettingsPanel(self.panel_container, self)
+        self.test_runner = TestRunner(root_dir=os.getcwd())
+        self.test_explorer = TestExplorer(self.panel_container, app=self, runner=self.test_runner)
         
         # Show explorer by default
         self.current_panel = self.explorer_panel
@@ -181,6 +187,17 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.task_runner = TaskRunner(self)
         if os.getcwd() not in self.workspace_manager.folders:
             self.workspace_manager.add_folder(os.getcwd())
+
+        root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
+        self.plugin_manager = PluginManager(
+            os.path.join(root, ".nano", "plugins"),
+            event_bus=event_bus,
+            app=self,
+            workspace_root=root,
+        )
+        self.plugin_manager.load_all()
+        self.extensions_panel.refresh()
+        self.after(2000, self._poll_plugins)
         
         # AI components
         self.ai_assistant = AIAssistant()
@@ -197,7 +214,6 @@ class App(ctk.CTk, AIHandler, FileHandler):
         )
         
         # Subscribe to events
-        from event_bus import event_bus, Events
         event_bus.subscribe(Events.FILE_OPEN_REQUEST, self.open_file)
         
         self.update_status_bar()
@@ -392,6 +408,47 @@ class App(ctk.CTk, AIHandler, FileHandler):
             self.panel_container.grid()
             self.file_tree_visible = True
     
+    def show_tests(self):
+        """Show the Test Explorer panel."""
+        self._hide_all_panels()
+        self.test_explorer.grid(row=0, column=0, rowspan=3, sticky="nsew")
+        self.current_panel = self.test_explorer
+        if not self.file_tree_visible:
+            self.panel_container.grid()
+            self.file_tree_visible = True
+
+    def _poll_plugins(self):
+        manager = getattr(self, "plugin_manager", None)
+        if manager is not None:
+            manager.poll()
+        self.after(2000, self._poll_plugins)
+
+    def run_coverage(self):
+        """Generate and display coverage for the current file."""
+        root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
+        json_file = os.path.join(root, ".nano", "coverage.json")
+        if not CoverageReader.available():
+            self.status_bar.configure(text="coverage.py no disponible")
+            return
+        if not CoverageReader.run(root, json_file=json_file):
+            self.status_bar.configure(text="No se pudo generar la cobertura")
+            return
+        self.show_coverage()
+
+    def show_coverage(self):
+        """Highlight coverage of the file currently open in the editor."""
+        root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
+        json_file = os.path.join(root, ".nano", "coverage.json")
+        data = CoverageReader.load(json_file)
+        tab = self.tab_manager.get_current_tab()
+        path = getattr(tab, "file_path", None) if tab else None
+        clear_coverage(self.tab_manager.text_area)
+        if not path:
+            return
+        covered, missing = data.lines_for(path)
+        total = apply_coverage(self.tab_manager.text_area, covered, missing)
+        self.status_bar.configure(text=f"Cobertura: {len(covered)} líneas ({total} marcadas)")
+
     def show_settings(self):
         """Show settings panel."""
         self._hide_all_panels()
@@ -416,8 +473,9 @@ class App(ctk.CTk, AIHandler, FileHandler):
     
     def _hide_all_panels(self):
         """Hide all side panels."""
-        for panel in [self.explorer_panel, self.search_panel, self.source_panel, 
-                      self.run_panel, self.ai_panel, self.extensions_panel, self.settings_panel, self.agent_panel]:
+        for panel in [self.explorer_panel, self.search_panel, self.source_panel,
+                      self.run_panel, self.ai_panel, self.extensions_panel, self.settings_panel,
+                      self.agent_panel, self.test_explorer]:
             panel.grid_remove()
 
     def toggle_terminal(self):
@@ -975,7 +1033,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
             self.tab_manager.text_area.tag_add("highlight", f"{line_num}.0", f"{line_num}.end")
             self.tab_manager.text_area.tag_config("highlight", background="#3B8ED0")
             self.tab_manager.text_area.after(1500, lambda: self.tab_manager.text_area.tag_remove("highlight", "1.0", "end"))
-        except (tkinter.TclError, AttributeError):
+        except (tk.TclError, AttributeError):
             pass
 
     def handle_goto_definition(self):
@@ -1000,7 +1058,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
     def _insert_text_at_cursor(self, text: str) -> None:
         try:
             self.tab_manager.text_area.insert(ctk.INSERT, text)
-        except tkinter.TclError:
+        except tk.TclError:
             pass
 
     def _restore_session(self):

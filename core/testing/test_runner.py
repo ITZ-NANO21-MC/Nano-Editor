@@ -139,6 +139,11 @@ class TestRunner:
         """Register a callback invoked as ``callback(event, payload)``."""
         self._listeners.append(callback)
 
+    def remove_listener(self, callback: Callable) -> None:
+        """Unregister a previously added listener."""
+        if callback in self._listeners:
+            self._listeners.remove(callback)
+
     def _notify(self, event: str, payload=None) -> None:
         for callback in list(self._listeners):
             try:

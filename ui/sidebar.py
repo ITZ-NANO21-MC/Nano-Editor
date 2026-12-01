@@ -26,6 +26,7 @@ class VSCodeSidebar(ctk.CTkFrame):
             ("search", "search", "Search (Ctrl+Shift+F)"),
             ("code-branch", "source", "Source Control (Ctrl+Shift+G)"),
             ("play", "run", "Run and Debug (Ctrl+Shift+D)"),
+            ("flask", "tests", "Test Explorer"),
             ("robot", "ai", "AI Assistant (Ctrl+Shift+A)"),
             ("brain", "agent", "Nano-Agent (Ctrl+Shift+Z)"),
             ("boxes", "extensions", "Extensions (Ctrl+Shift+X)"),
@@ -75,7 +76,7 @@ class VSCodeSidebar(ctk.CTkFrame):
         mode = ctk.get_appearance_mode()
         color = "#333333" if mode == "Light" else "#CCCCCC"
 
-        icon_names = ["copy", "search", "code-branch", "play", "robot", "brain", "boxes", "user-circle", "cog"]
+        icon_names = ["copy", "search", "code-branch", "play", "flask", "robot", "brain", "boxes", "user-circle", "cog"]
         for name in icon_names:
             # Bug #1: si el icono se rasteriza a 0x0 se descarta para evitar
             # crear un pixmap inválido (crash X11 `X_CreatePixmap` con 0x0).
@@ -111,6 +112,8 @@ class VSCodeSidebar(ctk.CTkFrame):
             self.app.show_source_control()
         elif view == "run":
             self.app.show_run_debug()
+        elif view == "tests":
+            self.app.show_tests()
         elif view == "ai":
             self.app.show_ai_assistant()
         elif view == "agent":
