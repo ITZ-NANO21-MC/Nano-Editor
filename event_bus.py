@@ -58,5 +58,13 @@ class Events:
     # Terminal events
     CWD_CHANGED = "cwd_changed"
 
+    # Plugin events
+    PLUGIN_LOADED = "plugin_loaded"
+    PLUGIN_UNLOADED = "plugin_unloaded"
+    PLUGIN_ENABLED = "plugin_enabled"
+    PLUGIN_DISABLED = "plugin_disabled"
+    PLUGIN_RELOADED = "plugin_reloaded"
+    PLUGINS_RELOADED = "plugins_reloaded"
+
 # Global event bus instance
 event_bus = EventBus()

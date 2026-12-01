@@ -1,6 +1,10 @@
 """Modern horizontal menu bar for NanoEditor."""
-import customtkinter as ctk
 import tkinter as tk
+
+import customtkinter as ctk
+
+from event_bus import Events, event_bus
+
 
 class ModernMenuBar(ctk.CTkFrame):
     """Modern horizontal menu bar."""
@@ -54,9 +58,15 @@ class ModernMenuBar(ctk.CTkFrame):
             ]),
             ("Run", [
                 ("Run Task...", app.show_task_runner),
+                ("Test Explorer", app.show_tests),
+                ("Run All Tests", lambda: app.test_explorer.run_all()),
+                ("Coverage", app.run_coverage),
                 None,
                 ("Run in Terminal", app.run_current_file),
                 ("Clear Terminal", lambda: app.terminal.clear_terminal())
+            ]),
+            ("Plugins", [
+                ("No plugins cargados", lambda: None)
             ]),
             ("Terminal", [
                 ("Show Terminal", lambda: app.terminal.grid()),
@@ -99,10 +109,39 @@ class ModernMenuBar(ctk.CTkFrame):
             
             # Almacenar referencia al botón y sus items
             self.menu_buttons[btn] = items
+            if label == "Plugins":
+                self._plugins_button = btn
             
             # Vincular evento al botón específico
             btn.configure(command=lambda b=btn: self.show_dropdown(b))
-    
+
+        self._plugin_events = (
+            Events.PLUGIN_LOADED,
+            Events.PLUGIN_UNLOADED,
+            Events.PLUGIN_ENABLED,
+            Events.PLUGIN_DISABLED,
+            Events.PLUGIN_RELOADED,
+            Events.PLUGINS_RELOADED,
+        )
+        for event in self._plugin_events:
+            event_bus.subscribe(event, self._on_plugins_changed)
+
+    def _on_plugins_changed(self, _payload=None):
+        self.after(0, self._refresh_plugin_commands)
+
+    def _refresh_plugin_commands(self):
+        manager = getattr(self.app, "plugin_manager", None)
+        commands = manager.get_commands() if manager is not None else {}
+        items = [(label, command) for label, command in commands.items()]
+        button = getattr(self, "_plugins_button", None)
+        if button is not None:
+            self.menu_buttons[button] = items or [("No plugins cargados", lambda: None)]
+
+    def destroy(self):
+        for event in self._plugin_events:
+            event_bus.unsubscribe(event, self._on_plugins_changed)
+        super().destroy()
+
     def show_dropdown(self, button):
         """Show dropdown menu at the specific button location."""
         # Obtener los items del menú para este botón
