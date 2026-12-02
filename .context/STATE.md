@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **Acción (2026-12-02):** validados y documentados dos ejemplos locales: plugin `hola-test` (`.nano/plugins/hola_test.py`: menú Plugins, activar/desactivar, hot-reload) y tema `Nano Demo` (`.nano/themes/nano-demo.json`: importación desde Extensions → Tema). Código y resultados en `Docs/Guia_Plugins.md`. Ambos artefactos están en `.nano/` (ignorado por Git).
 - **Acción (2026-12-02):** corregido el bug #7 del DebugPanel: `_substitute` sobrescribía `tkinter.Misc._substitute` y rompía los `bind` del widget (`TypeError` con 20 argumentos). Renombrado a `_resolve_config_value` + test de regresión en `tests/test_debug_panel_ui.py`. Documentado en `Docs/bug_errores_refactorizacion.md`.
 - **Acción:** cierre de la Fase 2 y **planificación de la Fase 3** (56 tareas: 48 IA + 8 humanas) → `.tasks/TASKS.md`.
 - **Decisión T-H001:** el debugger de Fase 2 soporta **sólo Python**; T-014 (DAP/JS) y T-015 (GDB/LSP) quedan **fuera de alcance** y ya no bloquean el trabajo de IA.

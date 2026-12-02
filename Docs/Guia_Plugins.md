@@ -62,6 +62,68 @@ class HolaPlugin(Plugin):
 - Botón **Tema**: importa un tema de VSCode (ver más abajo).
 - El polling revisa cambios de `mtime`/`size` cada 2 s y recarga los plugins afectados.
 
+## 🧪 Ejemplo local verificado: `hola-test`
+
+El siguiente plugin se creó en `.nano/plugins/hola_test.py` del workspace y se validó
+de punta a punta (`.nano/` está en `.gitignore`, así que es un artefacto local). Es
+inocuo: solo registra en el log, muestra una notificación y aporta un comando.
+
+```python
+"""Plugin de prueba local para validar el sistema de extensiones de NanoEditor."""
+from logger import logger
+from plugins.plugin_api import Plugin, PluginMetadata
+
+
+class HolaPlugin(Plugin):
+    """Plugin inocuo que aporta un comando de saludo al menú Plugins."""
+
+    metadata = PluginMetadata(
+        name="hola-test",
+        version="1.0.0",
+        description="Plugin de prueba: saluda desde el menú Plugins",
+        author="Nano",
+    )
+
+    def activate(self):
+        logger.info("Plugin 'hola-test' activado")
+        self._notify("Plugin 'hola-test' activado", "show_success")
+
+    def deactivate(self):
+        logger.info("Plugin 'hola-test' desactivado")
+
+    def commands(self):
+        return {"Hola: saludar": self._saludar}
+
+    def _notify(self, message, level="show_info"):
+        app = self.context.app
+        feedback = getattr(app, "feedback", None) if app is not None else None
+        if feedback is not None and hasattr(feedback, level):
+            getattr(feedback, level)(message)
+
+    @staticmethod
+    def _saludar():
+        from tkinter import messagebox
+
+        messagebox.showinfo(
+            "Hola desde un plugin",
+            "¡Hola! El plugin 'hola-test' está funcionando.",
+        )
+```
+
+**Prueba en la GUI**
+
+1. Arranca con `python3 main.py`.
+2. Panel **Extensions**: aparece `hola-test v1.0.0` con **Desactivar** y **Detalles**.
+3. Menú **Plugins → Hola: saludar**: se abre el mensaje de saludo.
+4. **Desactivar** → el comando desaparece del menú; **Activar** → vuelve.
+   El estado se escribe en `.nano/plugins.json`.
+5. Editar el fichero y esperar ~2 s: el hot-reload refleja el cambio sin reiniciar.
+
+**Resultado verificado:** descubrimiento, activación, comandos, activar/desactivar,
+hot-reload y arranque de la app sin excepciones de Tkinter.
+El `import` de `messagebox` va dentro de `_saludar` para que el módulo pueda
+importarse en contextos sin UI.
+
 ## 🎨 Importar un tema de VSCode
 
 1. En **Extensions**, pulsa **Tema**.
@@ -74,6 +136,31 @@ class HolaPlugin(Plugin):
    - `statusBar.background` → barra de estado
 4. Solo se aceptan colores hexadecimales que empiecen por `#`.
 5. Se aplican en caliente; **no se guardan** al reiniciar y no incluyen token colors de sintaxis.
+
+### Ejemplo local verificado: `Nano Demo`
+
+Creado en `.nano/themes/nano-demo.json` (también local y no versionado):
+
+```json
+{
+  "name": "Nano Demo",
+  "colors": {
+    "editor.background": "#0B1D14",
+    "editor.foreground": "#C8FFD9",
+    "editorCursor.foreground": "#FF4D6D",
+    "sideBar.background": "#123326",
+    "statusBar.background": "#007ACC"
+  }
+}
+```
+
+**Prueba en la GUI:** **Extensions → Tema** → seleccionar ese `.json` → mensaje
+`Tema 'Nano Demo' importado`. El fondo, el texto y el cursor del editor y la barra
+de estado cambian al instante. Para volver al aspecto original, reinicia el editor.
+
+**Resultado verificado:** `parse_vscode_theme()` leyó las cinco claves y
+`apply_theme()` aplicó `#0B1D14` / `#C8FFD9` / `#FF4D6D` / `#007ACC` en los
+widgets reales sin excepciones. `sideBar.background` se parsea pero no se aplica.
 
 ## ⚠️ Limitaciones
 

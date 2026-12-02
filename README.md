@@ -148,6 +148,7 @@ class HolaPlugin(Plugin):
 - Menú **Plugins**: comandos aportados por los plugins activos.
 - El estado se guarda en `.nano/plugins.json` y los cambios en los ficheros se detectan cada 2 s.
 - **Sin sandbox todavía**: los plugins son código Python de confianza; T-018 implementará acceso de sólo lectura, sin subprocess ni red.
+- Ejemplo local verificado (`hola-test`, comando en el menú Plugins + hot-reload) y su prueba paso a paso en `Docs/Guia_Plugins.md`.
 
 ### Test Explorer y cobertura
 
@@ -157,7 +158,7 @@ class HolaPlugin(Plugin):
 
 ### Temas de VSCode
 
-En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `editor.background`, `editor.foreground`, `editorCursor.foreground`, `sideBar.background` y `statusBar.background`; se aplican en caliente el fondo, texto y cursor del editor y la barra de estado. El cambio no se persiste al reiniciar y no incluye token colors.
+En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `editor.background`, `editor.foreground`, `editorCursor.foreground`, `sideBar.background` y `statusBar.background`; se aplican en caliente el fondo, texto y cursor del editor y la barra de estado. El cambio no se persiste al reiniciar y no incluye token colors. Hay un tema de ejemplo verificado (`Nano Demo`) y su JSON en `Docs/Guia_Plugins.md`.
 
 ## 📊 Estado del Proyecto
 
@@ -274,6 +275,9 @@ grep ERROR ~/.nanoeditor/logs/nanoeditor.log
 5. Abre un Pull Request
 
 ## 📝 Changelog
+
+### Documentación (Diciembre 2026)
+- ✅ **Ejemplos locales verificados:** plugin `hola-test` (comando en el menú Plugins, activar/desactivar y hot-reload) y tema `Nano Demo` (importación desde Extensions → Tema). Código, pasos de prueba y resultados en `Docs/Guia_Plugins.md`; los ficheros de ejemplo viven en `.nano/` y no se versionan.
 
 ### v4.0.2 (Fix del DebugPanel) - Diciembre 2026
 - ✅ **Bug #7 corregido:** `_substitute` en `ui/debug_panel.py` sobrescribía `tkinter.Misc._substitute` y provocaba `TypeError` en cada `bind` del panel. Renombrado a `_resolve_config_value`; añadido test de regresión (detalle en `Docs/bug_errores_refactorizacion.md`).
