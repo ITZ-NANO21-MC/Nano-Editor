@@ -2,9 +2,9 @@
 
 ## ✅ Estado Actual de la Suite
 
-- **Total:** 214 tests en 21 archivos.
-- **Con X11 virtual:** `214 passed` (`xvfb-run -a python -m pytest -q`).
-- **Sin `DISPLAY`:** `193 passed, 21 skipped` (los tests de UI se saltan automáticamente).
+- **Total:** 215 tests en 21 archivos.
+- **Con X11 virtual:** `215 passed` (`xvfb-run -a python -m pytest -q`).
+- **Sin `DISPLAY`:** `192 passed, 22 skipped, 1 failed` (los tests de UI se saltan, incluido el nuevo test de regresión del DebugPanel). El fallo es `tests/test_ai_tools.py::test_terminal_run_async`, intermitente: pasa al ejecutarlo aislado y en la suite con X11.
 - **Entorno de referencia:** venv `/root/venv_proyecto`, Python 3.14.4.
 - **Cobertura real:** no medida globalmente; usa **Run → Coverage** en la GUI para generar `.nano/coverage.json` y ver las líneas cubiertas. Si `coverage.py` no está instalado, la acción avisa sin romper la app.
 
@@ -49,6 +49,12 @@ python -m pytest tests/test_plugins.py -v
 
 ---
 
+## 🧪 Regresiones recientes
+
+- **Bug #7 (DebugPanel):** `tests/test_debug_panel_ui.py::test_raw_tk_bindings_are_not_broken_by_a_custom_substitute` comprueba que los `bind` internos de Tkinter siguen funcionando en el panel (requiere `DISPLAY`; se salta automáticamente sin él).
+
+---
+
 ## 🛠️ Herramientas Utilizadas
 
 - **Pytest:** motor principal.
@@ -66,5 +72,5 @@ python -m pytest tests/test_plugins.py -v
 
 ---
 
-**Actualizado:** 2026-12-01
+**Actualizado:** 2026-12-02
 **Responsable:** Nano-Agent AI

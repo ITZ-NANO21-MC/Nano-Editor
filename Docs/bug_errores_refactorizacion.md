@@ -1,6 +1,6 @@
 # 🐛 Bugs y Errores Pendientes de Refactorización
 
-**Última actualización:** 2026-05-04  
+**Última actualización:** 2026-12-02<br>
 **Estado:** En Proceso de Resolución (v4.0.1)
 
 ---
@@ -130,3 +130,46 @@ La herramienta de reemplazo exige una coincidencia exacta del bloque de texto. S
 ### Solución Propuesta
 - [ ] Implementar un sistema de reemplazo basado en "fuzzy matching" o por rangos de líneas.
 - [ ] Mejorar el pre-procesamiento del `target_text` para ignorar variaciones de espacios en blanco al final de la línea.
+
+---
+
+## Bug 7: `TypeError` en los `bind` de Tkinter al construir el DebugPanel ✅ Resuelto
+
+**Severidad:** 🟠 Media (inunda la stderr y rompe los eventos del panel)<br>
+**Componente:** UI / Debugger (`ui/debug_panel.py`)<br>
+**Introducido en:** `8a1be9f` (Fase 3, Parte 1)<br>
+**Resuelto el:** 2026-12-02
+
+### Error
+```
+Exception in Tkinter callback
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/tkinter/__init__.py", line 1966, in __call__
+    args = self.subst(*args)
+TypeError: DebugPanel._substitute() takes 2 positional arguments but 20 were given
+```
+
+### Descripción
+`DebugPanel` definía `_substitute(self, value)` para resolver `${file}` y
+`${workspaceFolder}` en la configuración de lanzamiento. Ese nombre **sobrescribe**
+`tkinter.Misc._substitute(self, *args)`, el conversor interno que Tkinter usa en
+cada `bind()` (`tkinter/__init__.py:1398`).
+
+CustomTkinter enlaza `<Configure>` sobre el propio widget en su constructor
+(`ctk_base_class.py:71`), por lo que Tkinter invoca el método del panel con los
+20 argumentos de sustitución del evento. El error aparece al arrancar y cada vez
+que se redibuja el panel (p. ej., al limpiar breakpoints).
+
+### Solución Aplicada
+- [x] Renombrar `DebugPanel._substitute` a `_resolve_config_value` para no
+      sombrear el método interno de Tkinter.
+- [x] Actualizar las 3 llamadas (`program`, `args`, `cwd`) en
+      `_get_selected_program`, `_selected_args` y `_selected_cwd`.
+- [x] Añadir el test de regresión
+      `test_raw_tk_bindings_are_not_broken_by_a_custom_substitute` en
+      `tests/test_debug_panel_ui.py` (verificado en rojo antes del fix).
+
+### Verificación
+- `tests/test_debug_panel_ui.py`: 17 passed.
+- Suite completa con `DISPLAY`: 215 passed.
+- Smoke test de arranque de `App`: sin `Exception in Tkinter callback` en stderr.

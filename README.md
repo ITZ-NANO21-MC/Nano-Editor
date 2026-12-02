@@ -174,7 +174,7 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (214 tests en 21 archivos)**
+- [x] **Suite de Tests Robusta (215 tests en 21 archivos)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
@@ -212,7 +212,7 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (21 archivos, 214 tests)
+├── tests/                     # Suite de pruebas (21 archivos, 215 tests)
 ├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)
@@ -274,6 +274,9 @@ grep ERROR ~/.nanoeditor/logs/nanoeditor.log
 5. Abre un Pull Request
 
 ## 📝 Changelog
+
+### v4.0.2 (Fix del DebugPanel) - Diciembre 2026
+- ✅ **Bug #7 corregido:** `_substitute` en `ui/debug_panel.py` sobrescribía `tkinter.Misc._substitute` y provocaba `TypeError` en cada `bind` del panel. Renombrado a `_resolve_config_value`; añadido test de regresión (detalle en `Docs/bug_errores_refactorizacion.md`).
 
 ### v4.0.1 (Mantenimiento de repositorio) - Octubre 2026
 - ✅ **Consolidación de documentación**: `Informacion/` renombrada a `Docs/`; eliminados 26 documentos históricos.

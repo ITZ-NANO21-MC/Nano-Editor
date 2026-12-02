@@ -1,7 +1,7 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-12-01
+> Última actualización: 2026-12-02
 
 ## 📍 Estado Actual
 
@@ -21,11 +21,13 @@
 | 4 | `grep`/tools devuelven salida vacía | 🟠 Media | ✅ Corregido (T-004) |
 | 5 | CWD desincronizado con el workspace | 🟠 Media | ✅ Corregido (T-005) |
 | 6 | `replace_file_content` altera indentación | 🟠 Media | ✅ Corregido (T-006) |
+| 7 | `TypeError` en `bind` de Tkinter por `_substitute` en DebugPanel | 🟠 Media | ✅ Corregido (2026-12-02) |
 
 **Nota:** bug #1 validado en entorno con display (T-H002) — 4 tests bajo X11 virtual (`tests/test_ui_smoke.py`).
 
 ## ✅ Última Acción
 
+- **Acción (2026-12-02):** corregido el bug #7 del DebugPanel: `_substitute` sobrescribía `tkinter.Misc._substitute` y rompía los `bind` del widget (`TypeError` con 20 argumentos). Renombrado a `_resolve_config_value` + test de regresión en `tests/test_debug_panel_ui.py`. Documentado en `Docs/bug_errores_refactorizacion.md`.
 - **Acción:** cierre de la Fase 2 y **planificación de la Fase 3** (56 tareas: 48 IA + 8 humanas) → `.tasks/TASKS.md`.
 - **Decisión T-H001:** el debugger de Fase 2 soporta **sólo Python**; T-014 (DAP/JS) y T-015 (GDB/LSP) quedan **fuera de alcance** y ya no bloquean el trabajo de IA.
 - **T-H002 (bug #1 en X11):** validado automáticamente bajo X11 virtual con `tests/test_ui_smoke.py` (4 tests). Xvfb no está instalado en el sistema; se usó un binario extraído sin root en `/tmp/opencode`.
@@ -46,7 +48,7 @@
 ## 🧪 Estado de Tests
 
 - **Marcos:** pytest (21 archivos de test en `tests/`).
-- **Verificación local (dev-env):** `193 passed, 21 skipped` sin `DISPLAY`. Con X11 virtual (`xvfb-run -a ... pytest -q`): **214 passed**. Ambos con el venv `/root/venv_proyecto` (Python 3.14.4).
+- **Verificación local (dev-env):** sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). Con X11 (`DISPLAY=:0.0 ... pytest -q`): **215 passed**. Entorno: venv `/home/nano/Documentos/dev-env` (Python 3.12).
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
 ## 📝 Notas

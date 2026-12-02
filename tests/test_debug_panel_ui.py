@@ -310,6 +310,28 @@ def test_manual_pdb_command_is_sent(panel_env):
     assert "(Pdb) p 1+1" in content
 
 
+def test_raw_tk_bindings_are_not_broken_by_a_custom_substitute(panel_env):
+    """Un ``_substitute`` propio en el panel rompe los ``bind`` internos de Tk.
+
+    CustomTkinter enlaza ``<Configure>`` sobre el propio widget en su
+    constructor; Tkinter usa ``Misc._substitute`` para convertir los 20
+    argumentos del evento. Sobrescribir ese método con otra firma hace que
+    cada redibujado del panel falle con ``TypeError``.
+    """
+    panel, *_ = panel_env
+    panel.pack()
+    calls = []
+
+    # ``CTkFrame.bind`` redirige al canvas; usamos el bind raw de Tk para
+    # enlazar sobre el panel mismo, igual que hace CustomTkinter.
+    tk.Misc.bind(panel, "<ButtonPress-1>", lambda _event: calls.append(True))
+    panel.update_idletasks()
+    panel.event_generate("<ButtonPress-1>")
+    panel.update_idletasks()
+
+    assert calls == [True]
+
+
 def test_request_debug_data_asks_for_the_expected_captures(panel_env):
     """El panel pide pila, locals y globals en una sola pausa."""
     panel, app, opened, tmp_path, runs = panel_env

@@ -574,8 +574,12 @@ class DebugPanel(ctk.CTkFrame):
         tab = self.app.tab_manager.get_current_tab()
         return tab.file_path if tab else None
 
-    def _substitute(self, value):
-        """Resolve ``${file}`` and ``${workspaceFolder}`` in a launch config value."""
+    def _resolve_config_value(self, value):
+        """Resolve ``${file}`` and ``${workspaceFolder}`` in a launch config value.
+
+        No usar el nombre ``_substitute``: ``tkinter.Misc._substitute`` es el
+        conversor interno de eventos usado por ``bind()`` y sería sobrescrito.
+        """
         if not value:
             return value
         if value == "${file}":
@@ -588,7 +592,7 @@ class DebugPanel(ctk.CTkFrame):
         """Resolve the program path from the selected launch configuration."""
         config = self._get_selected_config()
         if config and config.program and config.program not in ("${file}", ""):
-            program = self._substitute(config.program)
+            program = self._resolve_config_value(config.program)
             if not os.path.isabs(program):
                 root = self._workspace_root()
                 candidate = os.path.join(root, program) if root else program
@@ -602,14 +606,14 @@ class DebugPanel(ctk.CTkFrame):
         config = self._get_selected_config()
         if not config:
             return []
-        return [self._substitute(arg) for arg in config.args]
+        return [self._resolve_config_value(arg) for arg in config.args]
 
     def _selected_cwd(self):
         """Resolve the working directory of the selected launch configuration."""
         config = self._get_selected_config()
         if not config:
             return None
-        return self._substitute(config.cwd)
+        return self._resolve_config_value(config.cwd)
 
     def _run_file(self):
         """Run the program of the selected launch configuration."""
