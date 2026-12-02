@@ -9,7 +9,7 @@
 - **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 pendiente (snippets + performance + agente)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 11 tareas IA bloqueadas por decisiones humanas (T-018, T-019, T-026, T-037, T-040, T-041, T-046, T-047, T-050, T-051, T-053); las 12 tareas pendientes de la Parte 3, 4 ejecutables de la Parte 4 y 2 propuestas sin dependencias (T-049, T-055) pueden avanzar; T-052, T-054 y T-056 están bloqueadas por dependencias.
+- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4 y las propuestas T-049/T-055; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -33,14 +33,15 @@
 - **Fase 2 archivada:** `.tasks/TASKS_FASE2.md`. Los 8 pendientes UX del checklist se han formalizado como T-001…T-010 (Módulo A de la Fase 3).
 - **Documentación:** 6 documentos obsoletos de `Docs/` eliminados (comparativa, roadmap de paridad, plan de migración, análisis de proyecto, README del AI Assistant, CHANGELOG) e índices de `README.md` y `.context/ROADMAP.md` actualizados.
 - **Parte 1 completada (12/12):** mejoras UX del debugger y base de `core/testing/` (T-001…T-010, T-028, T-029).
-- **Parte 2 completada (12/12):** sistema de plugins (`plugins/`, panel de extensiones comandos en el menú, hot-reload, dependencias, temas VSCode) y Test Explorer con cobertura (`ui/test_explorer.py`, `core/testing/coverage.py`, `core/testing/coverage_highlighter.py`).
+- **Parte 2 completada (12/12):** sistema de plugins (`plugins/`, panel de extensiones, comandos en el menú, hot-reload, dependencias, temas VSCode) y Test Explorer con cobertura (`ui/test_explorer.py`, `core/testing/coverage.py`, `core/testing/coverage_highlighter.py`).
 - **Sincronización de tareas:** volcadas 8 propuestas de Fase 4 en `.tasks/TASKS.md` como T-049…T-056 y 2 decisiones humanas T-H109/T-H110; detalle en `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`.
+- **Decisiones humanas resueltas (10/10):** T-H101…T-H110 cerradas por menú interactivo; registradas en ADR-005, `.tasks/HUMAN_TASKS.md`, `.tasks/TASKS.md` y `.context/PATTERNS.md`. T-019 y T-040 quedan descartadas.
 
 ## ⏭️ Siguiente Acción
 
-1. Resolver **T-H101** (orden/prioridad de los módulos) para arrancar formalmente la Parte 3.
-2. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043).
-3. Resolver en paralelo T-H102, T-H103, T-H107 (desbloquean 4 tareas de la Parte 4) y T-H109/T-H110 antes del bloque de propuestas.
+1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043).
+2. Ejecutar la Parte 4 con las decisiones ya aplicadas: T-018 (sandbox de sólo lectura), T-026, T-037 (Tavily), T-038, T-041, T-044…T-048; T-019 y T-040 están descartadas.
+3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
 
 ## 🧪 Estado de Tests
 
@@ -55,7 +56,7 @@
 - **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). Falta exponer `GROQ_API_KEY` en `ai/client.py` (T-055) y `AI_BACKEND` para el selector LiteLLM/OpenCode (T-051).
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
-**Tareas generadas para la fase actual**: 66 tareas (56 IA, 10 Humano) en 4 partes de 12 + propuestas de Fase 4 → ver `.tasks/TASKS.md`
-**Tareas IA**: 56 total · 12 completadas (Parte 1) · 44 pendientes · 11 bloqueadas por decisión humana (T-018, T-019, T-026, T-037, T-040, T-041, T-046, T-047, T-050, T-051, T-053) · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 30 ejecutables
-**Tareas humanas**: 10 pendientes (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); T-H101 era imprescindible para arrancar, 9 bloquean tareas concretas.
+**Tareas generadas para la fase actual**: 66 tareas (56 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 → ver `.tasks/TASKS.md`
+**Tareas IA**: 56 total · 24 completadas (Partes 1 y 2) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 27 ejecutables pendientes
+**Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

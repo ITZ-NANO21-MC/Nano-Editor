@@ -77,7 +77,7 @@ class HolaPlugin(Plugin):
 
 ## ⚠️ Limitaciones
 
-- No hay sandbox: un plugin es código Python con acceso al proceso y al workspace. Carga solo plugins de confianza.
-- No hay marketplace ni instalador remoto (T-018 y T-019 pendientes).
+- No hay sandbox todavía: un plugin es código Python con acceso al proceso y al workspace. Carga solo plugins de confianza; T-018 implementará acceso de sólo lectura, sin `subprocess` ni red.
+- No habrá marketplace remoto (T-019 descartada): la instalación es local por carpeta.
 - El tema importado no persiste y `sideBar.background` aún no se aplica.
 - Los `hooks`/`providers` no tienen disparo automático desde la aplicación.

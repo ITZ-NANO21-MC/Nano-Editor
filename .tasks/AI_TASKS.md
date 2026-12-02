@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 56 tareas IA: 40 ejecutables · 8 bloqueadas por decisiones humanas · 8 propuestas de Fase 4 · 24 completadas (Partes 1 y 2).
+> 56 tareas IA: 46 ejecutables · 2 descartadas · 8 propuestas de Fase 4 · 24 completadas (Partes 1 y 2).
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -50,19 +50,17 @@
 - [ ] **T-042**: Auto-Bug Detection (depende de: T-036)
 - [ ] **T-043**: Explicación dinámica de errores de terminal (depende de: T-042)
 
-### Parte 4 — Features avanzadas de IA y plugins (4 ejecutables + 8 bloqueadas)
+### Parte 4 — Features avanzadas de IA y plugins (10 ejecutables + 2 descartadas)
 
-- [ ] **T-018**: Sandboxing de plugins (fs, subprocess, red) + tests — **bloqueada por T-H102**
-- [ ] **T-019**: Cliente de marketplace + tests — **bloqueada por T-H105**
-- [ ] **T-026**: Generación de snippets con IA (tool `create_snippet`) + tests — **bloqueada por T-H107**
-- [ ] **T-037**: Tool `search_web` + tests — **bloqueada por T-H103**
+- [ ] **T-018**: Sandboxing de plugins (sólo lectura, sin subprocess ni red) + tests
+- [ ] **T-026**: Generación de snippets con IA (tool `create_snippet`) + tests
+- [ ] **T-037**: Tool `search_web` con Tavily (`SEARCH_API_KEY`) + tests
 - [ ] **T-038**: Tool `read_url_content` + tests (depende de: -)
-- [ ] **T-040**: Tool `browser_action` (Playwright) + tests — **bloqueada por T-H104**
-- [ ] **T-041**: Bucle CoT explícito con streaming — **bloqueada por T-H107**
+- [ ] **T-041**: Bucle CoT explícito con streaming (contexto mínimo) — depende de T-036
 - [ ] **T-044**: Panel de Progreso Agéntico (depende de: T-036)
 - [ ] **T-045**: Visor de artefactos (depende de: T-036)
-- [ ] **T-046**: Cache de respuestas frecuentes — **bloqueada por T-H108**
-- [ ] **T-047**: Code review automático (tool `code_review`) + tests — **bloqueada por T-H107**
+- [ ] **T-046**: Cache de respuestas frecuentes (sólo lectura, TTL 1 h)
+- [ ] **T-047**: Code review automático (tool `code_review`) + tests — depende de T-036
 - [ ] **T-048**: Tests del bucle del agente (depende de: T-036)
 
 ### Propuestas de Fase 4 — backend OpenCode / skills / modelos (8)
@@ -70,34 +68,31 @@
 > Volcadas desde `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`. LiteLLM sigue siendo el backend por defecto.
 
 - [ ] **T-049**: `ai/backend.py` — contrato `Backend`, `LiteLLMBackend` y factory lazy (depende de: -)
-- [ ] **T-050**: `OpenCodeBackend` sobre ACP real (depende de: T-049, T-H109)
-- [ ] **T-051**: Selector de backend en `SettingsPanel` + evento `AI_BACKEND_CHANGED` (depende de: T-049, T-H109)
+- [ ] **T-050**: `OpenCodeBackend` sobre ACP real (depende de: T-049)
+- [ ] **T-051**: Selector de backend en `SettingsPanel` + evento `AI_BACKEND_CHANGED` (depende de: T-049)
 - [ ] **T-052**: `ai/opencode_catalog.py` — skills/comandos y selección manual (depende de: T-050)
-- [ ] **T-053**: Auto-inyección opt-in de skills (depende de: T-052, T-H110)
+- [ ] **T-053**: Auto-inyección de skills con aviso, máx. 1-2 (depende de: T-052)
 - [ ] **T-054**: Serialización por sesión ACP (depende de: T-050)
 - [ ] **T-055**: `ai/model_catalog.py` — modelos locales + listado vivo + `GROQ_API_KEY` (depende de: -)
 - [ ] **T-056**: Tests de contrato e integración de backends y catálogos (depende de: T-049, T-050, T-052, T-054, T-055)
 
 ## Bloqueadas
 
-- [ ] **T-018**: Sandboxing de plugins — bloqueada por **T-H102** (política de sandboxing)
-- [ ] **T-019**: Cliente de marketplace — bloqueada por **T-H105** (endpoint/índice u omitir)
-- [ ] **T-026**: Generación de snippets con IA — bloqueada por **T-H107** (revisión de prompts)
-- [ ] **T-037**: Tool `search_web` — bloqueada por **T-H103** (proveedor + API key)
-- [ ] **T-040**: Tool `browser_action` — bloqueada por **T-H104** (decisión de alcance)
-- [ ] **T-041**: Bucle CoT — bloqueada por **T-H107** (revisión de prompts)
-- [ ] **T-046**: Cache de respuestas — bloqueada por **T-H108** (política de cache)
-- [ ] **T-047**: Code review automático — bloqueada por **T-H107** (revisión de prompts)
-- [ ] **T-050**: `OpenCodeBackend` — bloqueada por **T-H109** (backend por defecto y credenciales)
-- [ ] **T-051**: Selector de backend en la GUI — bloqueada por **T-H109**
-- [ ] **T-053**: Auto-inyección de skills — bloqueada por **T-H110** (política por defecto)
+- [ ] **T-052**: `ai/opencode_catalog.py` — depende de **T-050**
+- [ ] **T-054**: Serialización por sesión ACP — depende de **T-050**
+- [ ] **T-056**: Tests de contrato e integración — depende de **T-049, T-050, T-052, T-054, T-055**
 
-> 11 bloqueadas: 8 en la Parte 4 y 3 en las propuestas de Fase 4. Las 40 tareas de las Partes 1-3 (y las 4 ejecutables de la Parte 4) no dependen de ninguna decisión humana.
+_Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 figuran en **Descartadas**._
+
+> 0 bloqueadas por decisiones humanas: las 10 decisiones (T-H101…T-H110) están resueltas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055. Las Partes 1-3 y la Parte 4 pueden avanzar sin esperar decisiones.
 
 ## Completadas
 
 - [x] **Parte 1 (12 tareas)**: T-001…T-010, T-028, T-029 — ver `.tasks/TASKS.md`.
+- [x] **Parte 2 (12 tareas)**: T-011…T-017, T-020, T-030…T-033 — ver `.tasks/TASKS.md`.
 
 ## Descartadas
 
-_(ninguna en Fase 3; T-014 y T-015 fueron descartadas en Fase 2 — ver `.tasks/TASKS_FASE2.md`)_
+- [x] **T-019**: marketplace remoto — descartada por T-H105 (instalación local únicamente).
+- [x] **T-040**: `browser_action` con Playwright — descartada por T-H104 (sólo `search_web` + `read_url_content`).
+- T-014 y T-015 fueron descartadas en Fase 2 — ver `.tasks/TASKS_FASE2.md`.

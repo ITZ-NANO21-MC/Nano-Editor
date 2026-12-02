@@ -147,7 +147,7 @@ class HolaPlugin(Plugin):
 - Panel **Extensions** (icono `boxes`): lista, **Activar/Desactivar**, **Detalles** y **Recargar**.
 - Menú **Plugins**: comandos aportados por los plugins activos.
 - El estado se guarda en `.nano/plugins.json` y los cambios en los ficheros se detectan cada 2 s.
-- **Sin sandbox**: los plugins son código Python de confianza (T-018 pendiente).
+- **Sin sandbox todavía**: los plugins son código Python de confianza; T-018 implementará acceso de sólo lectura, sin subprocess ni red.
 
 ### Test Explorer y cobertura
 

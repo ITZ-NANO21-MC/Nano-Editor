@@ -108,3 +108,31 @@
   - (+) API mínima y auditable, sin dependencias nuevas; plugins aislados por workspace; recarga en caliente y orden de activación por dependencias.
   - (−) Los plugins se ejecutan como código Python de confianza (sin sandbox); el tema importado no se persiste ni cubre token colors; el manager queda ligado al workspace inicial hasta reiniciar.
 - **Alternativas consideradas:** Yapsy (descartada por falta de mantenimiento), `entry_points` globales (descartada: no son por workspace), marketplace remoto (pospuesto a T-019).
+
+---
+
+## ADR-005: Resolución de decisiones humanas de la Fase 3
+
+- **Fecha:** 2026-12-01
+- **Estado:** Aceptada
+- **Contexto:** Quedaban 10 decisiones humanas (T-H101…T-H110) que bloqueaban tareas de la Parte 4 y del bloque de propuestas OpenCode. Se resolvieron mediante menú interactivo.
+- **Decisión:**
+
+  | ID | Decisión | Impacto |
+  | :--- | :--- | :--- |
+  | T-H101 | Confirmado el orden snippets → performance/runner → agente | Arranca la Parte 3 |
+  | T-H102 | Plugins con acceso de **sólo lectura** al workspace; sin escritura, `subprocess` ni red; ejecución en proceso | Define T-018 |
+  | T-H103 | Proveedor de búsqueda web: **Tavily**, clave en `SEARCH_API_KEY` | Define T-037 |
+  | T-H107 | Envío a terceros con **contexto mínimo** y sin secretos; prompts revisados antes de aprobarse | Define T-026, T-041, T-047; registrado en `PATTERNS.md` |
+  | T-H104 | **Sin Playwright**; sólo `search_web` + `read_url_content` | T-040 se descarta |
+  | T-H105 | **Instalación local** de plugins; sin marketplace remoto | T-019 se descarta |
+  | T-H106 | Checklist UX + validación automatizada bajo X11 virtual al cerrar la fase | Define el cierre de fase |
+  | T-H108 | Caché IA sólo de consultas de lectura sin secretos, **en memoria y TTL 1 h** | Define T-046 |
+  | T-H109 | OpenCode **opcional**; `AI_BACKEND=litellm` por defecto; credenciales vía `opencode auth login` | Define T-050/T-051 |
+  | T-H110 | Auto-inyección de skills **activada con aviso**, máx. 1-2 skills | Define T-053 |
+
+- **Justificación:** Desbloquear la ejecución de la Parte 3 y dejar la Parte 4 y las propuestas listas para implementar sin esperar más aprobaciones; minimizar la superficie de riesgo (plugins de sólo lectura, contexto mínimo a terceros, caché sin secretos).
+- **Consecuencias:**
+  - (+) 0 tareas IA bloqueadas por decisiones humanas; 10 tareas humanas completadas.
+  - (−) T-019 y T-040 quedan fuera de alcance; el sandbox de T-018 será restrictivo; la caché de T-046 no persiste entre sesiones.
+- **Alternativas consideradas:** Para T-H102, permitir escritura/subprocess o aislar en subproceso (rechazado: mayor superficie de riesgo). Para T-H103, Brave y Serper (rechazados por preferencia de resultados/cuota). Para T-H104, incluir Playwright (rechazado por ~300 MB de navegadores). Para T-H105, índice propio o marketplace público (rechazados). Para T-H109, OpenCode por defecto (rechazado: LiteLLM sigue siendo el default). Para T-H110, auto-inyección sin límite o desactivada (se eligió activada con aviso).

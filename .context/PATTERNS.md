@@ -1,7 +1,7 @@
 # PATTERNS - NanoEditor
 
 > Guía de implementación y patrones del proyecto. Todo código nuevo debe respetar estas reglas.
-> Última actualización: 2026-10-18
+> Última actualización: 2026-12-01
 
 ## 🧱 Capas y Responsabilidades
 
@@ -12,6 +12,7 @@
 | GUI | `ui/` | Widgets, paneles, diálogos, menús (sin lógica de negocio pesada) |
 | Terminal | `terminal/` | Interfaz y gestión de procesos shell |
 | Navegación | `navigation/` | Goto definition, búsqueda, contexto de proyecto |
+| Plugins | `plugins/` | API de extensiones, manager, hot-reload e importador de temas |
 
 **Regla de oro:** la UI no debe contener lógica de negocio; el core no debe importar de `ui/`.
 
@@ -35,7 +36,7 @@
 
 - Todas las operaciones de archivo pasan por `core/file_handler.py`.
 - Límite de tamaño: 10MB. Crear backups `.bak` antes de sobrescribir.
-- Estado en runtime se persiste en `.nano/` (`session.json`, `tasks.json`).
+- Estado en runtime se persiste en `.nano/` (`session.json`, `tasks.json`, `plugins.json`).
 
 ## 🛡️ Seguridad
 
@@ -48,6 +49,7 @@
 - Toda llamada a modelos pasa por `ai/client.py` (abstracción LiteLLM).
 - Prompts centralizados en `ai/prompts.py`; no incrustar prompts en la UI.
 - Streaming en tiempo real para respuestas de chat.
+- **Política T-H107 (aprobada):** enviar a modelos externos sólo el contexto mínimo necesario (fragmento/fichero relevante) y nunca secretos ni `.env`. Los prompts nuevos (CoT, generación de snippets y code review) deben revisarse y aprobarse antes de implementarse (T-026, T-041, T-047).
 
 ## 🧪 Pruebas
 
