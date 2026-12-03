@@ -57,6 +57,7 @@
 - Todo módulo nuevo requiere pruebas unitarias; usar mocks (`pytest-mock`) para IA/red/terminal.
 - Meta de cobertura: Unit ≥ 80%.
 - Ejecutar con `./scripts/run_tests.sh` o `pytest`.
+- Cada autor usa su propio venv; al reportar resultados indicar siempre venv, versión de Python y modo de display. Los recuentos pueden diferir entre entornos: detalle en `Docs/TESTING_GUIDE.md`.
 
 ## 🧹 Linting y Calidad de Código
 

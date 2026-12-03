@@ -3,10 +3,21 @@
 ## ✅ Estado Actual de la Suite
 
 - **Total:** 215 tests en 21 archivos.
-- **Con X11 virtual:** `215 passed` (`xvfb-run -a python -m pytest -q`).
-- **Sin `DISPLAY`:** `192 passed, 22 skipped, 1 failed` (los tests de UI se saltan, incluido el nuevo test de regresión del DebugPanel). El fallo es `tests/test_ai_tools.py::test_terminal_run_async`, intermitente: pasa al ejecutarlo aislado y en la suite con X11.
-- **Entorno de referencia:** venv `/root/venv_proyecto`, Python 3.14.4.
+- **Con X11:** `215 passed` en ambos entornos verificados (ver tabla de autores abajo).
+- **Sin `DISPLAY`:** `193 passed, 22 skipped` en `/root/venv_proyecto`; `192 passed, 22 skipped, 1 failed` en `/home/nano/Documentos/dev-env`. El fallo es `tests/test_ai_tools.py::test_terminal_run_async`, intermitente: pasa al ejecutarlo aislado y en la suite con X11.
+- **No hay un único entorno de referencia:** cada autor usa su propio venv; reporta siempre cuál utilizó.
 - **Cobertura real:** no medida globalmente; usa **Run → Coverage** en la GUI para generar `.nano/coverage.json` y ver las líneas cubiertas. Si `coverage.py` no está instalado, la acción avisa sin romper la app.
+
+## 👥 Entornos por autor
+
+Cada autor ejecuta la suite en su propio entorno; los recuentos sin `DISPLAY` pueden diferir sin que ello indique un fallo del código.
+
+| Autor | Venv | Python | Display | Última verificación |
+| :--- | :--- | :--- | :--- | :--- |
+| Nano | `/home/nano/Documentos/dev-env` | 3.12 | `DISPLAY=:0.0` / sin display | `215 passed` con X11; `192 passed, 22 skipped, 1 failed` sin display |
+| opencode | `/root/venv_proyecto` | 3.14.4 | `xvfb-run -a` / sin display | `215 passed` con Xvfb; `193 passed, 22 skipped` sin display |
+
+**Regla:** al reportar resultados, indicar autor/venv, versión de Python y modo de display. No mezclar cifras de entornos distintos.
 
 ---
 
@@ -72,5 +83,5 @@ python -m pytest tests/test_plugins.py -v
 
 ---
 
-**Actualizado:** 2026-12-02
+**Actualizado:** 2026-12-03
 **Responsable:** Nano-Agent AI

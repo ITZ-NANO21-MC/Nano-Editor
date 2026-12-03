@@ -1,7 +1,7 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-12-02
+> Última actualización: 2026-12-03
 
 ## 📍 Estado Actual
 
@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **Alineación (2026-12-03):** unificados los recuentos de tests por entorno en `STATE.md`, `Docs/TESTING_GUIDE.md`, `README.md` y `.context/PATTERNS.md`, documentando que Nano y opencode usan venvs distintos (ver tabla de autores en la guía de testing).
 - **Acción (2026-12-02):** validados y documentados dos ejemplos locales: plugin `hola-test` (`.nano/plugins/hola_test.py`: menú Plugins, activar/desactivar, hot-reload) y tema `Nano Demo` (`.nano/themes/nano-demo.json`: importación desde Extensions → Tema). Código y resultados en `Docs/Guia_Plugins.md`. Ambos artefactos están en `.nano/` (ignorado por Git).
 - **Acción (2026-12-02):** corregido el bug #7 del DebugPanel: `_substitute` sobrescribía `tkinter.Misc._substitute` y rompía los `bind` del widget (`TypeError` con 20 argumentos). Renombrado a `_resolve_config_value` + test de regresión en `tests/test_debug_panel_ui.py`. Documentado en `Docs/bug_errores_refactorizacion.md`.
 - **Acción:** cierre de la Fase 2 y **planificación de la Fase 3** (56 tareas: 48 IA + 8 humanas) → `.tasks/TASKS.md`.
@@ -49,7 +50,9 @@
 ## 🧪 Estado de Tests
 
 - **Marcos:** pytest (21 archivos de test en `tests/`).
-- **Verificación local (dev-env):** sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). Con X11 (`DISPLAY=:0.0 ... pytest -q`): **215 passed**. Entorno: venv `/home/nano/Documentos/dev-env` (Python 3.12).
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11).
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **215 passed**. Sin `DISPLAY`: `193 passed, 22 skipped` (sin el fallo intermitente; el test de regresión del DebugPanel se salta).
+- **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
 ## 📝 Notas

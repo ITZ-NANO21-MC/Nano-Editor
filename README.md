@@ -175,7 +175,7 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (215 tests en 21 archivos)**
+- [x] **Suite de Tests Robusta (215 tests en 21 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
