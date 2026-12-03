@@ -87,8 +87,10 @@ class VSCodeFileTree(ctk.CTkFrame):
         self.tree.bind("<Double-1>", self.on_double_click)
         self.tree.bind("<Button-1>", self.on_click)
         
-        # Subscribe to workspace changes
+        # Subscribe to workspace/file changes
         event_bus.subscribe(Events.WORKSPACE_CHANGED, self.on_workspace_changed)
+        event_bus.subscribe(Events.TAB_CHANGED, self._on_tab_changed)
+        event_bus.subscribe(Events.FILE_OPENED, self._on_file_opened)
         
         # Load initial workspace
         if hasattr(self.app, 'workspace_manager') and self.app.workspace_manager.folders:
@@ -133,7 +135,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 node = self.tree.insert(
                     parent, "end",
                     text=f" {item}",
-                    image=self.tree_icons["folder"],
+                    image=self.tree_icons.get("folder",""),
                     values=[item_path, "folder"],
                     open=False
                 )
@@ -209,7 +211,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 # Ensure the icon matches closed state
                 values = self.tree.item(item, "values")
                 if values and values[1] == "folder":
-                    self.tree.item(item, image=self.tree_icons["folder"])
+                    self.tree.item(item, image=self.tree_icons.get("folder",""))
             self.project_btn.configure(text="▶ WORKSPACE")
             self.expanded = False
         else:
@@ -218,7 +220,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 # Ensure root folders keep open icon if they have children
                 values = self.tree.item(item, "values")
                 if values and values[1] == "folder":
-                    self.tree.item(item, image=self.tree_icons["folder_open"])
+                    self.tree.item(item, image=self.tree_icons.get("folder_open",""))
             self.project_btn.configure(text="▼ WORKSPACE")
             self.expanded = True
     
@@ -239,7 +241,7 @@ class VSCodeFileTree(ctk.CTkFrame):
             node = self.tree.insert(
                 "", "end",
                 text=f" {project_name}",
-                image=self.tree_icons["folder_open"],
+                image=self.tree_icons.get("folder_open",""),
                 values=[folder, "folder"],
                 open=True
             )
@@ -249,6 +251,8 @@ class VSCodeFileTree(ctk.CTkFrame):
             # Sync Git repo path with primary workspace folder
             if folder == folders[0] and hasattr(self, 'app') and hasattr(self.app, 'source_panel'):
                 self.app.source_panel.update_repo_path(folder)
+
+        self._reveal_active_file()
 
     def load_directory(self, path: str) -> None:
         """Legacy compatibility: load a single directory replacing the workspace."""
@@ -276,7 +280,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 self._populate_tree(item, path)
                 
                 # Update icon
-                self.tree.item(item, image=self.tree_icons["folder_open"])
+                self.tree.item(item, image=self.tree_icons.get("folder_open",""))
         except (tk.TclError, IndexError, KeyError):
             pass
     
@@ -289,7 +293,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 if values and values[1] == "folder":
                     if self.tree.item(item, "open"):
                         # Update icon to closed
-                        self.tree.item(item, image=self.tree_icons["folder"])
+                        self.tree.item(item, image=self.tree_icons.get("folder",""))
         except (tk.TclError, IndexError, KeyError):
             pass
     
@@ -319,6 +323,115 @@ class VSCodeFileTree(ctk.CTkFrame):
             self.on_workspace_changed(folders)
         elif self.current_path:
             self.on_workspace_changed([self.current_path])
+
+    def _on_tab_changed(self, tab) -> None:
+        """Reveal active file when the user switches tabs."""
+        path = getattr(tab, "file_path", None)
+        if path:
+            self.reveal_file(path)
+
+    def _on_file_opened(self, payload) -> None:
+        """Reveal file on open events (path or tab-like payload)."""
+        path = payload if isinstance(payload, str) else getattr(payload, "file_path", None)
+        if path:
+            self.reveal_file(path)
+
+    def _reveal_active_file(self) -> None:
+        """Reveal the currently active editor file, if any."""
+        try:
+            tab_manager = getattr(self.app, "tab_manager", None)
+            if not tab_manager or not hasattr(tab_manager, "get_current_tab"):
+                return
+            tab = tab_manager.get_current_tab()
+            path = getattr(tab, "file_path", None) if tab else None
+            if path:
+                self.reveal_file(path)
+        except Exception:
+            pass
+
+    def reveal_file(self, path: str) -> None:
+        """Expand and select the given file in the tree if it is inside the workspace."""
+        try:
+            target = os.path.normpath(os.path.abspath(path))
+            root_item = self._find_root_for_path(target)
+            if not root_item:
+                return
+
+            root_path = os.path.normpath(self.tree.item(root_item, "values")[0])
+            if target == root_path:
+                self.tree.selection_set(root_item)
+                self.tree.focus(root_item)
+                self.tree.see(root_item)
+                return
+
+            rel = os.path.relpath(target, root_path)
+            if rel.startswith(".."):
+                return
+
+            current_item = root_item
+            current_path = root_path
+            self._ensure_loaded(current_item, current_path)
+
+            for part in rel.split(os.sep):
+                if not part or part == ".":
+                    continue
+                current_path = os.path.join(current_path, part)
+                next_item = self._find_child_by_path(current_item, current_path)
+                if not next_item:
+                    return
+                current_item = next_item
+                values = self.tree.item(current_item, "values")
+                if values and values[1] == "folder":
+                    self._ensure_loaded(current_item, current_path)
+
+            self.tree.selection_set(current_item)
+            self.tree.focus(current_item)
+            self.tree.see(current_item)
+        except (tk.TclError, IndexError, KeyError, ValueError, OSError):
+            pass
+
+    def _find_root_for_path(self, target: str):
+        """Find the workspace root tree item that contains target."""
+        best_item = None
+        best_len = -1
+        for item in self.tree.get_children(""):
+            values = self.tree.item(item, "values")
+            if not values:
+                continue
+            root_path = os.path.normpath(os.path.abspath(values[0]))
+            try:
+                common = os.path.commonpath([root_path, target])
+            except ValueError:
+                continue
+            if common == root_path and len(root_path) > best_len:
+                best_item = item
+                best_len = len(root_path)
+        return best_item
+
+    def _find_child_by_path(self, parent_item: str, target_path: str):
+        """Find a direct child whose stored path matches target_path."""
+        target = os.path.normpath(os.path.abspath(target_path))
+        for child in self.tree.get_children(parent_item):
+            values = self.tree.item(child, "values")
+            if not values:
+                continue
+            child_path = os.path.normpath(os.path.abspath(values[0]))
+            if child_path == target:
+                return child
+        return None
+
+    def _ensure_loaded(self, item: str, path: str) -> None:
+        """Ensure a folder node children are loaded and expanded."""
+        values = self.tree.item(item, "values")
+        if not values or values[1] != "folder":
+            return
+        children = self.tree.get_children(item)
+        if len(children) == 1 and not self.tree.item(children[0], "text"):
+            self.tree.delete(children[0])
+            self._populate_tree(item, path)
+        if not self.tree.item(item, "open"):
+            self.tree.item(item, open=True)
+            self.tree.item(item, image=self.tree_icons.get("folder_open", self.tree_icons.get("folder")))
 
 
 # Sections at bottom

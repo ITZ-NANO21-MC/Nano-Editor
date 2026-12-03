@@ -2,6 +2,7 @@
 import threading
 import queue
 import time
+import re
 from typing import Optional, Callable, List, Tuple
 from dataclasses import dataclass
 from collections import OrderedDict
@@ -9,6 +10,18 @@ from ai.assistant import AIAssistant
 from config import config
 from logger import logger
 from ai.utils import clean_ai_json_response
+
+_ERROR_TEXT_PATTERNS = (
+    "rate limit", "ratelimit", "too many requests", "quota exceeded", "insufficient_quota",
+    "exceeded your quota", "billing hard limit", "check your plan and billing",
+    "retry after", "please wait", "please retry", "try again later",
+    "timed out", "timeout error", "request timeout", "read timeout",
+    "service unavailable", "temporarily unavailable",
+    "api error", "invalid api key", "unauthorized", "forbidden",
+    "traceback (most recent call last)", "connection error",
+    "cuota excedida", "demasiadas solicitudes", "inténtalo más tarde",
+)
+_TRACEBACK_RE = re.compile(r'File ".*", line \d+')
 
 
 @dataclass
@@ -149,9 +162,9 @@ class AICompletionEngine:
 
             logger.info(f"AI Raw Response: {response_text[:200]}...")
             
-            # Check for API errors
-            if response_text.startswith("Error:") or response_text.startswith("API Error:") or "429" in response_text:
-                logger.warning(f"AI API Error detected: {response_text[:100]}...")
+            # Check for API errors / quota / wait messages
+            if self._is_error_like_text(response_text):
+                logger.warning(f"AI completion descartada por respuesta de error/cuota: {response_text[:100]}...")
                 return None
                 
             return response_text
@@ -239,7 +252,7 @@ Return ONLY valid JSON, no explanations."""
                 )
                 suggestions.append(suggestion)
             
-            return suggestions
+            return self._sanitize_suggestions(suggestions)
             
         except (json.JSONDecodeError, ValueError) as e:
             logger.warning(f"JSON parse error: {e}. Attempting text extraction on: {response[:100]}...")
@@ -248,12 +261,16 @@ Return ONLY valid JSON, no explanations."""
     
     def _extract_completions_from_text(self, text: str, context: dict) -> List[CompletionSuggestion]:
         """Extract completion suggestions from plain text response."""
+        if self._is_error_like_text(text):
+            logger.warning("AI completion text descartado por contenido de error/cuota/espera")
+            return []
+
         suggestions = []
         lines = text.strip().split('\n')
         
         for line in lines[:5]:  # Take first 5 lines as suggestions
             line = line.strip()
-            if line and len(line) > 1:
+            if line and len(line) > 1 and not self._is_error_like_text(line):
                 suggestion = CompletionSuggestion(
                     text=line,
                     confidence=0.7,
@@ -261,7 +278,7 @@ Return ONLY valid JSON, no explanations."""
                 )
                 suggestions.append(suggestion)
         
-        return suggestions
+        return self._sanitize_suggestions(suggestions)
     
     def _guess_suggestion_type(self, text: str, context: dict) -> str:
         """Guess the type of suggestion based on text."""
@@ -279,6 +296,30 @@ Return ONLY valid JSON, no explanations."""
             return 'variable'
         else:
             return 'snippet'
+
+    def _is_error_like_text(self, text: str) -> bool:
+        """Detecta mensajes de error/cuota/espera que no deben insertarse como código."""
+        if not text:
+            return False
+        lowered = text.lower().strip()
+        if lowered.startswith(("error:", "api error:", "exception:", "traceback")):
+            return True
+        if _TRACEBACK_RE.search(text):
+            return True
+        return any(pattern in lowered for pattern in _ERROR_TEXT_PATTERNS)
+
+    def _sanitize_suggestions(self, suggestions: List[CompletionSuggestion]) -> List[CompletionSuggestion]:
+        """Filtra sugerencias vacías o con contenido de error/no-código."""
+        clean: List[CompletionSuggestion] = []
+        for suggestion in suggestions:
+            text = (suggestion.text or "").strip()
+            if not text:
+                continue
+            if self._is_error_like_text(text):
+                logger.warning("AI completion suggestion descartada por contenido de error/cuota/espera")
+                continue
+            clean.append(CompletionSuggestion(text=text, confidence=suggestion.confidence, type=suggestion.type))
+        return clean
     
     def _generate_cache_key(self, code: str, line: int, col: int) -> str:
         """Generate cache key for completion request."""

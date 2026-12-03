@@ -1,8 +1,8 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 66 tareas: **56 IA** (46 ejecutables + 2 descartadas + 8 propuestas de Fase 4) + **10 humanas (completadas)**.
-> Divisible en **4 partes** de 12 tareas, más un bloque de propuestas de Fase 4. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
+> 69 tareas: **59 IA** (49 ejecutables + 2 descartadas + 8 propuestas de Fase 4) + **10 humanas (completadas)**.
+> Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4 y 3 de mantenimiento/UX. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
 
@@ -89,3 +89,13 @@
 | T-056 | Tests de contrato e integración de los backends y del catálogo | IA | ⏳ Pendiente | T-049, T-050, T-052, T-054, T-055 | - | big-pickle |
 | T-H109 | Decidir si OpenCode es backend opcional o por defecto y quién gestiona credenciales | Humano | ✅ Hecho | - | T-050, T-051 | - |
 | T-H110 | Decidir si la auto-inyección de skills queda desactivada por defecto | Humano | ✅ Hecho | - | T-053 | - |
+
+## 🔧 Mantenimiento y UX (registradas 2026-12-03)
+
+> Aspectos reportados por el usuario. LSP/autocompletado en tiempo real con Jedi queda como **decisión futura** (post-consolidación/Fase 4); no se planifica implementación ahora.
+
+| ID | Tarea | Dueño | Estado | Depende de | Bloquea a | Modelo sugerido |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| T-057 | Sanitizar autocompletado IA: filtrar errores/cuotas/timeouts/tracebacks antes de insertar sugerencias; no mostrar texto no-código en ghost/popup; tests | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
+| T-058 | File tree: refrescar/revelar al cambiar proyecto, directorio o archivo activo; suscribir eventos necesarios y añadir tests de regresión | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
+| T-059 | GUI: limitar temas de sintaxis y fuentes a una lista curada de “más usados”; si se añade selector de familia de fuente, usar lista corta y no enumerar todas las del sistema | IA | ⏳ Pendiente | - | - | space-bunny |

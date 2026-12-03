@@ -76,6 +76,12 @@
 - [ ] **T-055**: `ai/model_catalog.py` — modelos locales + listado vivo + `GROQ_API_KEY` (depende de: -)
 - [ ] **T-056**: Tests de contrato e integración de backends y catálogos (depende de: T-049, T-050, T-052, T-054, T-055)
 
+## Mantenimiento y UX (registradas 2026-12-03)
+
+- [x] **T-057**: Sanitizar autocompletado IA — filtrar errores/cuotas/timeouts/tracebacks antes de insertar; no mostrar texto no-código en ghost/popup; tests (depende de: -)
+- [x] **T-058**: File tree — refrescar/revelar al cambiar proyecto, directorio o archivo activo; suscribir eventos necesarios; tests de regresión (depende de: -)
+- [ ] **T-059**: GUI — limitar temas de sintaxis y fuentes a lista curada de “más usados”; si se añade familia de fuente, usar lista corta (depende de: -)
+
 ## Bloqueadas
 
 - [ ] **T-052**: `ai/opencode_catalog.py` — depende de **T-050**
@@ -90,6 +96,8 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 
 - [x] **Parte 1 (12 tareas)**: T-001…T-010, T-028, T-029 — ver `.tasks/TASKS.md`.
 - [x] **Parte 2 (12 tareas)**: T-011…T-017, T-020, T-030…T-033 — ver `.tasks/TASKS.md`.
+- [x] **T-057**: Sanitizar autocompletado IA — filtra errores/cuotas/timeouts/tracebacks antes de insertar en ghost/popup.
+- [x] **T-058**: File tree — reveal/refresh al cambiar workspace, tab o archivo abierto; suscripciones a eventos y tests de regresión.
 
 ## Descartadas
 

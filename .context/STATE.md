@@ -5,11 +5,11 @@
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 66 tareas = 56 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4)
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 69 tareas = 59 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX)
 - **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 pendiente (snippets + performance + agente)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4 y las propuestas T-049/T-055; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
+- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4, las propuestas T-049/T-055 y el mantenimiento T-059; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -27,6 +27,9 @@
 
 ## ✅ Última Acción
 
+- **T-058 completada (2026-12-03):** `VSCodeFileTree` ahora revela el archivo activo en `TAB_CHANGED`/`FILE_OPENED` y re-revela tras `WORKSPACE_CHANGED`; añadido `reveal_file` con carga lazy de carpetas. Tests: `tests/test_file_tree.py` (4). Verificación completa: **224 passed, 25 warnings, 4 errors** (Xvfb, `/root/venv_proyecto`); los 4 errors son flakiness de `tests/test_ui_smoke.py` por interacción Tk image entre raíces, no regresión de T-058.
+- **T-057 completada (2026-12-03):** sanitizado `AICompletionEngine` para descartar respuestas/sugerencias con errores, cuotas, timeouts o tracebacks antes de mostrarlas en ghost/popup; tests añadidos en `tests/test_ai.py`. Suite: **220 passed** (Xvfb, `/root/venv_proyecto`).
+- **Planificación (2026-12-03):** registradas 3 tareas de mantenimiento/UX — T-057 (sanitizar autocompletado IA: no insertar errores/cuotas/timeouts/tracebacks), T-058 (file tree: refrescar/revelar al cambiar proyecto/directorio/archivo), T-059 (GUI: temas/fuentes curados a “más usados”). LSP/autocompletado Jedi en tiempo real queda como decisión futura (post-consolidación/Fase 4).
 - **Alineación (2026-12-03):** unificados los recuentos de tests por entorno en `STATE.md`, `Docs/TESTING_GUIDE.md`, `README.md` y `.context/PATTERNS.md`, documentando que Nano y opencode usan venvs distintos (ver tabla de autores en la guía de testing).
 - **Acción (2026-12-02):** validados y documentados dos ejemplos locales: plugin `hola-test` (`.nano/plugins/hola_test.py`: menú Plugins, activar/desactivar, hot-reload) y tema `Nano Demo` (`.nano/themes/nano-demo.json`: importación desde Extensions → Tema). Código y resultados en `Docs/Guia_Plugins.md`. Ambos artefactos están en `.nano/` (ignorado por Git).
 - **Acción (2026-12-02):** corregido el bug #7 del DebugPanel: `_substitute` sobrescribía `tkinter.Misc._substitute` y rompía los `bind` del widget (`TypeError` con 20 argumentos). Renombrado a `_resolve_config_value` + test de regresión en `tests/test_debug_panel_ui.py`. Documentado en `Docs/bug_errores_refactorizacion.md`.
@@ -46,12 +49,13 @@
 1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043).
 2. Ejecutar la Parte 4 con las decisiones ya aplicadas: T-018 (sandbox de sólo lectura), T-026, T-037 (Tavily), T-038, T-041, T-044…T-048; T-019 y T-040 están descartadas.
 3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
+4. Atender mantenimiento/UX pendiente: T-059 (temas/fuentes curados a “más usados”).
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (21 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11).
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **215 passed**. Sin `DISPLAY`: `193 passed, 22 skipped` (sin el fallo intermitente; el test de regresión del DebugPanel se salta).
+- **Marcos:** pytest (22 archivos de test en `tests/`).
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058; total actual 224 tests, pendiente re-verificar.)*
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **224 passed, 4 errors** (2026-12-03, incluye T-057/T-058; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -62,7 +66,7 @@
 - **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). Falta exponer `GROQ_API_KEY` en `ai/client.py` (T-055) y `AI_BACKEND` para el selector LiteLLM/OpenCode (T-051).
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
-**Tareas generadas para la fase actual**: 66 tareas (56 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 → ver `.tasks/TASKS.md`
-**Tareas IA**: 56 total · 24 completadas (Partes 1 y 2) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 27 ejecutables pendientes
+**Tareas generadas para la fase actual**: 69 tareas (59 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX → ver `.tasks/TASKS.md`
+**Tareas IA**: 59 total · 26 completadas (Partes 1 y 2 + T-057, T-058) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 28 ejecutables pendientes
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

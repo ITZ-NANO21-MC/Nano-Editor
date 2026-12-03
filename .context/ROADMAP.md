@@ -35,12 +35,13 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 
 ### 🟡 Fase 3: Extensibilidad, Snippets, Testing e IA — EN CURSO (Partes 1 y 2 completadas)
 
-**Plan de tareas:** 66 tareas (56 IA + 10 humanas completadas) en **4 partes** de 12 tareas + propuestas de Fase 4 → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`.
+**Plan de tareas:** 69 tareas (59 IA + 10 humanas completadas) en **4 partes** de 12 tareas + propuestas de Fase 4 + 3 mantenimiento/UX → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`.
 - **Parte 1** (T-001…T-010, T-028, T-029): cierre UX del debugger + base del runner de tests — **✅ completada (12/12)**
 - **Parte 2** (T-011…T-017, T-020, T-030…T-033): extensibilidad (plugins) + Test Explorer y cobertura — **✅ completada (12/12)**
 - **Parte 3** (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043): snippets + performance + bucle del agente
 - **Parte 4** (T-018, T-019, T-026, T-037, T-038, T-040, T-041, T-044…T-048): features avanzadas de IA y plugins — decisiones resueltas; T-019 y T-040 descartadas
 - **Propuestas de Fase 4** (T-049…T-056, decisiones T-H109/T-H110 resueltas): backend OpenCode opcional (LiteLLM por defecto), skills/comandos con aviso, catálogo de modelos, serialización ACP y carga lazy. Ver `PLAN_TAREAS_PROPUESTAS.md` y ADR-005.
+- **Mantenimiento/UX** (T-057…T-059, registradas 2026-12-03): sanitizar autocompletado IA (no insertar errores/cuotas/timeouts/tracebacks), refrescar/revelar file tree al cambiar proyecto/directorio/archivo, y limitar temas/fuentes de la GUI a una lista curada de “más usados”. **LSP/autocompletado Jedi en tiempo real**: decisión futura, fuera de alcance actual.
 
 **Extensibilidad (plugins)** — Onda 2
 - `plugins/plugin_manager.py`, `plugins/plugin_api.py` — PluginManager + API + hot-reload + gestión de dependencias

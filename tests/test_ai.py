@@ -153,6 +153,57 @@ class TestAIPromptsBasic(unittest.TestCase):
         self.assertGreater(len(prompt), 10)
 
 
+class TestAICompletionSanitization(unittest.TestCase):
+    """T-057: el autocompletado IA no debe insertar errores/cuotas/esperas."""
+
+    def _engine(self):
+        from ai.completion import AICompletionEngine
+        engine = AICompletionEngine.__new__(AICompletionEngine)
+        return engine
+
+    def test_rejects_rate_limit_and_quota_messages(self):
+        engine = self._engine()
+        for text in [
+            "Rate limit exceeded, please retry after 30s",
+            "Error: 429 Too Many Requests",
+            "Quota exceeded for this model",
+            "Please wait before making another request",
+        ]:
+            self.assertTrue(engine._is_error_like_text(text), text)
+
+    def test_rejects_traceback(self):
+        engine = self._engine()
+        tb = 'Traceback (most recent call last):\n  File "x.py", line 1\nException: boom'
+        self.assertTrue(engine._is_error_like_text(tb))
+
+    def test_accepts_normal_code(self):
+        engine = self._engine()
+        for text in [
+            "return value",
+            "def foo(x):\n    return x + 1",
+            "sock.settimeout(10)",
+            "except Exception as exc:",
+        ]:
+            self.assertFalse(engine._is_error_like_text(text), text)
+
+    def test_parse_filters_error_suggestions(self):
+        from ai.completion import CompletionSuggestion
+        engine = self._engine()
+        suggestions = [
+            CompletionSuggestion(text="Rate limit exceeded", confidence=0.9, type="line"),
+            CompletionSuggestion(text="print('ok')", confidence=0.8, type="line"),
+        ]
+        clean = engine._sanitize_suggestions(suggestions)
+        self.assertEqual([s.text for s in clean], ["print('ok')"])
+
+    def test_extract_text_returns_empty_on_error_response(self):
+        engine = self._engine()
+        result = engine._extract_completions_from_text(
+            "Error: quota exceeded. Please wait 60 seconds.", {}
+        )
+        self.assertEqual(result, [])
+
+
 class TestCrossImports(unittest.TestCase):
     """Test that cross-imports within ai/ work correctly."""
 
