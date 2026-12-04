@@ -299,6 +299,26 @@ class AppearanceSettingsWindow(SettingsWindowBase):
             command=lambda: app.set_theme("dark")
         ).pack(side="left", padx=5)
         
+        # Font family
+        ctk.CTkLabel(self.content_frame, text="Fuente del Editor", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(20, 5))
+        preferred_fonts = [
+            "Consolas", "JetBrains Mono", "Fira Code", "Cascadia Code",
+            "Source Code Pro", "DejaVu Sans Mono", "Menlo", "Monaco", "monospace",
+        ]
+        current_family = "monospace"
+        if hasattr(app, 'settings_panel') and hasattr(app.settings_panel, 'font_family_var'):
+            current_family = app.settings_panel.font_family_var.get() or "monospace"
+        if current_family not in preferred_fonts:
+            preferred_fonts.append(current_family)
+        self.font_family_var = ctk.StringVar(value=current_family)
+        self.font_family_menu = ctk.CTkComboBox(
+            self.content_frame, values=preferred_fonts,
+            variable=self.font_family_var,
+            command=self.update_font_family,
+            state="readonly"
+        )
+        self.font_family_menu.pack(fill="x", pady=5)
+
         # Font size
         ctk.CTkLabel(self.content_frame, text="Tamaño de Fuente", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(20, 5))
         self.font_size_var = tk.IntVar(value=app.settings_panel.font_size_var.get() if hasattr(app, 'settings_panel') else 13)
@@ -312,15 +332,18 @@ class AppearanceSettingsWindow(SettingsWindowBase):
         # Syntax Highlighting
         ctk.CTkLabel(self.content_frame, text="Resaltado de Sintaxis", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(20, 5))
         
-        styles = list(get_all_styles())
-        styles.sort()
-        styles = styles[:15]
+        all_styles = set(get_all_styles())
+        preferred_styles = [
+            "monokai", "dracula", "github-dark", "one-dark", "nord",
+            "gruvbox-dark", "material", "solarized-dark", "solarized-light",
+            "vs", "friendly", "native",
+        ]
+        styles = [s for s in preferred_styles if s in all_styles]
+        current_style = app.settings_panel.style_var.get() if hasattr(app, 'settings_panel') else "monokai"
+        if current_style not in styles:
+            styles.insert(0, current_style)
         
-        if "monokai" not in styles:
-            styles.append("monokai")
-            styles.sort()
-        
-        self.style_var = ctk.StringVar(value=app.settings_panel.style_var.get() if hasattr(app, 'settings_panel') else "monokai")
+        self.style_var = ctk.StringVar(value=current_style)
         self.style_menu = ctk.CTkComboBox(
             self.content_frame, values=styles,
             variable=self.style_var,
@@ -330,9 +353,18 @@ class AppearanceSettingsWindow(SettingsWindowBase):
         self.style_menu.pack(fill="x", pady=5)
 
     def update_font(self, value):
-        self.app.update_font_size(int(value))
+        family = self.font_family_var.get() if hasattr(self, "font_family_var") else "monospace"
+        self.app.update_font_size(int(value), family)
         if hasattr(self.app, 'settings_panel'):
             self.app.settings_panel.font_size_var.set(int(value))
+            if hasattr(self.app.settings_panel, 'font_family_var'):
+                self.app.settings_panel.font_family_var.set(family)
+
+    def update_font_family(self, choice):
+        size = self.font_size_var.get() if hasattr(self, "font_size_var") else 13
+        self.app.update_font_size(int(size), choice)
+        if hasattr(self.app, 'settings_panel') and hasattr(self.app.settings_panel, 'font_family_var'):
+            self.app.settings_panel.font_family_var.set(choice)
 
     def update_style(self, choice):
         self.app.set_syntax_theme(choice)
@@ -536,6 +568,7 @@ class SettingsPanel(ctk.CTkFrame):
         self.show_terminal_var = tk.BooleanVar(value=True)
         self.show_ai_var = tk.BooleanVar(value=True)
         self.font_size_var = tk.IntVar(value=13)
+        self.font_family_var = ctk.StringVar(value="monospace")
         self.style_var = ctk.StringVar(value="monokai")
         
         self.providers = {

@@ -504,14 +504,18 @@ class App(ctk.CTk, AIHandler, FileHandler):
         print(f"[DEBUG] App: Setting syntax theme to: {theme}")
         self.tab_manager.text_area.set_syntax_theme(theme)
 
-    def update_font_size(self, size):
+    def update_font_size(self, size, family=None):
         """
-        Updates the font size of the editor text area and synchronizes line numbers.
+        Updates the font size/family of the editor text area and synchronizes line numbers.
         
         Args:
             size (int): The new font size in pixels.
+            family (str | None): Font family name. Falls back to settings panel.
         """
-        self.tab_manager.text_area.configure(font=("monospace", size))
+        if family is None and hasattr(self, "settings_panel") and hasattr(self.settings_panel, "font_family_var"):
+            family = self.settings_panel.font_family_var.get()
+        family = family or "monospace"
+        self.tab_manager.text_area.configure(font=(family, size))
         if self.tab_manager.line_numbers:
             self.tab_manager.line_numbers.redraw()
 

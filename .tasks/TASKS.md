@@ -98,4 +98,4 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-057 | Sanitizar autocompletado IA: filtrar errores/cuotas/timeouts/tracebacks antes de insertar sugerencias; no mostrar texto no-código en ghost/popup; tests | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
 | T-058 | File tree: refrescar/revelar al cambiar proyecto, directorio o archivo activo; suscribir eventos necesarios y añadir tests de regresión | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
-| T-059 | GUI: limitar temas de sintaxis y fuentes a una lista curada de “más usados”; si se añade selector de familia de fuente, usar lista corta y no enumerar todas las del sistema | IA | ⏳ Pendiente | - | - | space-bunny |
+| T-059 | GUI: limitar temas de sintaxis y fuentes a una lista curada de “más usados”; si se añade selector de familia de fuente, usar lista corta y no enumerar todas las del sistema | IA | ✅ Hecho | - | - | space-bunny |

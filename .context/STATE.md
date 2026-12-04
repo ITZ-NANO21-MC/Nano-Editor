@@ -9,7 +9,7 @@
 - **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 pendiente (snippets + performance + agente)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4, las propuestas T-049/T-055 y el mantenimiento T-059; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
+- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4 y las propuestas T-049/T-055; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **T-059 completada (2026-12-03):** `AppearanceSettingsWindow` usa ahora una lista curada de temas de sintaxis (monokai, dracula, github-dark, one-dark, nord, gruvbox-dark, material, solarized-*, vs, friendly, native) y un selector de familia de fuente corto (Consolas, JetBrains Mono, Fira Code, Cascadia Code, Source Code Pro, DejaVu Sans Mono, Menlo, Monaco, monospace), sin enumerar fuentes del sistema; `App.update_font_size(size, family)` aplica la familia. Verificación: `py_compile` OK y `tests/test_ai.py` 27 passed.
 - **T-058 completada (2026-12-03):** `VSCodeFileTree` ahora revela el archivo activo en `TAB_CHANGED`/`FILE_OPENED` y re-revela tras `WORKSPACE_CHANGED`; añadido `reveal_file` con carga lazy de carpetas. Tests: `tests/test_file_tree.py` (4). Verificación completa: **224 passed, 25 warnings, 4 errors** (Xvfb, `/root/venv_proyecto`); los 4 errors son flakiness de `tests/test_ui_smoke.py` por interacción Tk image entre raíces, no regresión de T-058.
 - **T-057 completada (2026-12-03):** sanitizado `AICompletionEngine` para descartar respuestas/sugerencias con errores, cuotas, timeouts o tracebacks antes de mostrarlas en ghost/popup; tests añadidos en `tests/test_ai.py`. Suite: **220 passed** (Xvfb, `/root/venv_proyecto`).
 - **Planificación (2026-12-03):** registradas 3 tareas de mantenimiento/UX — T-057 (sanitizar autocompletado IA: no insertar errores/cuotas/timeouts/tracebacks), T-058 (file tree: refrescar/revelar al cambiar proyecto/directorio/archivo), T-059 (GUI: temas/fuentes curados a “más usados”). LSP/autocompletado Jedi en tiempo real queda como decisión futura (post-consolidación/Fase 4).
@@ -49,7 +50,7 @@
 1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043).
 2. Ejecutar la Parte 4 con las decisiones ya aplicadas: T-018 (sandbox de sólo lectura), T-026, T-037 (Tavily), T-038, T-041, T-044…T-048; T-019 y T-040 están descartadas.
 3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
-4. Atender mantenimiento/UX pendiente: T-059 (temas/fuentes curados a “más usados”).
+4. Mantenimiento/UX completado: T-057, T-058 y T-059.
 
 ## 🧪 Estado de Tests
 
@@ -67,6 +68,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 69 tareas (59 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX → ver `.tasks/TASKS.md`
-**Tareas IA**: 59 total · 26 completadas (Partes 1 y 2 + T-057, T-058) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 28 ejecutables pendientes
+**Tareas IA**: 59 total · 27 completadas (Partes 1 y 2 + T-057, T-058, T-059) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 27 ejecutables pendientes
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

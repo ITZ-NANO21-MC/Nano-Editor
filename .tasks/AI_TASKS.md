@@ -80,7 +80,7 @@
 
 - [x] **T-057**: Sanitizar autocompletado IA — filtrar errores/cuotas/timeouts/tracebacks antes de insertar; no mostrar texto no-código en ghost/popup; tests (depende de: -)
 - [x] **T-058**: File tree — refrescar/revelar al cambiar proyecto, directorio o archivo activo; suscribir eventos necesarios; tests de regresión (depende de: -)
-- [ ] **T-059**: GUI — limitar temas de sintaxis y fuentes a lista curada de “más usados”; si se añade familia de fuente, usar lista corta (depende de: -)
+- [x] **T-059**: GUI — limitar temas de sintaxis y fuentes a lista curada de “más usados”; si se añade familia de fuente, usar lista corta (depende de: -)
 
 ## Bloqueadas
 
@@ -98,6 +98,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **Parte 2 (12 tareas)**: T-011…T-017, T-020, T-030…T-033 — ver `.tasks/TASKS.md`.
 - [x] **T-057**: Sanitizar autocompletado IA — filtra errores/cuotas/timeouts/tracebacks antes de insertar en ghost/popup.
 - [x] **T-058**: File tree — reveal/refresh al cambiar workspace, tab o archivo abierto; suscripciones a eventos y tests de regresión.
+- [x] **T-059**: GUI — temas de sintaxis y fuentes curados (“más usados”), selector de familia de fuente sin enumerar fuentes del sistema.
 
 ## Descartadas
 
