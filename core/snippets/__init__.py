@@ -14,6 +14,7 @@ from core.snippets.snippet_manager import (
     expand_snippet,
     parse_snippet,
 )
+from core.snippets.snippet_variables import build_snippet_context
 
 __all__ = [
     "Snippet",
@@ -21,6 +22,7 @@ __all__ = [
     "SnippetManager",
     "SnippetToken",
     "Span",
+    "build_snippet_context",
     "expand_snippet",
     "install_builtin_snippets",
     "language_from_path",

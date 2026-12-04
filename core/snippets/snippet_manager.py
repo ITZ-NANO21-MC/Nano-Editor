@@ -8,6 +8,7 @@ class SnippetToken:
     kind: str
     text: str = ""
     index: int = -1
+    default: str = ""
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,10 @@ class SnippetExpansion:
     text: str
     tabstops: dict[int, list[Span]] = field(default_factory=dict)
     final_cursor: int = 0
+
+
+def _is_variable_start(char: str) -> bool:
+    return char.isalpha() or char == "_"
 
 
 def _unescape(text: str) -> str:
@@ -101,6 +106,14 @@ def parse_snippet(body: str) -> list[SnippetToken]:
             index = end
             continue
 
+        if _is_variable_start(next_char):
+            end = index + 1
+            while end < len(body) and (body[end].isalnum() or body[end] == "_"):
+                end += 1
+            tokens.append(SnippetToken("variable", text=body[index + 1:end]))
+            index = end
+            continue
+
         if next_char == "{":
             closing = _find_closing_brace(body, index + 2)
             if closing is None:
@@ -120,6 +133,15 @@ def parse_snippet(body: str) -> list[SnippetToken]:
                     tokens.append(SnippetToken("final"))
                 else:
                     tokens.append(SnippetToken("tabstop", text=default, index=position))
+            elif content and _is_variable_start(content[0]):
+                end = 0
+                while end < len(content) and (content[end].isalnum() or content[end] == "_"):
+                    end += 1
+                name = content[:end]
+                default = ""
+                if end < len(content) and content[end] == ":":
+                    default = _unescape(content[end + 1:])
+                tokens.append(SnippetToken("variable", text=name, default=default))
             else:
                 buffer.append(content)
             index = closing + 1
@@ -135,6 +157,7 @@ def parse_snippet(body: str) -> list[SnippetToken]:
 def expand_snippet(
     body: Snippet | str,
     values: Optional[dict[int, str]] = None,
+    variables: Optional[dict[str, str]] = None,
 ) -> SnippetExpansion:
     snippet_text = body.body if isinstance(body, Snippet) else body
     tokens = parse_snippet(snippet_text)
@@ -154,6 +177,20 @@ def expand_snippet(
             value = token.text if supplied is None else str(supplied)
             pieces.append(value)
             tabstops.setdefault(token.index, []).append(Span(position, position + len(value)))
+            position += len(value)
+            continue
+
+        if token.kind == "variable":
+            supplied = variables.get(token.text) if variables else None
+            if supplied is not None:
+                value = str(supplied)
+            elif token.default:
+                value = token.default
+            elif variables is not None:
+                value = ""
+            else:
+                value = "${" + token.text + "}"
+            pieces.append(value)
             position += len(value)
             continue
 
@@ -204,19 +241,21 @@ class SnippetManager:
         self,
         snippet: Snippet | str,
         values: Optional[dict[int, str]] = None,
+        variables: Optional[dict[str, str]] = None,
     ) -> SnippetExpansion:
-        return expand_snippet(snippet, values)
+        return expand_snippet(snippet, values, variables)
 
     def expand_prefix(
         self,
         prefix: str,
         language: str = "python",
         values: Optional[dict[int, str]] = None,
+        variables: Optional[dict[str, str]] = None,
     ) -> Optional[SnippetExpansion]:
         snippet = self.get(prefix, language)
         if snippet is None:
             return None
-        return self.expand(snippet, values)
+        return self.expand(snippet, values, variables)
 
     def load_library(
         self,

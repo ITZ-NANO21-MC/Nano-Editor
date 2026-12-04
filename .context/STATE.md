@@ -6,7 +6,7 @@
 ## 📍 Estado Actual
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 69 tareas = 59 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX)
-- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 iniciada (T-021 y T-022 completados; pendientes snippet variables/UI, performance y agente)
+- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 iniciada (T-021…T-023 completados; pendientes import VSCode/UI de snippets, performance y agente)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4 y las propuestas T-049/T-055; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **T-023 completada (2026-12-03):** añadidos tokens de variable en `parse_snippet`, parámetro `variables` en `expand_snippet`/`SnippetManager` y `core/snippets/snippet_variables.py` con `TM_FILENAME`, `TM_CLASS`, `TM_FUNCTION` y detección de scope por AST (Python) o regex (otros lenguajes). 7 tests nuevos. Suite: **242 passed, 25 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-022 completada (2026-12-03):** creada `core/snippets/snippet_library.py` con carga/validación de JSON, detección de lenguaje por extensión e instalación en `SnippetManager`; biblioteca inicial en `core/snippets/library/` para 10 lenguajes (python, javascript, typescript, java, cpp, c, go, rust, html, css). 7 tests nuevos. Suite: **235 passed, 25 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-021 completada (2026-12-03):** creado `core/snippets/snippet_manager.py` con parser de placeholders (`$1`, `${1:default}`, `$0`, `$1` repetido, `\$` escapado) y `SnippetManager` con registro/expansión; 8 tests nuevos en `tests/test_snippets.py`. Suite completa: **228 passed, 25 warnings, 4 errors** (Xvfb; los 4 errors son la flakiness conocida de `test_ui_smoke.py`).
 - **T-059 completada (2026-12-03):** `AppearanceSettingsWindow` usa ahora una lista curada de temas de sintaxis (monokai, dracula, github-dark, one-dark, nord, gruvbox-dark, material, solarized-*, vs, friendly, native) y un selector de familia de fuente corto (Consolas, JetBrains Mono, Fira Code, Cascadia Code, Source Code Pro, DejaVu Sans Mono, Menlo, Monaco, monospace), sin enumerar fuentes del sistema; `App.update_font_size(size, family)` aplica la familia. Verificación: `py_compile` OK y `tests/test_ai.py` 27 passed.
@@ -49,16 +50,16 @@
 
 ## ⏭️ Siguiente Acción
 
-1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-023…T-025, T-027, T-034…T-036, T-039, T-042, T-043); T-021 y T-022 ya completadas.
+1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-024, T-025, T-027, T-034…T-036, T-039, T-042, T-043); T-021…T-023 ya completadas.
 2. Ejecutar la Parte 4 con las decisiones ya aplicadas: T-018 (sandbox de sólo lectura), T-026, T-037 (Tavily), T-038, T-041, T-044…T-048; T-019 y T-040 están descartadas.
 3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
 4. Mantenimiento/UX completado: T-057, T-058 y T-059.
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (24 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021/T-022; total actual 239 tests, pendiente re-verificar.)*
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **235 passed, 25 warnings, 4 errors** (2026-12-03, incluye T-057/T-058/T-021/T-022; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
+- **Marcos:** pytest (25 archivos de test en `tests/`).
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021/T-022/T-023; total actual 246 tests, pendiente re-verificar.)*
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **242 passed, 25 warnings, 4 errors** (2026-12-03, incluye T-057/T-058/T-021/T-022/T-023; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -70,6 +71,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 69 tareas (59 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX → ver `.tasks/TASKS.md`
-**Tareas IA**: 59 total · 29 completadas (Partes 1 y 2 + T-021, T-022, T-057, T-058, T-059) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 25 ejecutables pendientes
+**Tareas IA**: 59 total · 30 completadas (Partes 1 y 2 + T-021, T-022, T-023, T-057, T-058, T-059) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 24 ejecutables pendientes
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`
