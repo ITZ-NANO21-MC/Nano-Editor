@@ -1,11 +1,19 @@
 import customtkinter
 import tkinter
+import re
 import jedi
 from core.syntax_highlighter import SyntaxHighlighter
 from core.completion_popup import CompletionPopup
 from core.async_highlighter import AsyncHighlighter
+from core.snippets import (
+    GLOBAL_SCOPE,
+    SnippetManager,
+    build_snippet_context,
+    language_from_path,
+)
 from ai.completion import completion_engine
 from ui.ai_completion_popup import AICompletionPopup
+from ui.snippet_popup import SnippetPopup
 from logger import logger
 
 
@@ -19,6 +27,7 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.bind("<<Modified>>", self.on_text_changed)
         self.bind("<KeyRelease>", self.on_key_release)
         self.bind("<Control-space>", lambda event: self.show_completions())
+        self.bind("<Control-Shift-space>", lambda event: self.show_snippet_completions())
         self.bind("<Control-l>", lambda event: self.show_ai_completions())
         self.bind("<Up>", lambda event: self._on_completion_up(event))
         self.bind("<Down>", lambda event: self._on_completion_down(event))
@@ -42,6 +51,11 @@ class CodeEditor(customtkinter.CTkTextbox):
         
         self.file_path = None
         self.completion_popup = None
+        self.snippet_popup = None
+        self.snippet_manager = SnippetManager()
+        self.snippet_manager.load_builtin()
+        self._snippet_tags: list[str] = []
+        self._snippet_tabstop_index = 0
         
         
         # Ghost Text Manager
@@ -143,19 +157,40 @@ class CodeEditor(customtkinter.CTkTextbox):
 
 
     def _on_completion_up(self, event):
+        if self.snippet_popup:
+            self.snippet_popup.move_selection(-1)
+            return "break"
         if self.completion_popup:
             self.completion_popup.move_selection(-1)
             return "break"
 
     def _on_completion_down(self, event):
+        if self.snippet_popup:
+            self.snippet_popup.move_selection(1)
+            return "break"
         if self.completion_popup:
             self.completion_popup.move_selection(1)
             return "break"
 
     def _on_completion_select(self, event):
+        if self.snippet_popup:
+            snippet = self.snippet_popup.confirm_selection()
+            self.snippet_popup = None
+            if snippet is not None:
+                self._insert_snippet(snippet)
+            self.focus_set()
+            return "break"
+
         if self.completion_popup:
             self.completion_popup.confirm_selection()
             self.completion_popup = None
+            return "break"
+
+        if self._snippet_tags:
+            if event.keysym == "Tab":
+                self._next_snippet_tabstop()
+            else:
+                self._clear_snippet_tabstops()
             return "break"
             
         if self.ghost_manager.active:
@@ -163,9 +198,16 @@ class CodeEditor(customtkinter.CTkTextbox):
             return "break"
 
     def _on_completion_hide(self, event):
+        if self.snippet_popup:
+            self.snippet_popup.hide()
+            self.snippet_popup = None
+            return "break"
         if self.completion_popup:
             self.completion_popup.hide()
             self.completion_popup = None
+            return "break"
+        if self._snippet_tags:
+            self._clear_snippet_tabstops()
             return "break"
             
         if self.ghost_manager.active:
@@ -196,12 +238,14 @@ class CodeEditor(customtkinter.CTkTextbox):
     def on_key_release(self, event):
         try:
             # Hide popup on most keys, but not navigation/selection keys
-            if self.completion_popup:
-                if event.keysym not in ("Up", "Down", "Return", "Tab", "Escape",
-                                        "Control_L", "Control_R", "Shift_L", "Shift_R",
-                                        "Alt_L", "Alt_R"):
-                    self.completion_popup.hide()
-                    self.completion_popup = None
+            navigation_keys = ("Up", "Down", "Return", "Tab", "Escape",
+                               "Control_L", "Control_R", "Shift_L", "Shift_R", "Alt_L", "Alt_R")
+            if self.snippet_popup and event.keysym not in navigation_keys:
+                self.snippet_popup.hide()
+                self.snippet_popup = None
+            if self.completion_popup and event.keysym not in navigation_keys:
+                self.completion_popup.hide()
+                self.completion_popup = None
 
             # Ghost Text Logic: Clear on typing, start timer
             if self.ghost_manager.active and event.char and event.keysym not in ("Return", "Tab", "Escape"):
@@ -209,7 +253,8 @@ class CodeEditor(customtkinter.CTkTextbox):
             
             self.ghost_manager.cancel_timer()
             
-            if not self.completion_popup and event.keysym not in ("Up", "Down", "Left", "Right", "Return", "Escape", "Tab", "Control_L", "Control_R"):
+            if (not self.completion_popup and not self.snippet_popup and not self._snippet_tags
+                    and event.keysym not in ("Up", "Down", "Left", "Right", "Return", "Escape", "Tab", "Control_L", "Control_R")):
                 # Wait 1.5s before requesting ghost text
                 self.ghost_manager.schedule_request()
 
@@ -336,6 +381,107 @@ class CodeEditor(customtkinter.CTkTextbox):
             )
         except Exception:
             pass  # Silently ignore errors
+
+    def _current_word_prefix(self) -> str:
+        try:
+            line, col = map(int, self.index(customtkinter.INSERT).split('.'))
+            text_before = self.get(f"{line}.0", f"{line}.{col}")
+            match = re.search(r"[A-Za-z_]\w*$", text_before)
+            return match.group(0) if match else ""
+        except (ValueError, tkinter.TclError):
+            return ""
+
+    def show_snippet_completions(self, event=None):
+        """Muestra el popup de snippets disponibles para el lenguaje activo."""
+        try:
+            if self.snippet_popup:
+                self.snippet_popup.hide()
+                self.snippet_popup = None
+            if self.completion_popup:
+                self.completion_popup.hide()
+                self.completion_popup = None
+
+            prefix = self._current_word_prefix().lower()
+            language = language_from_path(self.file_path) or "python"
+            snippets = [
+                snippet
+                for snippet in self.snippet_manager.all(language)
+                if snippet.prefix.lower().startswith(prefix)
+            ]
+            snippets.extend(
+                snippet
+                for snippet in self.snippet_manager.all(GLOBAL_SCOPE)
+                if snippet.prefix.lower().startswith(prefix)
+            )
+            if not snippets:
+                return
+
+            self.snippet_popup = SnippetPopup(self.master, self, snippets)
+            self.snippet_popup.show()
+        except (ValueError, tkinter.TclError):
+            pass
+
+    def _insert_snippet(self, snippet):
+        try:
+            line, col = map(int, self.index(customtkinter.INSERT).split('.'))
+            prefix = self._current_word_prefix()
+            insert_point = self.index(customtkinter.INSERT)
+            if prefix:
+                prefix_start = self.index(f"{insert_point}-{len(prefix)}c")
+                self.delete(prefix_start, insert_point)
+
+            insert_point = self.index(customtkinter.INSERT)
+            code = self.get("1.0", "end-1c")
+            context = build_snippet_context(self.file_path, code, line)
+            expansion = self.snippet_manager.expand(snippet, variables=context)
+            self.insert(customtkinter.INSERT, expansion.text)
+
+            self._snippet_tags = []
+            for placeholder_index, spans in expansion.tabstops.items():
+                for occurrence, span in enumerate(spans):
+                    tag = f"snippet_{placeholder_index}_{occurrence}"
+                    start = self.index(f"{insert_point}+{span.start}c")
+                    end = self.index(f"{insert_point}+{span.end}c")
+                    self.tag_add(tag, start, end)
+                    self._snippet_tags.append(tag)
+            self._snippet_tabstop_index = 0
+            self._focus_snippet_tabstop()
+        except (ValueError, tkinter.TclError):
+            pass
+
+    def _focus_snippet_tabstop(self) -> None:
+        try:
+            while self._snippet_tabstop_index < len(self._snippet_tags):
+                tag = self._snippet_tags[self._snippet_tabstop_index]
+                ranges = self.tag_ranges(tag)
+                if ranges:
+                    start, end = ranges[0], ranges[1]
+                    self.tag_remove("sel", "1.0", "end")
+                    self.tag_add("sel", start, end)
+                    self.mark_set(customtkinter.INSERT, end)
+                    self.see(start)
+                    return
+                self._snippet_tabstop_index += 1
+            self._clear_snippet_tabstops()
+        except (IndexError, tkinter.TclError):
+            self._clear_snippet_tabstops()
+
+    def _next_snippet_tabstop(self) -> None:
+        self._snippet_tabstop_index += 1
+        self._focus_snippet_tabstop()
+
+    def _clear_snippet_tabstops(self) -> None:
+        try:
+            for tag in self._snippet_tags:
+                self.tag_remove(tag, "1.0", "end")
+        except tkinter.TclError:
+            pass
+        self._snippet_tags = []
+        self._snippet_tabstop_index = 0
+        try:
+            self.tag_remove("sel", "1.0", "end")
+        except tkinter.TclError:
+            pass
 
     def yview(self, *args):
         """Override yview to synchronize with line numbers."""

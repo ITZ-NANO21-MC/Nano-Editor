@@ -42,9 +42,12 @@ Ctrl+A - Seleccionar Todo
 Ctrl+C - Copiar
 Ctrl+X - Cortar
 Ctrl+V - Pegar
+Ctrl+Shift+Space - Sugerencias de snippets
+Tab - Siguiente placeholder del snippet
+Esc - Cerrar popup / limpiar placeholders
 
 Asistente de IA:
-Ctrl+Shift+Space - Sugerencia (Ghost Text)
+Ctrl+L - Sugerencia de IA (Ghost Text automático tras pausa)
 Tab / Enter - Aceptar Sugerencia
 Esc - Limpiar Sugerencia
 
