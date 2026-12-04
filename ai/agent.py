@@ -6,6 +6,7 @@ import json
 import os
 import re
 import traceback
+from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional, Callable
 from config import config
 from logger import logger
@@ -16,7 +17,36 @@ from ai.security import AISecurityManager, PermissionLevel
 
 
 _NOT_FOUND_RE = re.compile(r"not found|no such file|does not exist|no existe", re.IGNORECASE)
-_FILE_WRITE_TOOLS = {"fs_write_file", "replace_file_content"}
+_FAILURE_RE = re.compile(
+    r"❌|\berror\b|\bfailed\b|\bnot found\b|\bno such file\b|\btraceback\b",
+    re.IGNORECASE,
+)
+
+
+@dataclass
+class GoalTracker:
+    """Estado interno del bucle hasta cumplir el objetivo."""
+
+    goal: str
+    max_steps: int = 10
+    steps: int = 0
+    failures: List[str] = field(default_factory=list)
+    recent_failures: List[str] = field(default_factory=list)
+
+    def begin_step(self) -> None:
+        self.steps += 1
+        self.recent_failures = []
+
+    def record_tool(self, name: str, result: Any) -> None:
+        text = str(result)
+        if _FAILURE_RE.search(text):
+            detail = f"{name}: {text[:200]}"
+            self.failures.append(detail)
+            self.recent_failures.append(detail)
+
+    @property
+    def has_recent_failure(self) -> bool:
+        return bool(self.recent_failures)
 
 
 def _basename(path: Any) -> str:
@@ -76,72 +106,31 @@ class AIAgent:
         # 2. Add to history
         self.history.append({"role": "user", "content": full_prompt})
         
-        step_count = 0
-        while step_count < self.max_steps:
-            step_count += 1
+        tracker = GoalTracker(user_goal, self.max_steps)
+        while tracker.steps < tracker.max_steps:
+            tracker.begin_step()
+            step_count = tracker.steps
             logger.info(f"🔄 Agent Step {step_count}/{self.max_steps}")
             
             try:
-                # 3. Call Model
                 if callback: callback("thinking", f"Step {step_count}: Reasoning...")
-                
-                # We need to construct the messages list for the client
-                # Currently AIClient.generate_content takes a prompt string, but for chat/agent 
-                # we really need a list of messages. 
-                # modification to AIClient might be needed to support passing `messages` directly
-                # or we convert history to a string (less ideal for tool use).
-                #
-                # WORKAROUND: For this phase, we will assume AIClient needs an update to accept `messages`
-                # or we use the `litellm` call directly here for the loop. 
-                #
-                # Actually, AIClient.generate_content wraps litellm.completion. 
-                # If we pass the whole history as a "prompt" formatted as a chat log? 
-                # No, tool calling relies on the messages structure.
-                #
-                # Let's use AIClient but we might need to extend it to accept `messages` list 
-                # instead of just `prompt` string.
-                #
-                # For now, let's assume we can pass the last message as prompt and keep internal history? 
-                # No, stateless.
-                
-                # Let's bypass AIClient.generate_content for now and call litellm directly OR 
-                # update AIClient to support `messages`. 
-                # The latter is better for architecture.
-                # But for now, let's verify if AIClient.generate_content supports list of messages?
-                # No, it takes `prompt: str`.
-                
-                # Let's convert history to a single prompt if model implies straightforward text generation,
-                # BUT tool calling requires structured messages.
-                
-                # REFACTOR DECISION: I will upgrade AIClient to accept `messages: List[Dict]` 
-                # in a separate method `chat_completion` or overload `generate_content`.
-                # For this file, I'll use a protected method from AIClient or just instantiate litellm locally 
-                # to prove the concept, then refactor AIClient.
-                # Wait, AIClient is a wrapper. I should use it.
-                
-                # Let's use a temporary method in the agent to call litellm, 
-                # essentially duplicating AIClient's wrapper logic but for chat,
-                # until we properly refactor AIClient for Chat/Agent support.
-                
                 response = self._call_llm(self.history, tools=self.tools.get_tool_schemas())
                 
                 if not response.choices:
                     logger.error("Empty response from LLM (no choices)")
                     if callback: callback("error", "The model returned an empty response. Retrying...")
                     continue
-                
+
                 message = response.choices[0].message
                 content = message.content
                 tool_calls = getattr(message, 'tool_calls', None)
                 
-                # 4. Handle Response
                 if content:
                     logger.info(f"🤖 Agent Thought: {content}")
                     self.history.append({"role": "assistant", "content": content})
                     if callback: callback("thought", content)
                 
                 if tool_calls:
-                    # Serialize to clean dict to avoid Pydantic issues on next call
                     tool_calls_list = []
                     for tc in tool_calls:
                         tool_calls_list.append({
@@ -162,13 +151,10 @@ class AIAgent:
                         
                         if callback: callback("tool", f"Executing {func_name}...")
                         
-                        # Execute
                         func_args: Dict[str, Any] = {}
                         try:
                             func_args = json.loads(func_args_str)
-                            
 
-                            # Security Check
                             if self.security.requires_approval(func_name, func_args):
                                 if approval_callback:
                                     if callback: callback("system", f"⚠️ Asking permission to run {func_name}...")
@@ -187,42 +173,72 @@ class AIAgent:
                             result = f"Error processing tool call: {e}"
                         
                         logger.info(f"🛠️ Tool Output ({func_name}): {result}")
+                        tracker.record_tool(func_name, result)
 
-                        # Bug #2: track file accesses to prevent hallucination.
                         self._track_file_access(func_name, func_args, result)
 
-                        # Add tool result to history
                         self.history.append({
                             "role": "tool",
                             "tool_call_id": func_id,
                             "name": func_name,
                             "content": str(result)
                         })
-                else:
-                    # No tool calls -> Final Answer or Question
-                    logger.info("✅ Agent finished (no more tools).")
+                    continue
 
-                    # Bug #2: never report success based on hallucinated content.
-                    if self._unresolved_files:
-                        msg = (
-                            "No pude completar la tarea: los siguientes archivos no "
-                            "existen o no se pudieron leer: "
-                            + ", ".join(sorted(self._unresolved_files))
-                            + ". Indica la ruta correcta o crea el archivo antes de continuar."
-                        )
-                        logger.warning(f"⚠️ {msg}")
-                        if callback: callback("error", msg)
-                        return msg
+                final_text = content or ""
 
-                    if callback: callback("answer", content)
-                    return content
+                if self._unresolved_files:
+                    msg = (
+                        "No pude completar la tarea: los siguientes archivos no "
+                        "existen o no se pudieron leer: "
+                        + ", ".join(sorted(self._unresolved_files))
+                        + ". Indica la ruta correcta o crea el archivo antes de continuar."
+                    )
+                    logger.warning(f"⚠️ {msg}")
+                    if tracker.steps < tracker.max_steps:
+                        self.history.append({"role": "user", "content": msg + " Corrige la ruta y continúa."})
+                        if callback: callback("system", msg)
+                        continue
+                    if callback: callback("error", msg)
+                    return msg
 
+                if tracker.has_recent_failure:
+                    corrective = (
+                        "La última herramienta devolvió un error; corrígelo y continúa: "
+                        + "; ".join(tracker.recent_failures)
+                    )
+                    logger.warning(f"⚠️ {corrective}")
+                    self.history.append({"role": "user", "content": corrective})
+                    if callback: callback("system", corrective)
+                    continue
+
+                if not final_text:
+                    self.history.append({
+                        "role": "user",
+                        "content": "Continúa trabajando en el objetivo; aún no has devuelto una respuesta final.",
+                    })
+                    continue
+
+                logger.info("✅ Agent finished (goal achieved).")
+                if callback: callback("answer", final_text)
+                return final_text
+
+            except StopIteration:
+                logger.warning("LLM response stream ended before goal completion")
+                break
             except Exception as e:
                 logger.error(f"❌ Agent Loop Error: {e}")
                 logger.error(traceback.format_exc())
                 if callback: callback("error", str(e))
                 return f"Error: {e}"
         
+        if self._unresolved_files:
+            return (
+                "No pude completar la tarea: quedaron archivos sin resolver: "
+                + ", ".join(sorted(self._unresolved_files))
+            )
+        if tracker.failures:
+            return "Max steps reached con errores de herramientas pendientes."
         return "Max steps reached."
 
     def _track_file_access(self, func_name, func_args, result):
@@ -244,7 +260,7 @@ class AIAgent:
 
         succeeded = not str(result).lstrip().startswith("❌")
 
-        if succeeded and func_name in _FILE_WRITE_TOOLS:
+        if succeeded:
             self._unresolved_files.discard(name)
         elif not succeeded and _NOT_FOUND_RE.search(str(result)):
             self._unresolved_files.add(name)

@@ -103,7 +103,7 @@ def get_agent_system_prompt(project_context: str = "") -> str:
 {project_context}
 
 CORE INSTRUCTIONS:
-0. MANDATORY FIRST STEP FOR NEW COMPLEX TASKS: If the user asks for a complex feature or multi-step project, your VERY FIRST tool call MUST be `update_task_plan` to outline the steps (e.g., Investigation -> Implementation -> Verification) to establish your long-term memory. As you progress, call `update_task_plan` again to mark completed steps and start new ones. If you are ever resumed, always read `.nano/agent_task.md` first to remember where you left off.
+0. Work iteratively: use tools directly and verify their results. No external plan file is required; keep the next action in your own reasoning and continue until the user's goal is actually achieved.
 1. You have access to tools (filesystem, terminal). USE THEM.
 2. Do not just describe what you will do—DO IT.
 3. If you need to read a file to understand the code, read it first.
@@ -115,7 +115,7 @@ CORE INSTRUCTIONS:
 RESPONSE FORMAT:
 - If you need to use a tool, make a Tool Call (function call).
 - If you are thinking/planning, just output text.
-- If you have completed the task, output your final answer text.
+- If the goal is fully achieved and verified (no pending failures), output your final answer text. Do not stop after a partial step.
 
 SAFETY & SECURITY RULES:
 - CRITICAL: usage of 'rm', 'del', or any deletion command is FORBIDDEN without explicit user permission in the prompt.
