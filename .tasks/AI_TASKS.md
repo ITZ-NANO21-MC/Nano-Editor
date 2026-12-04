@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 56 tareas IA: 46 ejecutables · 2 descartadas · 8 propuestas de Fase 4 · 24 completadas (Partes 1 y 2).
+> 59 tareas IA: 22 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 32 completadas (Partes 1 y 2 + T-021…T-025, T-057…T-059). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -37,11 +37,11 @@
 
 ### Parte 3 — Snippets + performance + bucle del agente (12)
 
-- [ ] **T-021**: `core/snippets/snippet_manager.py` — motor de parsing (depende de: -)
-- [ ] **T-022**: Biblioteca de snippets por lenguaje (depende de: T-021)
-- [ ] **T-023**: Variables contextuales de snippet (depende de: T-021)
-- [ ] **T-024**: Import de snippets de VSCode (depende de: T-021, T-022)
-- [ ] **T-025**: UI de inserción de snippets con placeholders (depende de: T-021, T-022, T-023)
+- [x] **T-021**: `core/snippets/snippet_manager.py` — motor de parsing (depende de: -)
+- [x] **T-022**: Biblioteca de snippets por lenguaje (depende de: T-021)
+- [x] **T-023**: Variables contextuales de snippet (depende de: T-021)
+- [x] **T-024**: Import de snippets de VSCode (depende de: T-021, T-022)
+- [x] **T-025**: UI de inserción de snippets con placeholders (depende de: T-021, T-022, T-023)
 - [ ] **T-027**: Tests de snippets (depende de: T-021, T-022, T-023, T-024, T-025)
 - [ ] **T-034**: Tests de performance (depende de: -)
 - [ ] **T-035**: Persistencia del histórico de ejecuciones (depende de: T-029, T-030)
