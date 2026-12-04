@@ -48,7 +48,7 @@
 | T-031 | Integración de `coverage.py` y lectura de los datos de cobertura | IA | ✅ Hecho | T-028 | T-032 | deepseek-v4.1-flash |
 | T-032 | Visualización de cobertura en el editor (líneas cubiertas por fichero) | IA | ✅ Hecho | T-031 | - | space-bunny |
 | T-033 | Tests de integración/E2E del runner de tests | IA | ✅ Hecho | T-028, T-029 | - | deepseek-v4.1-flash |
-| T-034 | Tests de performance (arranque, highlight, ficheros grandes) | IA | ⏳ Pendiente | - | - | mimo-v2.6-flash |
+| T-034 | Tests de performance (arranque, highlight, ficheros grandes) | IA | ✅ Hecho | - | - | mimo-v2.6-flash |
 | T-035 | Persistencia del histórico de ejecuciones y configuración del runner | IA | ⏳ Pendiente | T-029, T-030 | - | deepseek-v4.1-flash |
 | T-036 | Bucle de `tool_calls` hasta cumplir el objetivo (sin depender de plan externo) | IA | ⏳ Pendiente | - | T-041, T-042, T-044, T-045, T-047, T-048 | nemotron-3-ultra |
 | T-037 | Tool `search_web` (Tavily, `SEARCH_API_KEY`) + tests | IA | ⏳ Pendiente | - | - | glm-5.3-flash |
