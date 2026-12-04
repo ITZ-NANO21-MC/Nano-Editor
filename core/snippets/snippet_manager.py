@@ -278,3 +278,8 @@ class SnippetManager:
         from core.snippets.snippet_library import install_builtin_snippets
 
         return install_builtin_snippets(self, languages)
+
+    def import_vscode_snippets(self, path: str) -> int:
+        from core.snippets.vscode_importer import install_vscode_snippets
+
+        return install_vscode_snippets(self, path)

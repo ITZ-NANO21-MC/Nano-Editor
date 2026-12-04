@@ -99,6 +99,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-021**: `core/snippets/snippet_manager.py` — parser `$1`/`${1:default}`, expansión con valores y spans; 8 tests.
 - [x] **T-022**: `core/snippets/snippet_library.py` + `library/*.json` — biblioteca por lenguaje (10 lenguajes), loader con validación y detección por extensión; 7 tests.
 - [x] **T-023**: `core/snippets/snippet_variables.py` — variables `TM_FILENAME`/clase/función con contexto y expansión; 7 tests.
+- [x] **T-024**: `core/snippets/vscode_importer.py` — import `.code-snippets` con JSONC, scopes y `global`; 5 tests.
 - [x] **T-057**: Sanitizar autocompletado IA — filtra errores/cuotas/timeouts/tracebacks antes de insertar en ghost/popup.
 - [x] **T-058**: File tree — reveal/refresh al cambiar workspace, tab o archivo abierto; suscripciones a eventos y tests de regresión.
 - [x] **T-059**: GUI — temas de sintaxis y fuentes curados (“más usados”), selector de familia de fuente sin enumerar fuentes del sistema.

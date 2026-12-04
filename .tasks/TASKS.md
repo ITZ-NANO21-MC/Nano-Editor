@@ -38,7 +38,7 @@
 | T-021 | `core/snippets/snippet_manager.py`: motor de parsing (`$1`, `${1:default}`) | IA | ✅ Hecho | - | T-022, T-023, T-024, T-025, T-026 | deepseek-v4.1-flash |
 | T-022 | Biblioteca de snippets por lenguaje (ficheros JSON) | IA | ✅ Hecho | T-021 | T-024, T-025 | mimo-v2.6-flash |
 | T-023 | Variables contextuales de snippet (`TM_FILENAME`, clase, función) | IA | ✅ Hecho | T-021 | T-025 | deepseek-v4.1-flash |
-| T-024 | Import de snippets de VSCode (`.code-snippets`) | IA | ⏳ Pendiente | T-021, T-022 | T-027 | deepseek-v4.1-flash |
+| T-024 | Import de snippets de VSCode (`.code-snippets`) | IA | ✅ Hecho | T-021, T-022 | T-027 | deepseek-v4.1-flash |
 | T-025 | UI: popup de sugerencias de snippets e inserción con placeholders | IA | ⏳ Pendiente | T-021, T-022, T-023 | T-027 | space-bunny |
 | T-026 | Generación de snippets con IA (tool `create_snippet`) + tests | IA | ⏳ Pendiente | T-021 | - | glm-5.3-flash |
 | T-027 | Tests de snippets (motor, variables, import, biblioteca) | IA | ⏳ Pendiente | T-021, T-022, T-023, T-024, T-025 | - | deepseek-v4.1-flash |
