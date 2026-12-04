@@ -1,0 +1,21 @@
+{
+  "language": "css",
+  "snippets": {
+    "class": {
+      "body": ".${1:class} {\n    $0\n}",
+      "description": "Regla de clase"
+    },
+    "flex": {
+      "body": "display: flex;\nalign-items: ${1:center};\njustify-content: ${2:center};",
+      "description": "Contenedor flex"
+    },
+    "media": {
+      "body": "@media (max-width: ${1:768px}) {\n    $0\n}",
+      "description": "Consulta de medios"
+    },
+    "var": {
+      "body": "--${1:name}: ${2:value};",
+      "description": "Variable CSS"
+    }
+  }
+}

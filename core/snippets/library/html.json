@@ -1,0 +1,21 @@
+{
+  "language": "html",
+  "snippets": {
+    "html": {
+      "body": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset='UTF-8'>\n    <title>${1:Title}</title>\n</head>\n<body>\n    $0\n</body>\n</html>",
+      "description": "Documento HTML básico"
+    },
+    "div": {
+      "body": "<div class='${1:class}'>\n    $0\n</div>",
+      "description": "Contenedor div"
+    },
+    "script": {
+      "body": "<script>\n    $0\n</script>",
+      "description": "Bloque de script"
+    },
+    "style": {
+      "body": "<style>\n    $0\n</style>",
+      "description": "Bloque de estilos"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "language": "python",
+  "snippets": {
+    "def": {
+      "body": "def ${1:name}(${2:args}):\n    $0",
+      "description": "Definición de función"
+    },
+    "class": {
+      "body": "class ${1:Name}:\n    $0",
+      "description": "Definición de clase"
+    },
+    "for": {
+      "body": "for ${1:item} in ${2:items}:\n    $0",
+      "description": "Bucle for"
+    },
+    "main": {
+      "body": "if __name__ == '__main__':\n    $0",
+      "description": "Punto de entrada principal"
+    }
+  }
+}

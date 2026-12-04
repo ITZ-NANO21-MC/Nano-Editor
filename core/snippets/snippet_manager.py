@@ -217,3 +217,25 @@ class SnippetManager:
         if snippet is None:
             return None
         return self.expand(snippet, values)
+
+    def load_library(
+        self,
+        path: str,
+        language: Optional[str] = None,
+    ) -> int:
+        from core.snippets.snippet_library import load_snippet_file
+
+        snippets = load_snippet_file(path, language)
+        for snippet in snippets:
+            self.register(
+                snippet.prefix,
+                snippet.body,
+                snippet.description,
+                snippet.language,
+            )
+        return len(snippets)
+
+    def load_builtin(self, languages: Optional[list[str]] = None) -> int:
+        from core.snippets.snippet_library import install_builtin_snippets
+
+        return install_builtin_snippets(self, languages)

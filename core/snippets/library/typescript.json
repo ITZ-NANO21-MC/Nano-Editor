@@ -1,0 +1,21 @@
+{
+  "language": "typescript",
+  "snippets": {
+    "interface": {
+      "body": "interface ${1:Name} {\n    ${2:field}: ${3:string}\n}",
+      "description": "Definición de interfaz"
+    },
+    "type": {
+      "body": "type ${1:Name} = ${2:string}",
+      "description": "Alias de tipo"
+    },
+    "fn": {
+      "body": "function ${1:name}(${2:args}): ${3:void} {\n    $0\n}",
+      "description": "Función tipada"
+    },
+    "enum": {
+      "body": "enum ${1:Name} {\n    ${2:Value},\n}",
+      "description": "Enumeración"
+    }
+  }
+}

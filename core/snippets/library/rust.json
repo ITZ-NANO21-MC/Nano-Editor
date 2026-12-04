@@ -1,0 +1,21 @@
+{
+  "language": "rust",
+  "snippets": {
+    "fn": {
+      "body": "fn ${1:name}(${2:args}) {\n    $0\n}",
+      "description": "Definición de función"
+    },
+    "struct": {
+      "body": "struct ${1:Name} {\n    $0\n}",
+      "description": "Definición de estructura"
+    },
+    "impl": {
+      "body": "impl ${1:Name} {\n    $0\n}",
+      "description": "Bloque de implementación"
+    },
+    "for": {
+      "body": "for ${1:item} in ${2:items} {\n    $0\n}",
+      "description": "Bucle for"
+    }
+  }
+}

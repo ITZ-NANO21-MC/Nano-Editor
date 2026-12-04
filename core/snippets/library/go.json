@@ -1,0 +1,21 @@
+{
+  "language": "go",
+  "snippets": {
+    "func": {
+      "body": "func ${1:name}(${2:args}) {\n    $0\n}",
+      "description": "Definición de función"
+    },
+    "struct": {
+      "body": "type ${1:Name} struct {\n    $0\n}",
+      "description": "Definición de estructura"
+    },
+    "for": {
+      "body": "for ${1:i} := 0; ${1:i} < ${2:count}; ${1:i}++ {\n    $0\n}",
+      "description": "Bucle for"
+    },
+    "go": {
+      "body": "go ${1:fn}(${2:args})",
+      "description": "Lanzar goroutine"
+    }
+  }
+}
