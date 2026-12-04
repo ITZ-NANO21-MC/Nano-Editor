@@ -1,5 +1,6 @@
 """Explorador de tests con resultados en vivo."""
 import os
+from datetime import datetime
 from tkinter import ttk
 
 import customtkinter as ctk
@@ -40,6 +41,15 @@ class TestExplorer(ctk.CTkFrame):
         ctk.CTkButton(toolbar, text="Run all", width=70, command=self.run_all).pack(side="left", padx=2)
         ctk.CTkButton(toolbar, text="Run selected", width=95, command=self.run_selected).pack(side="left", padx=2)
         ctk.CTkButton(toolbar, text="Stop", width=50, command=self.runner.cancel).pack(side="left", padx=2)
+        ctk.CTkButton(toolbar, text="Historial", width=75, command=self.show_history).pack(side="left", padx=2)
+
+        self.history_var = ctk.StringVar(value="")
+        self.history_menu = ctk.CTkComboBox(
+            toolbar, values=[], variable=self.history_var,
+            command=self._on_history_selected, state="readonly", width=190,
+        )
+        self.history_menu.pack(side="left", padx=2)
+        self._history_entries: list[dict] = []
 
         self.tree = ttk.Treeview(self, show="tree", selectmode="browse")
         self.tree.pack(fill="both", expand=True, padx=6, pady=2)
@@ -113,6 +123,52 @@ class TestExplorer(ctk.CTkFrame):
             self.status.configure(
                 text=f"{summary.total} tests · {summary.passed} pasados · {summary.failed} fallidos"
             )
+
+    @staticmethod
+    def _history_label(entry: dict, index: int) -> str:
+        counts = entry.get("counts", {})
+        passed = counts.get("passed", 0)
+        failed = counts.get("failed", 0) + counts.get("error", 0)
+        total = len(entry.get("results", []))
+        started = entry.get("started_at", 0)
+        try:
+            moment = datetime.fromtimestamp(float(started)).strftime("%H:%M")
+        except (TypeError, ValueError, OSError):
+            moment = "--:--"
+        return f"#{index} {moment} · {passed}/{total} OK · {failed} fallos"
+
+    def refresh_history(self) -> list[str]:
+        history = getattr(self.runner, "history", None)
+        entries = history.load_history(limit=10) if history else []
+        self._history_entries = entries
+        labels = [self._history_label(entry, index) for index, entry in enumerate(entries, 1)]
+        self.history_menu.configure(values=labels)
+        if labels:
+            self.history_var.set(labels[0])
+        else:
+            self.history_var.set("")
+        return labels
+
+    def show_history(self):
+        labels = self.refresh_history()
+        if labels:
+            self._on_history_selected(labels[0])
+        else:
+            self.status.configure(text="Sin historial de ejecuciones")
+
+    def _on_history_selected(self, choice):
+        labels = [self._history_label(entry, index) for index, entry in enumerate(self._history_entries, 1)]
+        if choice not in labels:
+            return
+        entry = self._history_entries[labels.index(choice)]
+        counts = entry.get("counts", {})
+        duration = max(0.0, float(entry.get("finished_at", 0)) - float(entry.get("started_at", 0)))
+        self.status.configure(
+            text=(
+                f"Histórico · {counts.get('passed', 0)} pasados · "
+                f"{counts.get('failed', 0) + counts.get('error', 0)} fallidos · {duration:.1f}s"
+            )
+        )
 
     def destroy(self):
         self.runner.remove_listener(self._on_runner_event)

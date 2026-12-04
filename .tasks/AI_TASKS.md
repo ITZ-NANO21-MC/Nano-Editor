@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 59 tareas IA: 20 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 34 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034, T-057…T-059). 3 bloqueadas por dependencias.
+> 59 tareas IA: 19 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 35 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034, T-035, T-057…T-059). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -44,7 +44,7 @@
 - [x] **T-025**: UI de inserción de snippets con placeholders (depende de: T-021, T-022, T-023)
 - [x] **T-027**: Tests de snippets (depende de: T-021, T-022, T-023, T-024, T-025)
 - [x] **T-034**: Tests de performance — import de núcleo, lexing de archivo grande, scheduling asíncrono, guard de tamaño (depende de: -)
-- [ ] **T-035**: Persistencia del histórico de ejecuciones (depende de: T-029, T-030)
+- [x] **T-035**: Persistencia del histórico y configuración del runner — `.nano/testing/*.json`, selector en Test Explorer (depende de: T-029, T-030)
 - [ ] **T-036**: Bucle de `tool_calls` hasta cumplir el objetivo (depende de: -)
 - [ ] **T-039**: Tool `notify_user` (depende de: -)
 - [ ] **T-042**: Auto-Bug Detection (depende de: T-036)
@@ -103,6 +103,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-025**: `ui/snippet_popup.py` + `core/text_area.py` — popup con `Ctrl+Shift+Space`, inserción con placeholders y navegación Tab/Esc; 4 tests.
 - [x] **T-027**: `tests/test_snippets_integration.py` — integración motor + biblioteca + variables + import VSCode; 5 tests.
 - [x] **T-034**: `tests/test_performance.py` — presupuesto de import, lexing de ~0.9 MB, scheduling asíncrono y guard de tamaño; 4 tests.
+- [x] **T-035**: `core/testing/test_history.py` + `TestRunner`/`TestExplorer` — config y últimas ejecuciones en `.nano/testing`; 5 tests.
 - [x] **T-057**: Sanitizar autocompletado IA — filtra errores/cuotas/timeouts/tracebacks antes de insertar en ghost/popup.
 - [x] **T-058**: File tree — reveal/refresh al cambiar workspace, tab o archivo abierto; suscripciones a eventos y tests de regresión.
 - [x] **T-059**: GUI — temas de sintaxis y fuentes curados (“más usados”), selector de familia de fuente sin enumerar fuentes del sistema.

@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Optional
 
 from core.testing._pytest_collector import RESULT_MARKER, SUMMARY_MARKER
+from core.testing.test_history import RunnerConfig, TestHistoryStore
 from core.testing.test_result import TestResult, TestRunSummary
 from logger import logger
 
@@ -125,14 +126,32 @@ def _parse_test_file(file_path: str, base: str) -> List[DiscoveredTest]:
 class TestRunner:
     """Runs the test suite in a subprocess and streams the results."""
 
-    def __init__(self, python_executable: Optional[str] = None, root_dir: Optional[str] = None):
-        self.python_executable = python_executable or sys.executable
+    def __init__(self, python_executable: Optional[str] = None, root_dir: Optional[str] = None,
+                 history_dir: Optional[str] = None):
         self.root_dir = os.path.abspath(root_dir) if root_dir else os.getcwd()
+        self.history = TestHistoryStore(history_dir) if history_dir else None
+        self.config = self.history.load_config() if self.history else RunnerConfig()
+        self.python_executable = python_executable or self.config.python_executable or sys.executable
         self._listeners: List[Callable] = []
         self._process: Optional[subprocess.Popen] = None
         self._thread: Optional[threading.Thread] = None
         self._running = False
         self._lock = threading.Lock()
+
+    def get_config(self) -> RunnerConfig:
+        return self.config
+
+    def update_config(self, **changes) -> RunnerConfig:
+        for key, value in changes.items():
+            if hasattr(self.config, key):
+                setattr(self.config, key, value)
+        if self.history:
+            self.history.save_config(self.config)
+        return self.config
+
+    def _record(self, summary: TestRunSummary, target: Optional[str] = None) -> None:
+        if self.history:
+            self.history.append_run(summary, target)
 
     # ── listeners ───────────────────────────────────────────────
     def add_listener(self, callback: Callable) -> None:
@@ -175,16 +194,20 @@ class TestRunner:
             "--tb=short",
             "-q",
         ]
-        if target:
-            command.append(target)
-        if extra_args:
-            command.extend(extra_args)
+        effective_target = target or self.config.target
+        effective_args = extra_args if extra_args is not None else self.config.extra_args
+        if effective_target:
+            command.append(effective_target)
+        if effective_args:
+            command.extend(effective_args)
         return command
 
     def run(self, target: Optional[str] = None, extra_args: Optional[List[str]] = None,
             timeout: Optional[float] = None) -> TestRunSummary:
         """Run the tests synchronously and return the summary."""
-        summary = TestRunSummary(started_at=time.time())
+        effective_target = target or self.config.target
+        effective_timeout = timeout if timeout is not None else self.config.timeout
+        summary = TestRunSummary(started_at=time.time(), target=effective_target or "")
         command = self.build_command(target, extra_args)
 
         try:
@@ -193,22 +216,25 @@ class TestRunner:
                 cwd=self.root_dir,
                 capture_output=True,
                 text=True,
-                timeout=timeout,
+                timeout=effective_timeout,
             )
         except subprocess.TimeoutExpired:
             summary.finished_at = time.time()
             summary.output = "Timeout"
+            self._record(summary, effective_target)
             return summary
         except OSError as e:
             logger.error(f"Failed to run tests: {e}")
             summary.finished_at = time.time()
             summary.output = str(e)
+            self._record(summary, effective_target)
             return summary
 
         summary.finished_at = time.time()
         summary.output = (process.stdout or "") + (process.stderr or "")
         summary.exit_code = process.returncode
         summary.results = self._parse_results(process.stdout or "")
+        self._record(summary, effective_target)
         return summary
 
     def run_async(self, target: Optional[str] = None, extra_args: Optional[List[str]] = None) -> bool:
@@ -221,7 +247,8 @@ class TestRunner:
                 return False
             self._running = True
 
-        self._notify("started", {"target": target})
+        effective_target = target or self.config.target
+        self._notify("started", {"target": effective_target})
         self._thread = threading.Thread(
             target=self._run_worker, args=(target, extra_args), daemon=True
         )
@@ -246,8 +273,10 @@ class TestRunner:
             logger.error(f"Failed to run tests: {e}")
             summary.finished_at = time.time()
             summary.output = str(e)
+            summary.target = target or self.config.target or ""
             with self._lock:
                 self._running = False
+            self._record(summary, summary.target)
             self._notify("finished", summary)
             return
 
@@ -272,8 +301,10 @@ class TestRunner:
 
         summary.results = collected
         summary.finished_at = time.time()
+        summary.target = target or self.config.target or ""
         with self._lock:
             self._running = False
+        self._record(summary, summary.target)
         self._notify("finished", summary)
 
     def cancel(self) -> bool:

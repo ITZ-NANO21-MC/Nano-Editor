@@ -11,6 +11,7 @@ from core.testing.test_result import (
     TestResult,
     TestRunSummary,
 )
+from core.testing.test_history import RunnerConfig, TestHistoryStore
 from core.testing.test_runner import DiscoveredTest, TestRunner, discover_tests
 
 __all__ = [
@@ -23,6 +24,8 @@ __all__ = [
     "XPASSED",
     "TestResult",
     "TestRunSummary",
+    "RunnerConfig",
+    "TestHistoryStore",
     "DiscoveredTest",
     "TestRunner",
     "discover_tests",

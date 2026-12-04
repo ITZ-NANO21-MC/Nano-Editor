@@ -6,7 +6,7 @@
 ## 📍 Estado Actual
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 69 tareas = 59 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX)
-- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 iniciada (bloque de snippets T-021…T-027 y performance T-034 completados; pendiente el agente)
+- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 iniciada (bloque de snippets T-021…T-027, performance T-034 y persistencia T-035 completados; pendiente el agente)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4 y las propuestas T-049/T-055; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **T-035 completada (2026-12-03):** añadido `core/testing/test_history.py` (`RunnerConfig`, `TestHistoryStore`), integrado en `TestRunner` y `TestExplorer` con selector de últimas 10 ejecuciones; configuración e historial en `.nano/testing/{config,history}.json`. 5 tests nuevos. Suite: **265 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-034 completada (2026-12-03):** añadido `tests/test_performance.py` con presupuesto de import de módulos núcleo, lexing de ~0.9 MB, verificación de scheduling no bloqueante de `AsyncHighlighter` y guard de tamaño de `SyntaxHighlighter`; 4 tests. Suite: **260 passed, 25 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-027 completada (2026-12-03):** cerrado el bloque de snippets con `tests/test_snippets_integration.py` (5 tests): integración de biblioteca builtin, import VSCode, variables contextuales, scopes y entradas inválidas. Suite: **256 passed, 25 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-025 completada (2026-12-03):** creado `ui/snippet_popup.py` e integrado en `CodeEditor`: `Ctrl+Shift+Space` abre sugerencias del lenguaje activo, la inserción reemplaza el prefijo y marca placeholders con tags navegables con Tab y limpiables con Esc. Shortcuts actualizados. 4 tests nuevos. Suite: **251 passed, 25 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
@@ -54,16 +55,16 @@
 
 ## ⏭️ Siguiente Acción
 
-1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-035, T-036, T-039, T-042, T-043); completados el bloque de snippets T-021…T-027 y T-034.
+1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-036, T-039, T-042, T-043); completados el bloque de snippets T-021…T-027, T-034 y T-035.
 2. Ejecutar la Parte 4 con las decisiones ya aplicadas: T-018 (sandbox de sólo lectura), T-026, T-037 (Tavily), T-038, T-041, T-044…T-048; T-019 y T-040 están descartadas.
 3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
 4. Mantenimiento/UX completado: T-057, T-058 y T-059.
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (29 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034; total actual 264 tests, pendiente re-verificar.)*
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **260 passed, 25 warnings, 4 errors** (2026-12-03, incluye T-057/T-058/T-021…T-025/T-027/T-034; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
+- **Marcos:** pytest (30 archivos de test en `tests/`).
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034/T-035; total actual 269 tests, pendiente re-verificar.)*
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **265 passed, 32 warnings, 4 errors** (2026-12-03, incluye T-057/T-058/T-021…T-025/T-027/T-034/T-035; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -75,6 +76,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 69 tareas (59 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX → ver `.tasks/TASKS.md`
-**Tareas IA**: 59 total · 34 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034, T-057, T-058, T-059) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 20 ejecutables pendientes
+**Tareas IA**: 59 total · 35 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034, T-035, T-057, T-058, T-059) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 19 ejecutables pendientes
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

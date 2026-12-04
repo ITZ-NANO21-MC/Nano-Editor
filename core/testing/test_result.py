@@ -77,6 +77,7 @@ class TestRunSummary:
     started_at: float = 0.0
     finished_at: float = 0.0
     output: str = ""
+    target: str = ""
 
     @property
     def duration(self) -> float:
@@ -116,4 +117,17 @@ class TestRunSummary:
             "started_at": self.started_at,
             "finished_at": self.finished_at,
             "counts": self.counts(),
+            "output": self.output,
+            "target": self.target,
         }
+
+    @staticmethod
+    def from_dict(data: dict) -> "TestRunSummary":
+        return TestRunSummary(
+            results=[TestResult.from_dict(item) for item in data.get("results", []) if isinstance(item, dict)],
+            exit_code=int(data.get("exit_code", 0) or 0),
+            started_at=float(data.get("started_at", 0.0) or 0.0),
+            finished_at=float(data.get("finished_at", 0.0) or 0.0),
+            output=str(data.get("output", "")),
+            target=str(data.get("target", "")),
+        )

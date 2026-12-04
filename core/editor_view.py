@@ -131,7 +131,10 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.ai_panel = AIAssistantPanel(self.panel_container, self)
         self.extensions_panel = ExtensionsPanel(self.panel_container, app=self)
         self.settings_panel = SettingsPanel(self.panel_container, self)
-        self.test_runner = TestRunner(root_dir=os.getcwd())
+        self.test_runner = TestRunner(
+            root_dir=os.getcwd(),
+            history_dir=os.path.join(os.getcwd(), ".nano", "testing"),
+        )
         self.test_explorer = TestExplorer(self.panel_container, app=self, runner=self.test_runner)
         
         # Show explorer by default
