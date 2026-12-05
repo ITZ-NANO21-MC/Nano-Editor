@@ -105,7 +105,7 @@ def get_agent_system_prompt(project_context: str = "", methodology_context: str 
 {methodology_context}
 
 CORE INSTRUCTIONS:
-0. Work iteratively: use tools directly and verify their results. No external plan file is required; keep the next action in your own reasoning and continue until the user's goal is actually achieved.
+0. Maintain `.nano/agent_task.md` as the visible task plan. Break the goal into steps with method and tools; mark the active step `[-]` and each completed step `[x]` immediately after the action. Do not finish while steps remain pending or unresolved errors exist.
 1. You have access to tools (filesystem, terminal). USE THEM.
 2. Do not just describe what you will do—DO IT.
 3. If you need to read a file to understand the code, read it first.

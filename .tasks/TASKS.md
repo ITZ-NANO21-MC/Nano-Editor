@@ -108,5 +108,5 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-060 | Bundle `.opencode/` con skills, commands y agent de la metodología SDD; copia editable en `<workspace>/.nano/opencode/` | IA | ✅ Hecho | - | T-061, T-063 | nemotron-3-ultra |
 | T-061 | `ai/sdd_catalog.py`: descubrir defaults + overrides, validar metadatos e inyectar 1-2 skills al prompt con aviso (T-H107) | IA | ✅ Hecho | T-060 | T-063 | deepseek-v4.1-flash |
-| T-062 | Plan visible obligatorio: crear/actualizar `.nano/agent_task.md` con partes, métodos, herramientas y estados `[ ]/[-]/[x]`; abrirlo en el editor y actualizarlo tras cada acción | IA | ⏳ Pendiente | T-060 | T-063 | glm-5.3-flash |
+| T-062 | Plan visible obligatorio: crear/actualizar `.nano/agent_task.md` con partes, métodos, herramientas y estados `[ ]/[-]/[x]`; abrirlo en el editor y actualizarlo tras cada acción | IA | ✅ Hecho | T-060 | T-063 | glm-5.3-flash |
 | T-063 | UI para listar, activar, editar y restaurar skills/comandos/agentes del workspace | IA | ⏳ Pendiente | T-060, T-061, T-062 | - | space-bunny |

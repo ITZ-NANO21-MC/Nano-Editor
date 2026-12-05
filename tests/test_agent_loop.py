@@ -35,7 +35,7 @@ def test_goal_tracker_detects_recent_tool_failure():
     assert len(tracker.failures) == 1
 
 
-def test_loop_keeps_calling_tools_until_goal_achieved(monkeypatch):
+def test_loop_keeps_calling_tools_until_goal_achieved(monkeypatch, tmp_path):
     agent = _agent(monkeypatch)
     executed = []
 
@@ -51,14 +51,19 @@ def test_loop_keeps_calling_tools_until_goal_achieved(monkeypatch):
     ]
     monkeypatch.setattr(agent, "_call_llm", lambda *args, **kwargs: responses.pop(0))
 
-    result = agent.start_task("lee a.py")
+    result = agent.start_task("lee a.py", workspace_root=str(tmp_path))
     assert result == "Hecho"
     assert executed == [("fs_read_file", {"path": "a.py"})]
     assert any(item.get("role") == "tool" for item in agent.history)
+    plan_file = tmp_path / ".nano" / "agent_task.md"
+    assert plan_file.exists()
+    plan_text = plan_file.read_text(encoding="utf-8")
+    assert "fs_read_file:" in plan_text
+    assert "Objetivo verificado" in plan_text
     assert responses == []
 
 
-def test_loop_retries_after_failed_tool(monkeypatch):
+def test_loop_retries_after_failed_tool(monkeypatch, tmp_path):
     agent = _agent(monkeypatch)
     executed = []
 
@@ -78,13 +83,13 @@ def test_loop_retries_after_failed_tool(monkeypatch):
     ]
     monkeypatch.setattr(agent, "_call_llm", lambda *args, **kwargs: responses.pop(0))
 
-    result = agent.start_task("lee a.py")
+    result = agent.start_task("lee a.py", workspace_root=str(tmp_path))
     assert result == "Completado"
     assert executed == ["fs_read_file", "fs_read_file"]
     assert responses == []
 
 
-def test_unresolved_file_blocks_premature_success(monkeypatch):
+def test_unresolved_file_blocks_premature_success(monkeypatch, tmp_path):
     agent = _agent(monkeypatch)
     agent.max_steps = 3
     monkeypatch.setattr(
@@ -104,14 +109,14 @@ def test_unresolved_file_blocks_premature_success(monkeypatch):
 
     monkeypatch.setattr(agent, "_call_llm", fake_llm)
 
-    result = agent.start_task("lee missing.py")
+    result = agent.start_task("lee missing.py", workspace_root=str(tmp_path))
     assert "No pude completar" in result
     assert "missing.py" in result
     assert calls["n"] == 3
 
 
-def test_prompt_does_not_require_external_plan():
+def test_prompt_requires_visible_task_plan():
     prompt = get_agent_system_prompt("contexto")
     assert "MANDATORY FIRST STEP" not in prompt
-    assert ".nano/agent_task.md" not in prompt
-    assert "No external plan file is required" in prompt
+    assert ".nano/agent_task.md" in prompt
+    assert "immediately after the action" in prompt

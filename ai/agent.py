@@ -13,6 +13,7 @@ from logger import logger
 from ai.client import AIClient
 from ai.methodology_bundle import install_bundle
 from ai.sdd_catalog import build_methodology_context
+from ai.task_plan import append_activity, ensure_plan, mark_all_completed, plan_context
 from ai.tools import ToolRegistry
 import ai.prompts as ai_prompts
 from ai.security import AISecurityManager, PermissionLevel
@@ -110,14 +111,20 @@ class AIAgent:
             if selected_skills and callback:
                 callback("system", "Skills aplicadas: " + ", ".join(item.name for item in selected_skills))
 
+        plan_file = ensure_plan(
+            workspace_root or os.getcwd(),
+            user_goal,
+            [item.name for item in selected_skills],
+        )
+        if callback:
+            callback("plan", str(plan_file))
+
         # 1. System Prompt
         system_prompt = ai_prompts.get_agent_system_prompt(project_context, methodology_context)
-        # We don't send system prompt as a separate message if the API doesn't support it well,
-        # but for now we'll prepend it to the first user message or use it if the client supports it.
-        # LiteLLM/Gemini usually handles system prompts via 'system' role or prepending.
-        # For simplicity with current AIClient, we'll prepend.
-        
         full_prompt = f"{system_prompt}\n\nUser Goal: {user_goal}"
+        active_plan = plan_context(plan_file)
+        if active_plan:
+            full_prompt += f"\n\n{active_plan}\n\nActualiza .nano/agent_task.md tras cada acción."
         
         # 2. Add to history
         self.history.append({"role": "user", "content": full_prompt})
@@ -190,6 +197,9 @@ class AIAgent:
                         
                         logger.info(f"🛠️ Tool Output ({func_name}): {result}")
                         tracker.record_tool(func_name, result)
+                        append_activity(plan_file, f"{func_name}: {str(result)[:160]}")
+                        if callback:
+                            callback("plan_updated", str(plan_file))
 
                         self._track_file_access(func_name, func_args, result)
 
@@ -236,7 +246,10 @@ class AIAgent:
                     continue
 
                 logger.info("✅ Agent finished (goal achieved).")
-                if callback: callback("answer", final_text)
+                mark_all_completed(plan_file)
+                if callback:
+                    callback("plan_updated", str(plan_file))
+                    callback("answer", final_text)
                 return final_text
 
             except StopIteration:

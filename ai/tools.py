@@ -12,6 +12,7 @@ from typing import Dict, Any, List, Callable, Optional
 from config import config
 from logger import logger
 from event_bus import event_bus, Events
+from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
 
 class ToolRegistry:
     """Registry for AI-callable tools."""
@@ -321,37 +322,12 @@ class ToolRegistry:
             return f"❌ Error searching by name: {e}"
 
     def update_task_plan(self, title: str, description: str, steps: list[dict]) -> str:
-        """Create or update the agent's long term memory checklist in .nano/agent_task.md"""
+        """Create or update the agent's visible checklist in .nano/agent_task.md."""
         try:
-            nano_dir = os.path.join(self.workspace_root, ".nano")
-            os.makedirs(nano_dir, exist_ok=True)
-            
-            task_path = os.path.join(nano_dir, "agent_task.md")
-            
-            content = f"# 📋 Agent Task Plan: {title}\n\n"
-            content += f"**Context**: {description}\n\n"
-            content += "## Steps\n"
-            
-            status_map = {
-                "pending": "[ ]",
-                "in_progress": "[-]",
-                "completed": "[x]"
-            }
-            
-            for step in steps:
-                s_id = step.get("id", "?")
-                s_title = step.get("title", "Unnamed Step")
-                s_status = step.get("status", "pending")
-                
-                check = status_map.get(s_status, "[ ]")
-                
-                content += f"- {check} **Step {s_id}**: {s_title} ({s_status})\n"
-                
-            with open(task_path, "w", encoding="utf-8") as f:
-                f.write(content)
-                
+            parsed_steps = [TaskStep.from_dict(step) for step in steps]
+            plan = TaskPlan(title=str(title), description=str(description), steps=parsed_steps)
+            save_plan(plan_path(self.workspace_root), plan)
             return f"✅ Successfully updated task plan at .nano/agent_task.md with {len(steps)} steps."
-            
         except Exception as e:
             return f"❌ Error updating task plan: {e}"
 

@@ -5,6 +5,7 @@ from typing import Callable, Optional
 from ai.agent import AIAgent
 from ai.utils import process_ai_code_output
 from core.syntax_highlighter import SyntaxHighlighter
+from event_bus import Events, event_bus
 
 class AgentPanel(customtkinter.CTkFrame):
     """
@@ -116,8 +117,12 @@ class AgentPanel(customtkinter.CTkFrame):
             self.after(0, self._reset_ui)
 
     def _agent_callback(self, event_type, message):
-        """Callback from agent to update UI."""
-        self.after(0, lambda: self._add_trace_item(event_type, message))
+        """Callback from agent to update UI and reveal the task plan."""
+        def apply():
+            self._add_trace_item(event_type, message)
+            if event_type == "plan" and message:
+                event_bus.emit(Events.FILE_OPEN_REQUEST, message)
+        self.after(0, apply)
 
     def _agent_approval_callback(self, tool_name, tool_args) -> bool:
         """Called from agent thread. Shows dialog on main thread, blocks until choice."""
@@ -184,6 +189,8 @@ class AgentPanel(customtkinter.CTkFrame):
             "error":    ("#D13438", "#F48771"), # Red
             "user":     ("#000000", "#FFFFFF"), # Bold
             "system":   ("#888888", "#888888"),
+            "plan":     ("#7030A0", "#C58AF9"),
+            "plan_updated": ("#7030A0", "#C58AF9"),
             "separator":("#CCCCCC", "#444444")
         }
         
@@ -195,6 +202,8 @@ class AgentPanel(customtkinter.CTkFrame):
             "error": "❌",
             "user": "👤",
             "system": "ℹ️",
+            "plan": "📋",
+            "plan_updated": "📝",
             "separator": ""
         }
         
