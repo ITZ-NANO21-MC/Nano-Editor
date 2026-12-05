@@ -32,7 +32,7 @@
 | T-015 | Resolución de dependencias entre plugins y detección de conflictos | IA | ✅ Hecho | T-011, T-012 | T-020 | nemotron-3-ultra |
 | T-016 | `ui/extensions_panel.py`: listar, activar/desactivar y detalles | IA | ✅ Hecho | T-012, T-013 | T-020 | space-bunny |
 | T-017 | Temas de terceros: import de `.json` de VSCode y aplicación en runtime | IA | ✅ Hecho | T-012 | T-020 | deepseek-v4.1-flash |
-| T-018 | Sandboxing de plugins (fs, subprocess, red) + tests | IA | ⏳ Pendiente | T-012 | - | nemotron-3-ultra |
+| T-018 | Sandboxing de plugins (fs, subprocess, red) + tests | IA | ✅ Hecho | T-012 | - | nemotron-3-ultra |
 | T-019 | Cliente de marketplace: descarga e instalación de extensiones + tests | IA | ⛔ Descartada | - | - | glm-5.3-flash |
 | T-020 | Tests del núcleo del sistema de plugins (unit + integración) | IA | ✅ Hecho | T-012, T-014, T-015, T-016, T-017 | - | deepseek-v4.1-flash |
 | T-021 | `core/snippets/snippet_manager.py`: motor de parsing (`$1`, `${1:default}`) | IA | ✅ Hecho | - | T-022, T-023, T-024, T-025, T-026 | deepseek-v4.1-flash |

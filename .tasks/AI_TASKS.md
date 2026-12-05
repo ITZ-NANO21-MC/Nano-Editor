@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 14 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 43 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043, T-057…T-063). 3 bloqueadas por dependencias.
+> 63 tareas IA: 13 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 44 completadas (Partes 1 y 2 + T-018, T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043, T-057…T-063). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -52,7 +52,7 @@
 
 ### Parte 4 — Features avanzadas de IA y plugins (10 ejecutables + 2 descartadas)
 
-- [ ] **T-018**: Sandboxing de plugins (sólo lectura, sin subprocess ni red) + tests
+- [x] **T-018**: Sandboxing de plugins — validación AST + `PluginContext.read_workspace_file` + bloqueo en `PluginManager` (depende de: T-012)
 - [ ] **T-026**: Generación de snippets con IA (tool `create_snippet`) + tests
 - [ ] **T-037**: Tool `search_web` con Tavily (`SEARCH_API_KEY`) + tests
 - [ ] **T-038**: Tool `read_url_content` + tests (depende de: -)
@@ -122,6 +122,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-039**: `notify_user` + `Events.USER_NOTIFICATION` — avisos no bloqueantes en la UI; 3 tests.
 - [x] **T-042**: `ai/bug_detector.py` + tool `detect_terminal_bug` + detección automática en `AIAgent`; 6 tests.
 - [x] **T-043**: `ai/bug_explainer.py` + tool `explain_terminal_error` + explicación automática en `AIAgent`; 5 tests.
+- [x] **T-018**: `plugins/plugin_sandbox.py` + validación en `PluginManager` y lectura segura en `PluginContext`; 12 tests.
 
 ## Descartadas
 

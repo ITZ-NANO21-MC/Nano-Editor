@@ -31,6 +31,12 @@ class PluginContext:
         if self.event_bus is None:
             self.event_bus = global_event_bus
 
+    def read_workspace_file(self, relative_path: str) -> str:
+        """Leer un archivo del workspace con acceso de sólo lectura."""
+        from plugins.plugin_sandbox import read_workspace_file
+
+        return read_workspace_file(self.workspace_root, relative_path)
+
 
 class Plugin(ABC):
     """Clase base que deben implementar los plugins."""

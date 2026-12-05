@@ -9,6 +9,7 @@ from typing import Any
 
 from logger import logger
 from plugins.plugin_api import Plugin, PluginContext
+from plugins.plugin_sandbox import validate_plugin_source
 
 SKIP_FILES = {"__init__.py", "plugin_api.py", "plugin_manager.py", "theme_importer.py"}
 
@@ -84,6 +85,13 @@ class PluginManager:
         ]
 
     def _load_module(self, path: str):
+        with open(path, encoding="utf-8") as handle:
+            source = handle.read()
+        violations = validate_plugin_source(source)
+        if violations:
+            raise PluginError(
+                f"Plugin '{path}' bloqueado por sandbox: " + "; ".join(violations)
+            )
         module_name = f"nano_plugin_{os.path.splitext(os.path.basename(path))[0]}"
         spec = importlib.util.spec_from_file_location(module_name, path)
         if spec is None or spec.loader is None:
