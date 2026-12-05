@@ -13,6 +13,7 @@ from config import config
 from logger import logger
 from event_bus import event_bus, Events
 from ai.bug_detector import detect_terminal_bug
+from ai.bug_explainer import explain_bug
 from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
 
 class ToolRegistry:
@@ -126,6 +127,19 @@ class ToolRegistry:
                 "type": "object",
                 "properties": {
                     "output": {"type": "string", "description": "Terminal output to analyze"}
+                },
+                "required": ["output"],
+            }
+        )
+
+        self.register_tool(
+            name="explain_terminal_error",
+            func=self.explain_terminal_error,
+            description="Explain a failed terminal output in plain language with suggested next actions.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "output": {"type": "string", "description": "Terminal output to analyze and explain"}
                 },
                 "required": ["output"],
             }
@@ -380,6 +394,16 @@ class ToolRegistry:
             return "✅ No se detectó ningún fallo en la salida"
         payload = detection.to_dict()
         event_bus.emit(Events.BUG_DETECTED, payload)
+        return json.dumps(payload, ensure_ascii=False)
+
+    def explain_terminal_error(self, output: str) -> str:
+        """Explicar un fallo de terminal en lenguaje natural."""
+        detection = detect_terminal_bug(output)
+        if detection is None:
+            return "✅ No hay un error que explicar en la salida"
+        explanation = explain_bug(detection)
+        payload = explanation.to_dict()
+        event_bus.emit(Events.BUG_EXPLAINED, payload)
         return json.dumps(payload, ensure_ascii=False)
 
     def grep_search(self, directory: str, query: str) -> str:

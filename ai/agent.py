@@ -11,6 +11,7 @@ from typing import List, Dict, Any, Optional, Callable
 from config import config
 from logger import logger
 from ai.bug_detector import detect_terminal_bug
+from ai.bug_explainer import explain_bug
 from ai.client import AIClient
 from ai.methodology_bundle import install_bundle
 from ai.sdd_catalog import build_methodology_context
@@ -69,6 +70,7 @@ class AIAgent:
         self.history: List[Dict[str, Any]] = []
         self._unresolved_files: set = set()
         self.last_bug = None
+        self.last_bug_explanation = None
 
     def start_task(
         self, 
@@ -95,6 +97,7 @@ class AIAgent:
         # success based on hallucinated content.
         self._unresolved_files: set = set()
         self.last_bug = None
+        self.last_bug_explanation = None
 
         # Set tools CWD scope (Bug #5: keep in sync with the workspace/terminal)
         if not (workspace_root and self.tools.set_workspace_root(workspace_root)):
@@ -206,12 +209,18 @@ class AIAgent:
                             bug = detect_terminal_bug(str(result))
                             if bug is not None:
                                 self.last_bug = bug
+                                self.last_bug_explanation = explain_bug(bug)
                                 append_activity(
                                     plan_file,
                                     f"bug detectado ({bug.kind}): {bug.message}",
                                 )
+                                append_activity(
+                                    plan_file,
+                                    f"explicación: {self.last_bug_explanation.title}",
+                                )
                                 if callback:
                                     callback("bug", json.dumps(bug.to_dict(), ensure_ascii=False))
+                                    callback("bug_explanation", self.last_bug_explanation.to_text())
 
                         if callback:
                             callback("plan_updated", str(plan_file))
