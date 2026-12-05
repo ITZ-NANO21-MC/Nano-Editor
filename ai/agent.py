@@ -11,6 +11,7 @@ from typing import List, Dict, Any, Optional, Callable
 from config import config
 from logger import logger
 from ai.client import AIClient
+from ai.methodology_bundle import install_bundle
 from ai.tools import ToolRegistry
 import ai.prompts as ai_prompts
 from ai.security import AISecurityManager, PermissionLevel
@@ -93,7 +94,10 @@ class AIAgent:
         # Set tools CWD scope (Bug #5: keep in sync with the workspace/terminal)
         if not (workspace_root and self.tools.set_workspace_root(workspace_root)):
             self.tools.set_workspace_root(os.getcwd())
-        
+
+        if workspace_root:
+            install_bundle(workspace_root)
+
         # 1. System Prompt
         system_prompt = ai_prompts.get_agent_system_prompt(project_context)
         # We don't send system prompt as a separate message if the API doesn't support it well,

@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 59 tareas IA: 18 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 36 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-059). 3 bloqueadas por dependencias.
+> 63 tareas IA: 20 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 37 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-060). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -82,6 +82,13 @@
 - [x] **T-058**: File tree — refrescar/revelar al cambiar proyecto, directorio o archivo activo; suscribir eventos necesarios; tests de regresión (depende de: -)
 - [x] **T-059**: GUI — limitar temas de sintaxis y fuentes a lista curada de “más usados”; si se añade familia de fuente, usar lista corta (depende de: -)
 
+## Metodología SDD para el agente
+
+- [x] **T-060**: Bundle `.opencode/` + copia editable en `.nano/opencode/`; 4 tests (depende de: -)
+- [ ] **T-061**: `ai/sdd_catalog.py` — defaults + overrides e inyección de 1-2 skills (depende de: T-060)
+- [ ] **T-062**: Plan visible obligatorio en `.nano/agent_task.md` con estados y apertura en editor (depende de: T-060)
+- [ ] **T-063**: UI para activar/editar/restaurar skills, commands y agents (depende de: T-060, T-061, T-062)
+
 ## Bloqueadas
 
 - [ ] **T-052**: `ai/opencode_catalog.py` — depende de **T-050**
@@ -108,6 +115,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-057**: Sanitizar autocompletado IA — filtra errores/cuotas/timeouts/tracebacks antes de insertar en ghost/popup.
 - [x] **T-058**: File tree — reveal/refresh al cambiar workspace, tab o archivo abierto; suscripciones a eventos y tests de regresión.
 - [x] **T-059**: GUI — temas de sintaxis y fuentes curados (“más usados”), selector de familia de fuente sin enumerar fuentes del sistema.
+- [x] **T-060**: `.opencode/` bundle SDD + `ai/methodology_bundle.py` — skills/commands/agents copiados a `.nano/opencode/`.
 
 ## Descartadas
 

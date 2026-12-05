@@ -1,8 +1,8 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 69 tareas: **59 IA** (49 ejecutables + 2 descartadas + 8 propuestas de Fase 4) + **10 humanas (completadas)**.
-> Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4 y 3 de mantenimiento/UX. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
+> 73 tareas: **63 IA** (53 ejecutables + 2 descartadas + 8 propuestas de Fase 4) + **10 humanas (completadas)**.
+> Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
 
@@ -99,3 +99,14 @@
 | T-057 | Sanitizar autocompletado IA: filtrar errores/cuotas/timeouts/tracebacks antes de insertar sugerencias; no mostrar texto no-código en ghost/popup; tests | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
 | T-058 | File tree: refrescar/revelar al cambiar proyecto, directorio o archivo activo; suscribir eventos necesarios y añadir tests de regresión | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
 | T-059 | GUI: limitar temas de sintaxis y fuentes a una lista curada de “más usados”; si se añade selector de familia de fuente, usar lista corta y no enumerar todas las del sistema | IA | ✅ Hecho | - | - | space-bunny |
+
+## 🧭 Metodología SDD para el agente (registradas 2026-12-04)
+
+> El usuario quiere que el agente use por defecto el mismo enfoque SDD de este proyecto, con skills/comandos/agentes editables por workspace y control visible de tareas.
+
+| ID | Tarea | Dueño | Estado | Depende de | Bloquea a | Modelo sugerido |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| T-060 | Bundle `.opencode/` con skills, commands y agent de la metodología SDD; copia editable en `<workspace>/.nano/opencode/` | IA | ✅ Hecho | - | T-061, T-063 | nemotron-3-ultra |
+| T-061 | `ai/sdd_catalog.py`: descubrir defaults + overrides, validar metadatos e inyectar 1-2 skills al prompt con aviso (T-H107) | IA | ⏳ Pendiente | T-060 | T-063 | deepseek-v4.1-flash |
+| T-062 | Plan visible obligatorio: crear/actualizar `.nano/agent_task.md` con partes, métodos, herramientas y estados `[ ]/[-]/[x]`; abrirlo en el editor y actualizarlo tras cada acción | IA | ⏳ Pendiente | T-060 | T-063 | glm-5.3-flash |
+| T-063 | UI para listar, activar, editar y restaurar skills/comandos/agentes del workspace | IA | ⏳ Pendiente | T-060, T-061, T-062 | - | space-bunny |
