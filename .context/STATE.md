@@ -6,7 +6,7 @@
 ## 📍 Estado Actual
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
-- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 completada en snippets/performance/runner/agente (T-021…T-027, T-034…T-036); metodología SDD del agente (T-060…T-063) completa: bundle editable, inyección, plan visible y UI de gestión
+- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 completada en snippets/performance/runner/agente y notificaciones (T-021…T-027, T-034…T-036, T-039); metodología SDD del agente (T-060…T-063) completa; pendiente Auto-Bug Detection (T-042/T-043)
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, 10 tareas de la Parte 4 y las propuestas T-049/T-055; T-019 y T-040 quedan descartadas. T-052, T-054 y T-056 siguen dependiendo de T-050/T-055.
@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **T-039 completada (2026-12-04):** añadido tool `notify_user` que emite `Events.USER_NOTIFICATION` sin bloquear al agente; `App` programa el aviso en el hilo UI vía `VisualFeedback`. Valida mensaje y estilo (`info/success/warning/error`). 3 tests nuevos. Suite: **292 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-063 completada (2026-12-04):** creada `ui/methodology_window.py` con árbol de skills/comandos/agents, vista previa, activar/desactivar auto, editor y restaurar desde defaults; accesible desde Settings y AgentPanel. El catálogo ahora soporta overrides de workspace. 5 tests nuevos. Suite: **289 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-062 completada (2026-12-04):** creado `ai/task_plan.py` con pasos, métodos, herramientas y estados `[ ]/[-]/[x]`; `AIAgent` crea/abre `.nano/agent_task.md` al iniciar la tarea, registra cada toolcall en *Actividad del agente* y marca el plan completado al terminar. `update_task_plan` usa el mismo renderer y el prompt vuelve a exigir el plan visible. 5 tests nuevos. Suite: **284 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-061 completada (2026-12-04):** creado `ai/sdd_catalog.py`: catálogo mergea defaults `.opencode/` con overrides `<workspace>/.nano/opencode/`, valida frontmatter, inyecta 1-2 skills automáticas con aviso en UI y redacta líneas con secretos. `get_agent_system_prompt` acepta contexto metodológico y `AIAgent` lo usa si `AI_SKILLS_AUTO` está activo. 5 tests nuevos. Suite: **279 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
@@ -60,7 +61,7 @@
 
 ## ⏭️ Siguiente Acción
 
-1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-039, T-042, T-043); completados el bloque de snippets T-021…T-027, T-034, T-035 y T-036.
+1. Ejecutar `/task-run --until-blocked` con la Parte 3 (T-042, T-043); completados el bloque de snippets T-021…T-027, T-034, T-035, T-036 y T-039.
 2. Ejecutar la Parte 4 con las decisiones ya aplicadas: T-018 (sandbox de sólo lectura), T-026, T-037 (Tavily), T-038, T-041, T-044…T-048; T-019 y T-040 están descartadas.
 3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
 4. Mantenimiento/UX completado: T-057, T-058 y T-059.
@@ -69,8 +70,8 @@
 ## 🧪 Estado de Tests
 
 - **Marcos:** pytest (35 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-060…T-063; total actual 293 tests, pendiente re-verificar.)*
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **289 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-060…T-063; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-060…T-063; total actual 296 tests, pendiente re-verificar.)*
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **292 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-060…T-063; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -82,6 +83,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 73 tareas (63 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD → ver `.tasks/TASKS.md`
-**Tareas IA**: 63 total · 40 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 17 ejecutables pendientes
+**Tareas IA**: 63 total · 41 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-039, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 3 bloqueadas por dependencias (T-052, T-054, T-056) · 16 ejecutables pendientes
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

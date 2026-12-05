@@ -47,6 +47,7 @@ class Events:
     AI_STARTED = "ai_started"
     AI_COMPLETED = "ai_completed"
     AI_ERROR = "ai_error"
+    USER_NOTIFICATION = "user_notification"
 
     # File Tree Events
     FILE_OPEN_REQUEST = "file_open_request"

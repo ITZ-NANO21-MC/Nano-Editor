@@ -100,6 +100,24 @@ class ToolRegistry:
         )
         
         self.register_tool(
+            name="notify_user",
+            func=self.notify_user,
+            description="Show a non-blocking notification to the user in the UI. Use for progress or important notices without interrupting the task.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "message": {"type": "string", "description": "Short message to display"},
+                    "type": {
+                        "type": "string",
+                        "enum": ["info", "success", "warning", "error"],
+                        "description": "Visual style of the notification",
+                    },
+                },
+                "required": ["message"],
+            }
+        )
+
+        self.register_tool(
             name="grep_search",
             func=self.grep_search,
             description="Search for a text pattern or regex within a directory. Useful for finding function definitions or usages.",
@@ -330,6 +348,16 @@ class ToolRegistry:
             return f"✅ Successfully updated task plan at .nano/agent_task.md with {len(steps)} steps."
         except Exception as e:
             return f"❌ Error updating task plan: {e}"
+
+    def notify_user(self, message: str, type: str = "info") -> str:
+        """Emitir una notificación no bloqueante para la UI."""
+        allowed = {"info", "success", "warning", "error"}
+        kind = type if type in allowed else "info"
+        text = str(message or "").strip()[:500]
+        if not text:
+            return "❌ Error: notification message is empty"
+        event_bus.emit(Events.USER_NOTIFICATION, {"message": text, "type": kind})
+        return f"✅ Notification ({kind}) sent to user."
 
     def grep_search(self, directory: str, query: str) -> str:
         try:

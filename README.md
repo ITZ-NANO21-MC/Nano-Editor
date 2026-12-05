@@ -177,7 +177,7 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (293 tests en 35 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
+- [x] **Suite de Tests Robusta (296 tests en 35 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
@@ -215,7 +215,7 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (35 archivos, 293 tests)
+├── tests/                     # Suite de pruebas (35 archivos, 296 tests)
 ├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)

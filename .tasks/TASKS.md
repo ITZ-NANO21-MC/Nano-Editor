@@ -53,7 +53,7 @@
 | T-036 | Bucle de `tool_calls` hasta cumplir el objetivo (sin depender de plan externo) | IA | ✅ Hecho | - | T-041, T-042, T-044, T-045, T-047, T-048 | nemotron-3-ultra |
 | T-037 | Tool `search_web` (Tavily, `SEARCH_API_KEY`) + tests | IA | ⏳ Pendiente | - | - | glm-5.3-flash |
 | T-038 | Tool `read_url_content` + tests | IA | ⏳ Pendiente | - | - | deepseek-v4.1-flash |
-| T-039 | Tool `notify_user` (notificación no bloqueante en la UI) + tests | IA | ⏳ Pendiente | - | - | mimo-v2.6-flash |
+| T-039 | Tool `notify_user` (notificación no bloqueante en la UI) + tests | IA | ✅ Hecho | - | - | mimo-v2.6-flash |
 | T-040 | Tool `browser_action` (Playwright) + tests | IA | ⛔ Descartada | - | - | glm-5.3-flash |
 | T-041 | Bucle CoT explícito ("Thinking") con streaming visible | IA | ⏳ Pendiente | T-036 | - | glm-5.3-flash |
 | T-042 | Auto-Bug Detection: análisis de fallos de terminal | IA | ⏳ Pendiente | T-036 | T-043 | glm-5.3-flash |

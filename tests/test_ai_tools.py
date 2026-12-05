@@ -272,3 +272,30 @@ def test_update_task_plan(tools):
         assert "[ ] **Step 3**: Testing (pending)" in content
         
     os.remove(task_file_path)
+
+
+def test_notify_user_emits_non_blocking_event(tools):
+    from event_bus import Events, event_bus
+
+    received = []
+
+    def listener(payload):
+        received.append(payload)
+
+    event_bus.subscribe(Events.USER_NOTIFICATION, listener)
+    try:
+        result = tools.notify_user("Procesando archivos", "warning")
+        assert "Notification (warning)" in result
+        assert received == [{"message": "Procesando archivos", "type": "warning"}]
+    finally:
+        event_bus.unsubscribe(Events.USER_NOTIFICATION, listener)
+
+
+def test_notify_user_validates_type_and_message(tools):
+    assert "Notification (info)" in tools.notify_user("Aviso", "bogus")
+    assert "Error" in tools.notify_user("   ")
+
+
+def test_notify_user_is_registered(tools):
+    names = [schema["function"]["name"] for schema in tools.get_tool_schemas()]
+    assert names.count("notify_user") == 1

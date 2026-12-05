@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 17 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 40 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-063). 3 bloqueadas por dependencias.
+> 63 tareas IA: 16 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 41 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-039, T-057…T-063). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -46,7 +46,7 @@
 - [x] **T-034**: Tests de performance — import de núcleo, lexing de archivo grande, scheduling asíncrono, guard de tamaño (depende de: -)
 - [x] **T-035**: Persistencia del histórico y configuración del runner — `.nano/testing/*.json`, selector en Test Explorer (depende de: T-029, T-030)
 - [x] **T-036**: Bucle de `tool_calls` hasta cumplir el objetivo — `GoalTracker`, reintentos por error y sin plan externo (depende de: -)
-- [ ] **T-039**: Tool `notify_user` (depende de: -)
+- [x] **T-039**: Tool `notify_user` — notificación no bloqueante vía `USER_NOTIFICATION` (depende de: -)
 - [ ] **T-042**: Auto-Bug Detection (depende de: T-036)
 - [ ] **T-043**: Explicación dinámica de errores de terminal (depende de: T-042)
 
@@ -119,6 +119,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-061**: `ai/sdd_catalog.py` — catálogo defaults/workspace, inyección de 1-2 skills y redacción de secretos; 5 tests.
 - [x] **T-062**: `ai/task_plan.py` + `AIAgent` + `AgentPanel` — plan visible con estados y actividad tras cada acción; 5 tests.
 - [x] **T-063**: `ui/methodology_window.py` + catálogo editable — listar/activar/editar/restaurar; 5 tests.
+- [x] **T-039**: `notify_user` + `Events.USER_NOTIFICATION` — avisos no bloqueantes en la UI; 3 tests.
 
 ## Descartadas
 

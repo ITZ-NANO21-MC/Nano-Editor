@@ -218,8 +218,23 @@ class App(ctk.CTk, AIHandler, FileHandler):
         
         # Subscribe to events
         event_bus.subscribe(Events.FILE_OPEN_REQUEST, self.open_file)
+        event_bus.subscribe(Events.USER_NOTIFICATION, self._on_user_notification)
         
         self.update_status_bar()
+
+    def _on_user_notification(self, payload):
+        """Programar una notificación de la IA en el hilo de la UI."""
+        if not isinstance(payload, dict):
+            payload = {"message": str(payload), "type": "info"}
+        message = str(payload.get("message", ""))
+        kind = str(payload.get("type", "info"))
+        self.after(0, lambda: self._show_user_notification(message, kind))
+
+    def _show_user_notification(self, message: str, kind: str) -> None:
+        handler = getattr(self.feedback, f"show_{kind}", None)
+        if not callable(handler):
+            handler = self.feedback.show_info
+        handler(message)
 
     def _init_bindings(self):
         """Setup event bindings."""
