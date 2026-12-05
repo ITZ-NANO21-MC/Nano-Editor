@@ -2,7 +2,14 @@
 from types import SimpleNamespace
 
 from ai.agent import AIAgent
-from ai.sdd_catalog import build_methodology_context, load_catalog, select_skills
+from ai.sdd_catalog import (
+    build_methodology_context,
+    load_catalog,
+    restore_item,
+    save_item_content,
+    select_skills,
+    set_item_auto,
+)
 
 
 def _workspace_skill(tmp_path, name, content, auto="true"):
@@ -78,3 +85,40 @@ def test_agent_injects_methodology_and_notifies(monkeypatch, tmp_path):
     assert captured
     assert "Metodología SDD" in captured[0][0]["content"]
     assert any(event == "system" and "Skills aplicadas" in message for event, message in events)
+
+
+def test_set_auto_and_restore_workspace_override(tmp_path):
+    item = next(
+        item for item in load_catalog(tmp_path)
+        if item.name == "spec-driven-development" and item.kind == "skills"
+    )
+    target = set_item_auto(item, tmp_path, False)
+
+    reloaded = next(
+        candidate for candidate in load_catalog(tmp_path)
+        if candidate.name == "spec-driven-development" and candidate.kind == "skills"
+    )
+    assert reloaded.source == "workspace"
+    assert reloaded.auto is False
+    assert "Spec-Driven Development" in target.read_text(encoding="utf-8")
+
+    assert restore_item(reloaded, tmp_path) is True
+    restored = next(
+        candidate for candidate in load_catalog(tmp_path)
+        if candidate.name == "spec-driven-development" and candidate.kind == "skills"
+    )
+    assert restored.source == "default"
+    assert restored.auto is True
+
+
+def test_save_item_content_creates_workspace_override(tmp_path):
+    item = next(
+        item for item in load_catalog(tmp_path)
+        if item.name == "plan" and item.kind == "commands"
+    )
+    target = save_item_content(item, tmp_path, "---\nname: plan\n---\nContenido local")
+
+    reloaded = next(candidate for candidate in load_catalog(tmp_path) if candidate.name == "plan")
+    assert reloaded.source == "workspace"
+    assert reloaded.content == "Contenido local"
+    assert "Contenido local" in target.read_text(encoding="utf-8")

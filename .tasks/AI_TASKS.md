@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 18 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 39 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-062). 3 bloqueadas por dependencias.
+> 63 tareas IA: 17 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 40 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-063). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -87,7 +87,7 @@
 - [x] **T-060**: Bundle `.opencode/` + copia editable en `.nano/opencode/`; 4 tests (depende de: -)
 - [x] **T-061**: `ai/sdd_catalog.py` — defaults + overrides e inyección de 1-2 skills con aviso y redacción de secretos (depende de: T-060)
 - [x] **T-062**: Plan visible obligatorio en `.nano/agent_task.md` con estados, actividad tras cada tool y apertura en editor (depende de: T-060)
-- [ ] **T-063**: UI para activar/editar/restaurar skills, commands y agents (depende de: T-060, T-061, T-062)
+- [x] **T-063**: UI para activar/editar/restaurar skills, commands y agents (depende de: T-060, T-061, T-062)
 
 ## Bloqueadas
 
@@ -118,6 +118,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-060**: `.opencode/` bundle SDD + `ai/methodology_bundle.py` — skills/commands/agents copiados a `.nano/opencode/`.
 - [x] **T-061**: `ai/sdd_catalog.py` — catálogo defaults/workspace, inyección de 1-2 skills y redacción de secretos; 5 tests.
 - [x] **T-062**: `ai/task_plan.py` + `AIAgent` + `AgentPanel` — plan visible con estados y actividad tras cada acción; 5 tests.
+- [x] **T-063**: `ui/methodology_window.py` + catálogo editable — listar/activar/editar/restaurar; 5 tests.
 
 ## Descartadas
 

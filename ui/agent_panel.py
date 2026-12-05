@@ -6,6 +6,7 @@ from ai.agent import AIAgent
 from ai.utils import process_ai_code_output
 from core.syntax_highlighter import SyntaxHighlighter
 from event_bus import Events, event_bus
+from ui.methodology_window import MethodologyWindow
 
 class AgentPanel(customtkinter.CTkFrame):
     """
@@ -59,12 +60,32 @@ class AgentPanel(customtkinter.CTkFrame):
         )
         self.action_btn.grid(row=0, column=1, sticky="e")
 
+        self.methodology_btn = customtkinter.CTkButton(
+            self.input_frame,
+            text="⚙",
+            command=self.open_methodology,
+            width=40,
+            height=40,
+            font=("Segoe UI", 14),
+        )
+        self.methodology_btn.grid(row=0, column=2, sticky="e", padx=(5, 0))
+
         # Welcome Message
         self._add_trace_item("system", "🤖 Nano-Agent Ready.\nDescribe a task and I will perform actions to solve it.")
         
         # We removed the synchronous override of terminal_run because 
         # the agent now uses the advanced asynchronous subprocess.Popen 
         # implementation located directly in ai/tools.py
+
+    def open_methodology(self):
+        import os
+
+        workspace_root = os.getcwd()
+        if self.app and hasattr(self.app, "workspace_manager") and self.app.workspace_manager.folders:
+            workspace_root = self.app.workspace_manager.folders[0]
+        elif self.app and hasattr(self.app, "file_tree") and self.app.file_tree.current_path:
+            workspace_root = self.app.file_tree.current_path
+        MethodologyWindow(self, workspace_root).grab_set()
 
     def start_agent(self):
         """Start the agent loop in a thread."""

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple, Union
@@ -141,3 +142,74 @@ def build_methodology_context(
         content = _redact(item.content)[:_MAX_SKILL_CHARS]
         blocks.append(f"## Skill: {item.name}\n{content}")
     return "\n\n".join(blocks), selected
+
+
+def _relative_item_path(item: CatalogItem, workspace_root=None) -> Path:
+    roots = []
+    if workspace_root:
+        roots.append(workspace_bundle_dir(workspace_root))
+    roots.append(DEFAULT_BUNDLE_DIR)
+    for root in roots:
+        try:
+            return Path(item.path).relative_to(root)
+        except (ValueError, TypeError):
+            continue
+    return Path(item.kind) / (
+        f"{item.name}/SKILL.md" if item.kind == "skills" else f"{item.name}.md"
+    )
+
+
+def workspace_item_path(item: CatalogItem, workspace_root) -> Path:
+    return workspace_bundle_dir(workspace_root) / _relative_item_path(item, workspace_root)
+
+
+def ensure_workspace_copy(item: CatalogItem, workspace_root) -> Path:
+    destination = workspace_item_path(item, workspace_root)
+    if destination.exists():
+        return destination
+    relative = _relative_item_path(item, workspace_root)
+    source = DEFAULT_BUNDLE_DIR / relative
+    if not source.exists():
+        source = Path(item.path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+    return destination
+
+
+def _with_auto_flag(text: str, enabled: bool) -> str:
+    value = "true" if enabled else "false"
+    if not text.startswith("---"):
+        return f"---\nauto: {value}\n---\n{text}"
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return f"---\nauto: {value}\n---\n{text}"
+    lines = parts[1].splitlines()
+    for index, line in enumerate(lines):
+        if line.strip().lower().startswith("auto:"):
+            lines[index] = f"auto: {value}"
+            break
+    else:
+        lines.append(f"auto: {value}")
+    return "---\n" + "\n".join(lines) + "\n---" + parts[2]
+
+
+def set_item_auto(item: CatalogItem, workspace_root, enabled: bool) -> Path:
+    target = ensure_workspace_copy(item, workspace_root)
+    target.write_text(_with_auto_flag(target.read_text(encoding="utf-8"), enabled), encoding="utf-8")
+    return target
+
+
+def save_item_content(item: CatalogItem, workspace_root, content: str) -> Path:
+    target = ensure_workspace_copy(item, workspace_root)
+    target.write_text(content, encoding="utf-8")
+    return target
+
+
+def restore_item(item: CatalogItem, workspace_root) -> bool:
+    relative = _relative_item_path(item, workspace_root)
+    target = workspace_bundle_dir(workspace_root) / relative
+    default = DEFAULT_BUNDLE_DIR / relative
+    if not target.exists() or not default.exists():
+        return False
+    target.unlink()
+    return True

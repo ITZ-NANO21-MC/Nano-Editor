@@ -1,10 +1,12 @@
 """VS Code style sidebar with activity bar."""
+import os
 import tkinter as tk
 
 import customtkinter as ctk
 from pygments.styles import get_all_styles
 
 from core.icon_utils import render_ctk_icon, render_icon
+from ui.methodology_window import MethodologyWindow
 
 
 class VSCodeSidebar(ctk.CTkFrame):
@@ -617,7 +619,8 @@ class SettingsPanel(ctk.CTkFrame):
         categories = [
             ("Apariencia", self.open_appearance),
             ("Paneles", self.open_panels),
-            ("Configuración de IA", self.open_ai)
+            ("Configuración de IA", self.open_ai),
+            ("Metodología del agente", self.open_methodology),
         ]
         
         for name, cmd in categories:
@@ -638,6 +641,14 @@ class SettingsPanel(ctk.CTkFrame):
 
     def open_ai(self):
         AIModelSettingsWindow(self.app, self.app).grab_set()
+
+    def open_methodology(self):
+        workspace_root = os.getcwd()
+        if hasattr(self.app, "workspace_manager") and self.app.workspace_manager.folders:
+            workspace_root = self.app.workspace_manager.folders[0]
+        elif hasattr(self.app, "file_tree") and self.app.file_tree.current_path:
+            workspace_root = self.app.file_tree.current_path
+        MethodologyWindow(self.app, workspace_root).grab_set()
 
     def update_provider_models(self, provider):
         models = self.providers.get(provider, [])
