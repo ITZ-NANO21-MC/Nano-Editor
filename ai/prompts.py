@@ -97,10 +97,12 @@ Code:
 
 {STRICT_INSTRUCTIONS}"""
 
-def get_agent_system_prompt(project_context: str = "") -> str:
+def get_agent_system_prompt(project_context: str = "", methodology_context: str = "") -> str:
     return f"""You are Nano-Agent, an expert autonomous software engineer built into NanoEditor.
 
 {project_context}
+
+{methodology_context}
 
 CORE INSTRUCTIONS:
 0. Work iteratively: use tools directly and verify their results. No external plan file is required; keep the next action in your own reasoning and continue until the user's goal is actually achieved.

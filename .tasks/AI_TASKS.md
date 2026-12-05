@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 20 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 37 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-060). 3 bloqueadas por dependencias.
+> 63 tareas IA: 19 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 38 completadas (Partes 1 y 2 + T-021…T-025, T-027, T-034…T-036, T-057…T-061). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -85,7 +85,7 @@
 ## Metodología SDD para el agente
 
 - [x] **T-060**: Bundle `.opencode/` + copia editable en `.nano/opencode/`; 4 tests (depende de: -)
-- [ ] **T-061**: `ai/sdd_catalog.py` — defaults + overrides e inyección de 1-2 skills (depende de: T-060)
+- [x] **T-061**: `ai/sdd_catalog.py` — defaults + overrides e inyección de 1-2 skills con aviso y redacción de secretos (depende de: T-060)
 - [ ] **T-062**: Plan visible obligatorio en `.nano/agent_task.md` con estados y apertura en editor (depende de: T-060)
 - [ ] **T-063**: UI para activar/editar/restaurar skills, commands y agents (depende de: T-060, T-061, T-062)
 
@@ -116,6 +116,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-058**: File tree — reveal/refresh al cambiar workspace, tab o archivo abierto; suscripciones a eventos y tests de regresión.
 - [x] **T-059**: GUI — temas de sintaxis y fuentes curados (“más usados”), selector de familia de fuente sin enumerar fuentes del sistema.
 - [x] **T-060**: `.opencode/` bundle SDD + `ai/methodology_bundle.py` — skills/commands/agents copiados a `.nano/opencode/`.
+- [x] **T-061**: `ai/sdd_catalog.py` — catálogo defaults/workspace, inyección de 1-2 skills y redacción de secretos; 5 tests.
 
 ## Descartadas
 

@@ -12,6 +12,7 @@ from config import config
 from logger import logger
 from ai.client import AIClient
 from ai.methodology_bundle import install_bundle
+from ai.sdd_catalog import build_methodology_context
 from ai.tools import ToolRegistry
 import ai.prompts as ai_prompts
 from ai.security import AISecurityManager, PermissionLevel
@@ -98,8 +99,19 @@ class AIAgent:
         if workspace_root:
             install_bundle(workspace_root)
 
+        methodology_context = ""
+        selected_skills = []
+        if config.get_bool("AI_SKILLS_AUTO", True):
+            methodology_context, selected_skills = build_methodology_context(
+                workspace_root or os.getcwd(),
+                user_goal,
+                limit=2,
+            )
+            if selected_skills and callback:
+                callback("system", "Skills aplicadas: " + ", ".join(item.name for item in selected_skills))
+
         # 1. System Prompt
-        system_prompt = ai_prompts.get_agent_system_prompt(project_context)
+        system_prompt = ai_prompts.get_agent_system_prompt(project_context, methodology_context)
         # We don't send system prompt as a separate message if the API doesn't support it well,
         # but for now we'll prepend it to the first user message or use it if the client supports it.
         # LiteLLM/Gemini usually handles system prompts via 'system' role or prepending.
