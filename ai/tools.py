@@ -12,6 +12,7 @@ from typing import Dict, Any, List, Callable, Optional
 from config import config
 from logger import logger
 from event_bus import event_bus, Events
+from ai.bug_detector import detect_terminal_bug
 from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
 
 class ToolRegistry:
@@ -114,6 +115,19 @@ class ToolRegistry:
                     },
                 },
                 "required": ["message"],
+            }
+        )
+
+        self.register_tool(
+            name="detect_terminal_bug",
+            func=self.detect_terminal_bug,
+            description="Analyze terminal output and return a structured bug report (kind, message, file, line, evidence). Use after failed commands.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "output": {"type": "string", "description": "Terminal output to analyze"}
+                },
+                "required": ["output"],
             }
         )
 
@@ -358,6 +372,15 @@ class ToolRegistry:
             return "❌ Error: notification message is empty"
         event_bus.emit(Events.USER_NOTIFICATION, {"message": text, "type": kind})
         return f"✅ Notification ({kind}) sent to user."
+
+    def detect_terminal_bug(self, output: str) -> str:
+        """Detectar un fallo estructurado en la salida de terminal."""
+        detection = detect_terminal_bug(output)
+        if detection is None:
+            return "✅ No se detectó ningún fallo en la salida"
+        payload = detection.to_dict()
+        event_bus.emit(Events.BUG_DETECTED, payload)
+        return json.dumps(payload, ensure_ascii=False)
 
     def grep_search(self, directory: str, query: str) -> str:
         try:

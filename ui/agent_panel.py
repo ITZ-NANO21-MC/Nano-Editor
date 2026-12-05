@@ -212,6 +212,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "system":   ("#888888", "#888888"),
             "plan":     ("#7030A0", "#C58AF9"),
             "plan_updated": ("#7030A0", "#C58AF9"),
+            "bug":     ("#E65100", "#FFB74D"),
             "separator":("#CCCCCC", "#444444")
         }
         
@@ -225,6 +226,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "system": "ℹ️",
             "plan": "📋",
             "plan_updated": "📝",
+            "bug": "🐞",
             "separator": ""
         }
         
