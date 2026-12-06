@@ -2,6 +2,7 @@
 AI Agent Logic (The Brain)
 Implements the ReAct loop (Reasoning + Acting) for autonomous tasks.
 """
+import inspect
 import json
 import os
 import re
@@ -26,6 +27,74 @@ _FAILURE_RE = re.compile(
     r"❌|\berror\b|\bfailed\b|\bnot found\b|\bno such file\b|\btraceback\b",
     re.IGNORECASE,
 )
+_THINKING_OPEN = "<thinking>"
+_THINKING_CLOSE = "</thinking>"
+
+
+def strip_thinking(text: Any) -> str:
+    cleaned = re.sub(r"<thinking>.*?</thinking>", "", str(text or ""), flags=re.DOTALL)
+    cleaned = re.sub(r"<thinking>.*$", "", cleaned, flags=re.DOTALL)
+    return cleaned.strip()
+
+
+class ThinkingStream:
+    def __init__(self, callback: Optional[Callable[[str, Optional[str]], None]]):
+        self.callback = callback
+        self.buffer = ""
+        self.cursor = 0
+        self.open = False
+
+    def feed(self, delta: str) -> None:
+        if not delta:
+            return
+        self.buffer += str(delta)
+        while self._process():
+            pass
+
+    def flush(self) -> None:
+        if not self.open:
+            return
+        tail = self.buffer[self.cursor:]
+        if tail:
+            self._emit(tail)
+        self.cursor = len(self.buffer)
+        self.open = False
+
+    def _emit(self, text: str) -> None:
+        if text and self.callback:
+            self.callback("thinking_delta", text)
+
+    def _process(self) -> bool:
+        if not self.open:
+            index = self.buffer.find(_THINKING_OPEN, self.cursor)
+            if index == -1:
+                tail = self.buffer[self.cursor:]
+                keep = min(len(tail), len(_THINKING_OPEN) - 1)
+                if len(tail) > keep:
+                    self.cursor = len(self.buffer) - keep
+                return False
+            self.cursor = index + len(_THINKING_OPEN)
+            self.open = True
+            self._emit("\n")
+            return True
+
+        end = self.buffer.find(_THINKING_CLOSE, self.cursor)
+        if end == -1:
+            tail = self.buffer[self.cursor:]
+            keep = min(len(tail), len(_THINKING_CLOSE) - 1)
+            emit_length = len(tail) - keep
+            if emit_length > 0:
+                self._emit(tail[:emit_length])
+                self.cursor += emit_length
+            return False
+
+        tail = self.buffer[self.cursor:end]
+        if tail:
+            self._emit(tail)
+        self.cursor = end + len(_THINKING_CLOSE)
+        self.open = False
+        self._emit("\n")
+        return True
 
 
 @dataclass
@@ -143,17 +212,32 @@ class AIAgent:
             
             try:
                 if callback: callback("thinking", f"Step {step_count}: Reasoning...")
-                response = self._call_llm(self.history, tools=self.tools.get_tool_schemas())
-                
+                thinking_stream = ThinkingStream(callback)
+                llm_kwargs = {
+                    "messages": self.history,
+                    "tools": self.tools.get_tool_schemas(),
+                }
+                try:
+                    parameters = inspect.signature(self._call_llm).parameters
+                    if "on_delta" in parameters or any(
+                        item.kind == inspect.Parameter.VAR_KEYWORD
+                        for item in parameters.values()
+                    ):
+                        llm_kwargs["on_delta"] = thinking_stream.feed
+                except (TypeError, ValueError):
+                    pass
+                response = self._call_llm(**llm_kwargs)
+                thinking_stream.flush()
+
                 if not response.choices:
                     logger.error("Empty response from LLM (no choices)")
                     if callback: callback("error", "The model returned an empty response. Retrying...")
                     continue
 
                 message = response.choices[0].message
-                content = message.content
+                content = strip_thinking(message.content)
                 tool_calls = getattr(message, 'tool_calls', None)
-                
+
                 if content:
                     logger.info(f"🤖 Agent Thought: {content}")
                     self.history.append({"role": "assistant", "content": content})
@@ -319,9 +403,16 @@ class AIAgent:
             self._unresolved_files.add(name)
             logger.warning(f"Agent referenced missing/unreadable file: {name}")
 
-    def _call_llm(self, messages, tools=None):
-        """Use AIClient for chat completions."""
+    def _call_llm(self, messages, tools=None, on_delta=None):
+        """Use AIClient for chat completions with visible thinking stream."""
         model = config.get('AI_MODEL', 'gemini/gemini-2.0-flash-exp')
+        if config.get_bool("AI_COT_STREAM", True) and hasattr(self.client, "stream_chat_completion"):
+            return self.client.stream_chat_completion(
+                messages=messages,
+                model=model,
+                tools=tools,
+                on_delta=on_delta,
+            )
         return self.client.chat_completion(
             messages=messages,
             model=model,

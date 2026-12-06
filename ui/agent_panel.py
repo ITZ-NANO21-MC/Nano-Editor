@@ -19,6 +19,8 @@ class AgentPanel(customtkinter.CTkFrame):
         self.agent = AIAgent()
         self.is_running = False
         self.thread = None
+        self._thinking_label = None
+        self._thinking_text = ""
 
         # --- Layout ---
         self.grid_rowconfigure(0, weight=1) # Content
@@ -140,10 +142,41 @@ class AgentPanel(customtkinter.CTkFrame):
     def _agent_callback(self, event_type, message):
         """Callback from agent to update UI and reveal the task plan."""
         def apply():
+            if event_type == "thinking":
+                self._thinking_label = None
+                self._thinking_text = ""
+            if event_type == "thinking_delta":
+                self._append_thinking_delta(message)
+                return
             self._add_trace_item(event_type, message)
             if event_type == "plan" and message:
                 event_bus.emit(Events.FILE_OPEN_REQUEST, message)
         self.after(0, apply)
+
+    def _append_thinking_delta(self, delta):
+        """Append streamed reasoning to the current thinking trace item."""
+        if self._thinking_label is None:
+            frame = customtkinter.CTkFrame(self.trace_view, fg_color="transparent")
+            frame.pack(fill="x", padx=5, pady=2)
+            label = customtkinter.CTkLabel(
+                frame,
+                text="💭 ",
+                text_color=("#7030A0", "#C58AF9"),
+                font=("Consolas", 11),
+                anchor="w",
+                justify="left",
+                wraplength=280,
+            )
+            label.pack(fill="x")
+            self._thinking_label = label
+            self._thinking_text = ""
+
+        self._thinking_text += str(delta)
+        self._thinking_label.configure(text=f"💭 {self._thinking_text}")
+        try:
+            self.trace_view._parent_canvas.yview_moveto(1.0)
+        except Exception:
+            pass
 
     def _agent_approval_callback(self, tool_name, tool_args) -> bool:
         """Called from agent thread. Shows dialog on main thread, blocks until choice."""
@@ -204,6 +237,7 @@ class AgentPanel(customtkinter.CTkFrame):
         # Style config
         colors = {
             "thinking": ("#666666", "#999999"), # Gray
+            "thinking_delta": ("#7030A0", "#C58AF9"),
             "thought":  ("#333333", "#E0E0E0"), # Normal Text
             "tool":     ("#007ACC", "#4A9EFF"), # Blue
             "answer":   ("#107C10", "#6CC45E"), # Green
@@ -219,6 +253,7 @@ class AgentPanel(customtkinter.CTkFrame):
         
         icon = {
             "thinking": "🤔",
+            "thinking_delta": "💭",
             "thought": "💭",
             "tool": "🛠️",
             "answer": "✅",

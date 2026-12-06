@@ -1,5 +1,6 @@
 import litellm
-from typing import Callable, Optional, Generator
+from types import SimpleNamespace
+from typing import Callable, Dict, Optional, Generator
 from config import config
 from logger import logger
 
@@ -119,6 +120,69 @@ class AIClient:
 
         except Exception as e:
             logger.error(f"Chat Completion Error: {e}")
+            raise e
+
+    def stream_chat_completion(
+        self,
+        messages: list,
+        model: str,
+        tools: Optional[list] = None,
+        on_delta: Optional[Callable[[str], None]] = None,
+    ):
+        """Stream a chat completion and return the assembled response object."""
+        api_key = self._get_api_key(model)
+        try:
+            kwargs = {
+                "model": model,
+                "messages": messages,
+                "api_key": api_key,
+                "timeout": self.timeout,
+                "stream": True,
+            }
+            if tools:
+                kwargs["tools"] = tools
+                kwargs["tool_choice"] = "auto"
+
+            content_parts: list[str] = []
+            tool_calls: Dict[int, dict] = {}
+            for chunk in litellm.completion(**kwargs):
+                delta = chunk.choices[0].delta
+                text = getattr(delta, "content", None)
+                if text:
+                    content_parts.append(text)
+                    if on_delta:
+                        on_delta(text)
+                for item in getattr(delta, "tool_calls", None) or []:
+                    index = getattr(item, "index", 0)
+                    entry = tool_calls.setdefault(
+                        index,
+                        {"id": None, "type": "function", "function": {"name": "", "arguments": ""}},
+                    )
+                    if getattr(item, "id", None):
+                        entry["id"] = item.id
+                    function = entry["function"]
+                    item_function = getattr(item, "function", None)
+                    if item_function is not None:
+                        if getattr(item_function, "name", None):
+                            function["name"] += item_function.name
+                        if getattr(item_function, "arguments", None):
+                            function["arguments"] += item_function.arguments
+
+            message = SimpleNamespace(
+                content="".join(content_parts),
+                tool_calls=[
+                    SimpleNamespace(
+                        id=entry["id"] or f"call_{index}",
+                        type="function",
+                        function=SimpleNamespace(**entry["function"]),
+                    )
+                    for index, entry in sorted(tool_calls.items())
+                ] or None,
+            )
+            return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+        except Exception as e:
+            logger.error(f"Stream Chat Completion Error: {e}")
             raise e
 
     def stream_content(self, prompt: str, model: str) -> Generator[str, None, None]:

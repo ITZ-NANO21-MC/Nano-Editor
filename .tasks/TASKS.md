@@ -55,7 +55,7 @@
 | T-038 | Tool `read_url_content` + tests | IA | ✅ Hecho | - | - | deepseek-v4.1-flash |
 | T-039 | Tool `notify_user` (notificación no bloqueante en la UI) + tests | IA | ✅ Hecho | - | - | mimo-v2.6-flash |
 | T-040 | Tool `browser_action` (Playwright) + tests | IA | ⛔ Descartada | - | - | glm-5.3-flash |
-| T-041 | Bucle CoT explícito ("Thinking") con streaming visible | IA | ⏳ Pendiente | T-036 | - | glm-5.3-flash |
+| T-041 | Bucle CoT explícito ("Thinking") con streaming visible | IA | ✅ Hecho | T-036 | - | glm-5.3-flash |
 | T-042 | Auto-Bug Detection: análisis de fallos de terminal | IA | ✅ Hecho | T-036 | T-043 | glm-5.3-flash |
 | T-043 | Explicación dinámica de errores de terminal | IA | ✅ Hecho | T-042 | - | deepseek-v4.1-flash |
 | T-044 | Panel de Progreso Agéntico (task boundaries) en `ui/agent_panel.py` | IA | ⏳ Pendiente | T-036 | - | big-pickle |
