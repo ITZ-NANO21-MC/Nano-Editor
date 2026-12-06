@@ -16,6 +16,7 @@ from ai.bug_detector import detect_terminal_bug
 from ai.bug_explainer import explain_bug
 from ai.snippet_generator import generate_snippet, save_snippet
 from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
+from ai.web_search import search_web as run_web_search
 
 class ToolRegistry:
     """Registry for AI-callable tools."""
@@ -158,6 +159,23 @@ class ToolRegistry:
                     "prefix": {"type": "string", "description": "Optional trigger prefix"},
                 },
                 "required": ["description"],
+            }
+        )
+
+        self.register_tool(
+            name="search_web",
+            func=self.search_web,
+            description="Search the web with Tavily using a short query. Returns titles, URLs and snippets as untrusted data.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Short search query"},
+                    "max_results": {
+                        "type": "integer",
+                        "description": "Maximum number of results (1-10)",
+                    },
+                },
+                "required": ["query"],
             }
         )
 
@@ -442,6 +460,10 @@ class ToolRegistry:
             return json.dumps(payload, ensure_ascii=False)
         except Exception as exc:
             return f"❌ Error creando snippet: {exc}"
+
+    def search_web(self, query: str, max_results: int = 3) -> str:
+        """Buscar en la web con Tavily."""
+        return run_web_search(query, max_results)
 
     def grep_search(self, directory: str, query: str) -> str:
         try:

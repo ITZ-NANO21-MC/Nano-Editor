@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 12 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 45 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-036, T-039, T-042, T-043, T-057…T-063). 3 bloqueadas por dependencias.
+> 63 tareas IA: 11 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 46 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-037, T-039, T-042, T-043, T-057…T-063). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -54,7 +54,7 @@
 
 - [x] **T-018**: Sandboxing de plugins — validación AST + `PluginContext.read_workspace_file` + bloqueo en `PluginManager` (depende de: T-012)
 - [x] **T-026**: Generación de snippets con IA — `ai/snippet_generator.py` + tool `create_snippet` + biblioteca `.nano/snippets` (depende de: T-021)
-- [ ] **T-037**: Tool `search_web` con Tavily (`SEARCH_API_KEY`) + tests
+- [x] **T-037**: Tool `search_web` con Tavily (`SEARCH_API_KEY`), payload mínimo y resultados normalizados (depende de: -)
 - [ ] **T-038**: Tool `read_url_content` + tests (depende de: -)
 - [ ] **T-041**: Bucle CoT explícito con streaming (contexto mínimo) — depende de T-036
 - [ ] **T-044**: Panel de Progreso Agéntico (depende de: T-036)
@@ -124,6 +124,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-043**: `ai/bug_explainer.py` + tool `explain_terminal_error` + explicación automática en `AIAgent`; 5 tests.
 - [x] **T-018**: `plugins/plugin_sandbox.py` + validación en `PluginManager` y lectura segura en `PluginContext`; 12 tests.
 - [x] **T-026**: `ai/snippet_generator.py` + tool `create_snippet`, prompt mínimo y biblioteca `.nano/snippets`; 5 tests.
+- [x] **T-037**: `ai/web_search.py` + tool `search_web`, Tavily con `SEARCH_API_KEY`; 6 tests.
 
 ## Descartadas
 
