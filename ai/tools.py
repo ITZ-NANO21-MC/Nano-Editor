@@ -16,6 +16,7 @@ from ai.bug_detector import detect_terminal_bug
 from ai.bug_explainer import explain_bug
 from ai.snippet_generator import generate_snippet, save_snippet
 from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
+from ai.url_reader import read_url_content as run_read_url_content
 from ai.web_search import search_web as run_web_search
 
 class ToolRegistry:
@@ -176,6 +177,23 @@ class ToolRegistry:
                     },
                 },
                 "required": ["query"],
+            }
+        )
+
+        self.register_tool(
+            name="read_url_content",
+            func=self.read_url_content,
+            description="Fetch a public URL and return its readable text as untrusted data. No scripts or local network access.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "url": {"type": "string", "description": "Public http/https URL"},
+                    "max_chars": {
+                        "type": "integer",
+                        "description": "Maximum characters of text to return (500-12000)",
+                    },
+                },
+                "required": ["url"],
             }
         )
 
@@ -464,6 +482,10 @@ class ToolRegistry:
     def search_web(self, query: str, max_results: int = 3) -> str:
         """Buscar en la web con Tavily."""
         return run_web_search(query, max_results)
+
+    def read_url_content(self, url: str, max_chars: int = 6000) -> str:
+        """Leer el texto de una URL pública."""
+        return run_read_url_content(url, max_chars)
 
     def grep_search(self, directory: str, query: str) -> str:
         try:
