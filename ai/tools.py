@@ -14,6 +14,7 @@ from logger import logger
 from event_bus import event_bus, Events
 from ai.bug_detector import detect_terminal_bug
 from ai.bug_explainer import explain_bug
+from ai.snippet_generator import generate_snippet, save_snippet
 from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
 
 class ToolRegistry:
@@ -142,6 +143,21 @@ class ToolRegistry:
                     "output": {"type": "string", "description": "Terminal output to analyze and explain"}
                 },
                 "required": ["output"],
+            }
+        )
+
+        self.register_tool(
+            name="create_snippet",
+            func=self.create_snippet,
+            description="Generate a reusable code snippet with AI and save it in the workspace library.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "description": {"type": "string", "description": "What the snippet should do"},
+                    "language": {"type": "string", "description": "Target language, e.g. python"},
+                    "prefix": {"type": "string", "description": "Optional trigger prefix"},
+                },
+                "required": ["description"],
             }
         )
 
@@ -405,6 +421,27 @@ class ToolRegistry:
         payload = explanation.to_dict()
         event_bus.emit(Events.BUG_EXPLAINED, payload)
         return json.dumps(payload, ensure_ascii=False)
+
+    def create_snippet(
+        self,
+        description: str,
+        language: str = "python",
+        prefix: str = "",
+    ) -> str:
+        """Generar y guardar un snippet con IA en la biblioteca del workspace."""
+        try:
+            snippet = generate_snippet(description, language, prefix)
+            target = save_snippet(snippet, self.workspace_root)
+            payload = {
+                "prefix": snippet.prefix,
+                "language": snippet.language,
+                "description": snippet.description,
+                "path": str(target),
+            }
+            event_bus.emit(Events.SNIPPET_CREATED, payload)
+            return json.dumps(payload, ensure_ascii=False)
+        except Exception as exc:
+            return f"❌ Error creando snippet: {exc}"
 
     def grep_search(self, directory: str, query: str) -> str:
         try:
