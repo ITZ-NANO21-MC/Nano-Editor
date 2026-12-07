@@ -14,6 +14,7 @@ from logger import logger
 from event_bus import event_bus, Events
 from ai.artifacts import ARTIFACT_NAMES
 from ai.bug_detector import detect_terminal_bug
+from ai.code_reviewer import review_code as run_code_review
 from ai.bug_explainer import explain_bug
 from ai.snippet_generator import generate_snippet, save_snippet
 from ai.task_plan import TaskPlan, TaskStep, plan_path, save_plan
@@ -195,6 +196,20 @@ class ToolRegistry:
                     },
                 },
                 "required": ["url"],
+            }
+        )
+
+        self.register_tool(
+            name="code_review",
+            func=self.code_review,
+            description="Review a workspace file with AI using minimal context and secret redaction.",
+            parameters={
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Workspace file path to review"},
+                    "focus": {"type": "string", "description": "Optional review focus"},
+                },
+                "required": ["path"],
             }
         )
 
@@ -487,6 +502,23 @@ class ToolRegistry:
     def read_url_content(self, url: str, max_chars: int = 6000) -> str:
         """Leer el texto de una URL pública."""
         return run_read_url_content(url, max_chars)
+
+    def code_review(self, path: str, focus: str = "") -> str:
+        """Revisar un archivo del workspace con IA."""
+        result = run_code_review(path, focus, workspace_root=self.workspace_root)
+        if result.startswith("{"):
+            try:
+                data = json.loads(result)
+                event_bus.emit(
+                    Events.CODE_REVIEWED,
+                    {
+                        "path": data.get("path", path),
+                        "findings": len(data.get("findings", [])),
+                    },
+                )
+            except (TypeError, ValueError):
+                pass
+        return result
 
     def grep_search(self, directory: str, query: str) -> str:
         try:

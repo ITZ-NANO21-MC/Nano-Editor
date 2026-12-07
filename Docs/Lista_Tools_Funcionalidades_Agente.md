@@ -21,9 +21,10 @@ Estas son las funciones que el LLM podrá invocar mediante JSON. Cada una requie
 *   [x] **`send_command_input(command_id, input)`**: Interactuar con procesos que piden datos (como confirmar [y/N] o insertar nombres).
 
 ### 🌐 Investigación y Visión
-*   **`search_web(query)`**: Buscar soluciones en Google/StackOverflow/Docs.
-*   **`read_url_content(url)`**: Leer la documentación de una página web para aprender a usar una librería.
-*   **`browser_action(action_type, params)`**: (Avanzado) Abrir un navegador (Playwright) para probar la UI que se está desarrollando.
+*   [x] **`search_web(query)`**: Buscar soluciones con Tavily (`SEARCH_API_KEY`).
+*   [x] **`read_url_content(url)`**: Leer documentación pública con validación SSRF.
+*   [x] **`code_review(path, focus)`**: Revisar un archivo con contexto mínimo y secretos redactados.
+*   [x] **`browser_action(action_type, params)`**: Descartada por T-H104 (sin Playwright).
 
 ---
 

@@ -31,6 +31,7 @@ class AgentPanel(customtkinter.CTkFrame):
         self.plan_path = ""
         self._artifact_window = None
         event_bus.subscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
+        event_bus.subscribe(Events.CODE_REVIEWED, self._on_code_reviewed)
 
         # --- Layout ---
         self.grid_rowconfigure(0, weight=1) # Content
@@ -138,6 +139,7 @@ class AgentPanel(customtkinter.CTkFrame):
 
     def destroy(self):
         event_bus.unsubscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
+        event_bus.unsubscribe(Events.CODE_REVIEWED, self._on_code_reviewed)
         super().destroy()
 
     def _on_artifact_ready(self, path):
@@ -145,6 +147,14 @@ class AgentPanel(customtkinter.CTkFrame):
             self._add_trace_item("artifact", f"Artefacto disponible: {Path(path).name}")
             if self._artifact_window is not None and self._artifact_window.winfo_exists():
                 self._artifact_window.refresh()
+        self.after(0, apply)
+
+    def _on_code_reviewed(self, payload):
+        def apply():
+            data = payload if isinstance(payload, dict) else {}
+            path = Path(str(data.get("path", "archivo"))).name
+            count = int(data.get("findings", 0) or 0)
+            self._add_trace_item("code_review", f"🔍 Code review: {count} hallazgos en {path}")
         self.after(0, apply)
 
     def start_agent(self):
@@ -371,6 +381,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "bug":     ("#E65100", "#FFB74D"),
             "bug_explanation": ("#6A1B9A", "#CE93D8"),
             "artifact": ("#00695C", "#80CBC4"),
+            "code_review": ("#4527A0", "#B39DDB"),
             "separator":("#CCCCCC", "#444444")
         }
         
@@ -388,6 +399,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "bug": "🐞",
             "bug_explanation": "💡",
             "artifact": "📄",
+            "code_review": "🔍",
             "separator": ""
         }
         
