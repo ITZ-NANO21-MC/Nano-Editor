@@ -5,7 +5,9 @@ import tkinter as tk
 import customtkinter as ctk
 from pygments.styles import get_all_styles
 
+from ai.backend import available_backends
 from core.icon_utils import render_ctk_icon, render_icon
+from event_bus import Events, event_bus
 from ui.methodology_window import MethodologyWindow
 
 
@@ -422,8 +424,26 @@ class AIModelSettingsWindow(SettingsWindowBase):
         from config import config
         self.config = config
         
+        # --- Backend ---
+        ctk.CTkLabel(self.content_frame, text="Backend de IA", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(10, 5))
+        self.backend_var = app.settings_panel.backend_var
+        self.backend_menu = ctk.CTkComboBox(
+            self.content_frame,
+            values=available_backends(),
+            variable=self.backend_var,
+            command=self.update_backend,
+            state="readonly",
+        )
+        self.backend_menu.pack(fill="x", pady=5)
+        self.backend_status = ctk.CTkLabel(
+            self.content_frame,
+            text=f"Fallback automático a litellm si {self.backend_var.get()} falla",
+            font=("Segoe UI", 10),
+        )
+        self.backend_status.pack(anchor="w", pady=(2, 0))
+
         # --- Provider ---
-        ctk.CTkLabel(self.content_frame, text="Proveedor de IA", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(10, 5))
+        ctk.CTkLabel(self.content_frame, text="Proveedor de IA", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(15, 5))
         
         self.provider_var = app.settings_panel.provider_var
         self.provider_menu = ctk.CTkComboBox(
@@ -483,6 +503,26 @@ class AIModelSettingsWindow(SettingsWindowBase):
         
         # Load initial state
         self._load_api_key_for_provider(self.provider_var.get())
+
+    def update_backend(self, choice):
+        """Persist and activate the selected AI backend."""
+        from config import config
+
+        key = str(choice or "litellm").strip().lower()
+        self.backend_var.set(key)
+        config.set("AI_BACKEND", key)
+        if config.save():
+            event_bus.emit(Events.AI_BACKEND_CHANGED, key)
+            self.backend_status.configure(
+                text=f"✅ Backend: {key} (fallback a litellm si falla)",
+                text_color="#00CC44",
+            )
+            if hasattr(self.app, "feedback"):
+                self.app.feedback.show_success(f"Backend actualizado: {key}")
+        else:
+            self.backend_status.configure(text="❌ Error al guardar .env", text_color="#FF5555")
+            if hasattr(self.app, "feedback"):
+                self.app.feedback.show_error("Error al guardar .env")
 
     def on_provider_changed(self, provider):
         """Handle provider change: update models and API key field."""
@@ -611,6 +651,7 @@ class SettingsPanel(ctk.CTkFrame):
 
         self.provider_var = ctk.StringVar(value=current_provider)
         self.ai_model_var = ctk.StringVar(value=curr_model_name)
+        self.backend_var = ctk.StringVar(value=config.get('AI_BACKEND', 'litellm'))
 
         # Settings Buttons
         btn_frame = ctk.CTkFrame(self, fg_color="transparent")

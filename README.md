@@ -37,7 +37,7 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 - **Visor de Artefactos**: `implementation_plan.md` y `walkthrough.md` en `.nano/artifacts/`, con apertura en el editor y refresco automático.
 - **Code Review automático**: tool `code_review` con fragmento mínimo, secretos redactados y aviso en el Agent Panel.
 - **Backends de IA intercambiables**: contrato `Backend`, LiteLLM por defecto y factory lazy controlada por `AI_BACKEND`.
-- **OpenCode opcional vía ACP**: `opencode acp` con JSON-RPC por líneas, sesiones con `cwd` absoluto y permisos respondidos por NanoEditor.
+- **OpenCode opcional vía ACP**: `opencode acp` con JSON-RPC por líneas, sesiones con `cwd` absoluto y permisos respondidos por NanoEditor; selección desde Configuración de IA con fallback a LiteLLM.
 - **Settings UI Refactor**: Ventanas de configuración categorizadas.
 - **Persistencia con .env**: Configuración guardada automáticamente.
 - **10+ Funciones de IA**: Explain, Generate, Refactor, Fix, Optimize, Docstring, Translate, etc.
@@ -182,7 +182,7 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (373 tests en 49 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
+- [x] **Suite de Tests Robusta (377 tests en 50 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
@@ -220,7 +220,7 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (49 archivos, 373 tests)
+├── tests/                     # Suite de pruebas (50 archivos, 377 tests)
 ├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)

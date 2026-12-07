@@ -1,13 +1,27 @@
 """Cliente de IA delgado que delega en un backend lazy."""
 from __future__ import annotations
 
+import weakref
 from typing import Callable, Generator, Optional
 
 import litellm
 
-from ai.backend import Backend, get_backend
+from ai.backend import Backend, get_backend, reset_backends
 from config import config
+from event_bus import Events, event_bus
 from logger import logger
+
+_CLIENTS = weakref.WeakSet()
+
+
+def _on_backend_changed(name=None) -> None:
+    reset_backends()
+    for client in list(_CLIENTS):
+        client._backend = None
+    logger.info(f"Backend de IA activo: {name or config.get('AI_BACKEND', 'litellm')}")
+
+
+event_bus.subscribe(Events.AI_BACKEND_CHANGED, _on_backend_changed)
 
 
 class AIClient:
@@ -16,6 +30,7 @@ class AIClient:
     def __init__(self) -> None:
         self.timeout: int = config.get_int("AI_TIMEOUT", 60)
         self._backend: Optional[Backend] = None
+        _CLIENTS.add(self)
 
     @property
     def backend(self) -> Backend:
@@ -26,6 +41,26 @@ class AIClient:
                 logger.warning(f"{error}; usando backend litellm")
                 self._backend = get_backend("litellm")
         return self._backend
+
+    def use_backend(self, name: str) -> None:
+        key = str(name or "litellm").strip().lower()
+        config.set("AI_BACKEND", key)
+        self._backend = None
+        event_bus.emit(Events.AI_BACKEND_CHANGED, key)
+
+    def _fallback_to_litellm(self, reason: str) -> None:
+        logger.warning(f"Fallback a litellm: {reason}")
+        self._backend = get_backend("litellm")
+
+    def _run(self, method: str, *args, **kwargs):
+        backend = self.backend
+        try:
+            return getattr(backend, method)(*args, **kwargs)
+        except Exception as error:
+            if backend.name == "litellm":
+                raise
+            self._fallback_to_litellm(str(error))
+            return getattr(self.backend, method)(*args, **kwargs)
 
     def _get_api_key(self, model: str) -> Optional[str]:
         return self.backend._get_api_key(model)
@@ -40,7 +75,12 @@ class AIClient:
         tools: Optional[list] = None,
         callback: Optional[Callable] = None,
     ) -> str:
-        return self.backend.generate_content(prompt, model, tools, callback)
+        backend = self.backend
+        result = self._run("generate_content", prompt, model, tools, callback)
+        if backend.name != "litellm" and str(result).startswith(("🚫", "⚠️ OpenCode")):
+            self._fallback_to_litellm(str(result))
+            return self.backend.generate_content(prompt, model, tools, callback)
+        return result
 
     def chat_completion(
         self,
@@ -49,7 +89,7 @@ class AIClient:
         tools: Optional[list] = None,
         stream: bool = False,
     ):
-        return self.backend.chat_completion(messages, model, tools, stream)
+        return self._run("chat_completion", messages, model, tools, stream)
 
     def stream_chat_completion(
         self,
@@ -58,7 +98,14 @@ class AIClient:
         tools: Optional[list] = None,
         on_delta: Optional[Callable[[str], None]] = None,
     ):
-        return self.backend.stream_chat_completion(messages, model, tools, on_delta)
+        return self._run("stream_chat_completion", messages, model, tools, on_delta)
 
     def stream_content(self, prompt: str, model: str) -> Generator[str, None, None]:
-        yield from self.backend.stream_content(prompt, model)
+        backend = self.backend
+        try:
+            yield from backend.stream_content(prompt, model)
+        except Exception as error:
+            if backend.name == "litellm":
+                raise
+            self._fallback_to_litellm(str(error))
+            yield from self.backend.stream_content(prompt, model)

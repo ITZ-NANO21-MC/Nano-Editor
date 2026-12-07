@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 73 tareas: **63 IA** (55 ejecutables + 2 descartadas + 6 propuestas de Fase 4) + **10 humanas (completadas)**.
+> 73 tareas: **63 IA** (56 ejecutables + 2 descartadas + 5 propuestas de Fase 4) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -81,7 +81,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-049 | `ai/backend.py`: contrato `Backend`, `LiteLLMBackend` y factory lazy en `ai/client.py` | IA | ✅ Hecho | - | T-050, T-051, T-056 | nemotron-3-ultra |
 | T-050 | `OpenCodeBackend` sobre ACP real (JSON-RPC por líneas, `cwd` absoluto, permisos, `session/update`) | IA | ✅ Hecho | T-049 | T-052, T-054, T-056 | nemotron-3-ultra |
-| T-051 | Selector de backend en `SettingsPanel` (`AI_BACKEND`) + evento `AI_BACKEND_CHANGED` + fallback | IA | ⏳ Pendiente | T-049 | - | space-bunny |
+| T-051 | Selector de backend en `SettingsPanel` (`AI_BACKEND`) + evento `AI_BACKEND_CHANGED` + fallback | IA | ✅ Hecho | T-049 | - | space-bunny |
 | T-052 | `ai/opencode_catalog.py`: skills/comandos de `.opencode/` y `~/.config/opencode/`, selección manual y recarga | IA | ⏳ Pendiente | T-050 | T-053 | deepseek-v4.1-flash |
 | T-053 | Auto-inyección de skills (`AI_SKILLS_AUTO=true`, aviso visible, máx. 1-2) | IA | ⏳ Pendiente | T-052 | - | glm-5.3-flash |
 | T-054 | Serialización por sesión ACP (lock/queue local, sin cola global) | IA | ⏳ Pendiente | T-050 | T-056 | deepseek-v4.1-flash |
