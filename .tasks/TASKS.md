@@ -62,7 +62,7 @@
 | T-045 | Visor de artefactos (`implementation_plan.md`, `walkthrough.md`) | IA | ✅ Hecho | T-036 | - | space-bunny |
 | T-046 | Cache de respuestas frecuentes (sólo lectura, TTL 1 h) | IA | ⏳ Pendiente | - | - | deepseek-v4.1-flash |
 | T-047 | Code review automático (tool `code_review`) + tests | IA | ✅ Hecho | T-036 | - | glm-5.3-flash |
-| T-048 | Tests del bucle del agente (regresión del loop y del output) | IA | ⏳ Pendiente | T-036 | - | big-pickle |
+| T-048 | Tests del bucle del agente (regresión del loop y del output) | IA | ✅ Hecho | T-036 | - | big-pickle |
 | T-H101 | Aprobar el orden/prioridad de los módulos de la Fase 3 | Humano | ✅ Hecho | - | T-001 (arranque de fase) | - |
 | T-H102 | Aprobar la política de sandboxing de plugins (superficie de API permitida) | Humano | ✅ Hecho | - | T-018 | - |
 | T-H103 | Elegir proveedor de búsqueda web y configurar su API key | Humano | ✅ Hecho | - | T-037 | - |

@@ -31,6 +31,8 @@ def test_goal_tracker_detects_recent_tool_failure():
     tracker.record_tool("fs_read_file", "❌ Error: File not found")
     assert tracker.has_recent_failure
     tracker.begin_step()
+    assert tracker.has_recent_failure
+    tracker.record_tool("fs_read_file", "contenido")
     assert not tracker.has_recent_failure
     assert len(tracker.failures) == 1
 

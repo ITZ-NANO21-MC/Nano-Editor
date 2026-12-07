@@ -109,7 +109,6 @@ class GoalTracker:
 
     def begin_step(self) -> None:
         self.steps += 1
-        self.recent_failures = []
 
     def record_tool(self, name: str, result: Any) -> None:
         text = str(result)
@@ -117,6 +116,11 @@ class GoalTracker:
             detail = f"{name}: {text[:200]}"
             self.failures.append(detail)
             self.recent_failures.append(detail)
+        else:
+            self.recent_failures = []
+
+    def clear_recent_failures(self) -> None:
+        self.recent_failures = []
 
     @property
     def has_recent_failure(self) -> bool:
@@ -302,6 +306,7 @@ class AIAgent:
                                     plan_file,
                                     f"explicación: {self.last_bug_explanation.title}",
                                 )
+                                tracker.clear_recent_failures()
                                 if callback:
                                     callback("bug", json.dumps(bug.to_dict(), ensure_ascii=False))
                                     callback("bug_explanation", self.last_bug_explanation.to_text())

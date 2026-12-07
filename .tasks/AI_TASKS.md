@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 6 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 51 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047, T-057…T-063). 3 bloqueadas por dependencias.
+> 63 tareas IA: 5 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 52 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-048, T-057…T-063). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -50,7 +50,7 @@
 - [x] **T-042**: Auto-Bug Detection — `ai/bug_detector.py` + tool `detect_terminal_bug` + análisis automático en el agente (depende de: T-036)
 - [x] **T-043**: Explicación dinámica — `ai/bug_explainer.py` + tool `explain_terminal_error` + evento en agente (depende de: T-042)
 
-### Parte 4 — Features avanzadas de IA y plugins (6 ejecutables + 2 descartadas)
+### Parte 4 — Features avanzadas de IA y plugins (5 ejecutables + 2 descartadas)
 
 - [x] **T-018**: Sandboxing de plugins — validación AST + `PluginContext.read_workspace_file` + bloqueo en `PluginManager` (depende de: T-012)
 - [x] **T-026**: Generación de snippets con IA — `ai/snippet_generator.py` + tool `create_snippet` + biblioteca `.nano/snippets` (depende de: T-021)
@@ -61,7 +61,7 @@
 - [x] **T-045**: Visor de artefactos con descubrimiento en `.nano/artifacts`, eventos `artifact_ready` y apertura en editor (depende de: T-036)
 - [ ] **T-046**: Cache de respuestas frecuentes (sólo lectura, TTL 1 h)
 - [x] **T-047**: Code review automático con prompt mínimo, secretos redactados y evento `code_reviewed` — depende de T-036
-- [ ] **T-048**: Tests del bucle del agente (depende de: T-036)
+- [x] **T-048**: Tests de regresión del loop y output; corrige persistencia de fallos en `GoalTracker` (depende de: T-036)
 
 ### Propuestas de Fase 4 — backend OpenCode / skills / modelos (8)
 
@@ -130,6 +130,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-044**: `ui/task_progress.py` + barra/hitos en `AgentPanel`, separadores `STEP n` y refresco desde `.nano/agent_task.md`; 5 tests.
 - [x] **T-045**: `ai/artifacts.py` + `ui/artifact_viewer.py`, descubrimiento en `.nano/artifacts`, evento `artifact_ready` y apertura en editor; 4 tests.
 - [x] **T-047**: `ai/code_reviewer.py` + tool `code_review`, prompt mínimo con secretos redactados y aviso en Agent Panel; 5 tests.
+- [x] **T-048**: 6 tests de regresión del loop/output y fix de `GoalTracker` (fallos persistentes hasta una tool exitosa; bugs explicados limpian el bloqueo); 6 tests.
 
 ## Descartadas
 
