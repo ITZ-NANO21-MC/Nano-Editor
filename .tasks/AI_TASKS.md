@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 5 ejecutables pendientes · 2 descartadas · 8 propuestas de Fase 4 · 52 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-048, T-057…T-063). 3 bloqueadas por dependencias.
+> 63 tareas IA: 4 ejecutables pendientes · 2 descartadas · 7 propuestas de Fase 4 · 53 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-049, T-057…T-063). 3 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -63,11 +63,11 @@
 - [x] **T-047**: Code review automático con prompt mínimo, secretos redactados y evento `code_reviewed` — depende de T-036
 - [x] **T-048**: Tests de regresión del loop y output; corrige persistencia de fallos en `GoalTracker` (depende de: T-036)
 
-### Propuestas de Fase 4 — backend OpenCode / skills / modelos (8)
+### Propuestas de Fase 4 — backend OpenCode / skills / modelos (7 pendientes)
 
 > Volcadas desde `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`. LiteLLM sigue siendo el backend por defecto.
 
-- [ ] **T-049**: `ai/backend.py` — contrato `Backend`, `LiteLLMBackend` y factory lazy (depende de: -)
+- [x] **T-049**: `ai/backend.py` — contrato `Backend`, `LiteLLMBackend` y factory lazy (depende de: -)
 - [ ] **T-050**: `OpenCodeBackend` sobre ACP real (depende de: T-049)
 - [ ] **T-051**: Selector de backend en `SettingsPanel` + evento `AI_BACKEND_CHANGED` (depende de: T-049)
 - [ ] **T-052**: `ai/opencode_catalog.py` — skills/comandos y selección manual (depende de: T-050)
@@ -131,6 +131,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-045**: `ai/artifacts.py` + `ui/artifact_viewer.py`, descubrimiento en `.nano/artifacts`, evento `artifact_ready` y apertura en editor; 4 tests.
 - [x] **T-047**: `ai/code_reviewer.py` + tool `code_review`, prompt mínimo con secretos redactados y aviso en Agent Panel; 5 tests.
 - [x] **T-048**: 6 tests de regresión del loop/output y fix de `GoalTracker` (fallos persistentes hasta una tool exitosa; bugs explicados limpian el bloqueo); 6 tests.
+- [x] **T-049**: `ai/backend.py` + delegación en `AIClient`, factory lazy con registro,`AI_BACKEND` y fallback; 5 tests.
 
 ## Descartadas
 
