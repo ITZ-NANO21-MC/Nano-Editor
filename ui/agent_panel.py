@@ -1,12 +1,16 @@
 import customtkinter
-import threading
 import json
+import re
+import threading
+from pathlib import Path
 from typing import Callable, Optional
 from ai.agent import AIAgent
+from ai.task_plan import load_plan
 from ai.utils import process_ai_code_output
 from core.syntax_highlighter import SyntaxHighlighter
 from event_bus import Events, event_bus
 from ui.methodology_window import MethodologyWindow
+from ui.task_progress import progress_snapshot, step_color, step_label
 
 class AgentPanel(customtkinter.CTkFrame):
     """
@@ -21,10 +25,13 @@ class AgentPanel(customtkinter.CTkFrame):
         self.thread = None
         self._thinking_label = None
         self._thinking_text = ""
+        self.current_step = None
+        self.plan_path = ""
 
         # --- Layout ---
         self.grid_rowconfigure(0, weight=1) # Content
-        self.grid_rowconfigure(1, weight=0) # Input
+        self.grid_rowconfigure(1, weight=0) # Progress
+        self.grid_rowconfigure(2, weight=0) # Input
         self.grid_columnconfigure(0, weight=1)
 
         # 1. Trace Area (Scrollable)
@@ -35,10 +42,26 @@ class AgentPanel(customtkinter.CTkFrame):
             scrollbar_button_hover_color=("#BBBBBB", "#4E4E4E")
         )
         self.trace_view.grid(row=0, column=0, sticky="nsew", padx=5, pady=5)
-        
-        # 2. Input Area
+
+        # 2. Agentic progress panel
+        self.progress_frame = customtkinter.CTkFrame(self, fg_color="transparent")
+        self.progress_frame.grid(row=1, column=0, sticky="ew", padx=5, pady=(0, 2))
+        self.progress_frame.grid_columnconfigure(1, weight=1)
+        self.progress_label = customtkinter.CTkLabel(
+            self.progress_frame,
+            text="📊 Progreso: sin plan",
+            font=("Segoe UI", 11, "bold"),
+        )
+        self.progress_label.grid(row=0, column=0, sticky="w")
+        self.progress_bar = customtkinter.CTkProgressBar(self.progress_frame, height=8)
+        self.progress_bar.set(0)
+        self.progress_bar.grid(row=0, column=1, sticky="ew", padx=(10, 0))
+        self.progress_steps = customtkinter.CTkFrame(self.progress_frame, fg_color="transparent")
+        self.progress_steps.grid(row=1, column=0, columnspan=2, sticky="ew")
+
+        # 3. Input Area
         self.input_frame = customtkinter.CTkFrame(self)
-        self.input_frame.grid(row=1, column=0, sticky="ew", padx=5, pady=5)
+        self.input_frame.grid(row=2, column=0, sticky="ew", padx=5, pady=5)
         self.input_frame.grid_columnconfigure(0, weight=1)
 
         self.goal_entry = customtkinter.CTkEntry(
@@ -100,6 +123,13 @@ class AgentPanel(customtkinter.CTkFrame):
         self.action_btn.configure(state="disabled", text="Running...", fg_color="#333333")
         self.goal_entry.configure(state="disabled")
         
+        self.current_step = None
+        self.plan_path = ""
+        self.progress_label.configure(text="📊 Progreso: preparando plan...")
+        self.progress_bar.set(0)
+        for child in self.progress_steps.winfo_children():
+            child.destroy()
+
         # Clear previous if desired, or keep history. Let's keep for now but add separator
         self._add_trace_item("separator", "--- New Task ---")
         self._add_trace_item("user", f"🎯 Goal: {goal}")
@@ -145,13 +175,70 @@ class AgentPanel(customtkinter.CTkFrame):
             if event_type == "thinking":
                 self._thinking_label = None
                 self._thinking_text = ""
+                match = re.search(r"Step\s+(\S+)", str(message))
+                step_id = match.group(1).rstrip(":") if match else None
+                if step_id and step_id != self.current_step:
+                    self.current_step = step_id
+                    self._add_step_boundary(step_id)
+                    self._refresh_progress()
             if event_type == "thinking_delta":
                 self._append_thinking_delta(message)
                 return
             self._add_trace_item(event_type, message)
+            if event_type in ("plan", "plan_updated") and message:
+                self.plan_path = message
+                self._refresh_progress(message)
             if event_type == "plan" and message:
                 event_bus.emit(Events.FILE_OPEN_REQUEST, message)
+            if event_type == "answer":
+                self._refresh_progress()
         self.after(0, apply)
+
+    def _add_step_boundary(self, step_id):
+        """Marca visualmente el inicio de un nuevo paso del agente."""
+        frame = customtkinter.CTkFrame(
+            self.trace_view,
+            fg_color=("#E8E8E8", "#2B2B2B"),
+            height=24,
+        )
+        frame.pack(fill="x", padx=5, pady=(8, 2))
+        customtkinter.CTkLabel(
+            frame,
+            text=f"▸ STEP {step_id}",
+            font=("Segoe UI", 11, "bold"),
+            text_color=("#7030A0", "#C58AF9"),
+        ).pack(side="left", padx=8)
+        try:
+            self.trace_view._parent_canvas.yview_moveto(1.0)
+        except Exception:
+            pass
+
+    def _refresh_progress(self, path=None):
+        """Actualiza el panel con el estado actual de `.nano/agent_task.md`."""
+        target = path or self.plan_path
+        if not target:
+            return
+        plan = load_plan(Path(target))
+        if plan is None:
+            return
+        snapshot = progress_snapshot(plan)
+        self.progress_label.configure(
+            text=(
+                f"📊 {snapshot.completed}/{snapshot.total} pasos · "
+                f"{int(snapshot.percent * 100)}% ({snapshot.active} activo)"
+            )
+        )
+        self.progress_bar.set(snapshot.percent)
+        for child in self.progress_steps.winfo_children():
+            child.destroy()
+        for index, step in enumerate(snapshot.steps):
+            customtkinter.CTkLabel(
+                self.progress_steps,
+                text=step_label(step, self.current_step),
+                text_color=step_color(step),
+                font=("Segoe UI", 10),
+                anchor="w",
+            ).grid(row=0, column=index, sticky="w", padx=(0, 8))
 
     def _append_thinking_delta(self, delta):
         """Append streamed reasoning to the current thinking trace item."""

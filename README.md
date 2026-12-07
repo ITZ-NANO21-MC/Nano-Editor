@@ -33,6 +33,7 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 - **Optimize Code 2.0**: Ahora devuelve el código completo optimizado con comentarios inline en lugar de simples sugerencias de texto.
 - **Multi-Model Support**: Selección dinámica de 13 modelos Gemini y compatibilidad con OpenAI, Anthropic, DeepSeek y Groq (vía LiteLLM).
 - **Metodología SDD para el agente**: bundle `.opencode/` de skills/comandos/agente, copiable y editable en `<workspace>/.nano/opencode/`.
+- **Panel de Progreso Agéntico**: hitos por paso, barra de avance y trazas `<thinking>` en streaming en el Agent Panel.
 - **Settings UI Refactor**: Ventanas de configuración categorizadas.
 - **Persistencia con .env**: Configuración guardada automáticamente.
 - **10+ Funciones de IA**: Explain, Generate, Refactor, Fix, Optimize, Docstring, Translate, etc.
@@ -177,7 +178,7 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (342 tests en 42 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
+- [x] **Suite de Tests Robusta (347 tests en 44 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
@@ -215,7 +216,7 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (42 archivos, 342 tests)
+├── tests/                     # Suite de pruebas (44 archivos, 347 tests)
 ├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)
