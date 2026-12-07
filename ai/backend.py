@@ -228,3 +228,12 @@ def get_backend(name: Optional[str] = None) -> Backend:
 
 def reset_backends() -> None:
     _BACKEND_CACHE.clear()
+
+
+def _opencode_factory() -> Backend:
+    from ai.opencode_backend import OpenCodeBackend
+
+    return OpenCodeBackend()
+
+
+register_backend("opencode", _opencode_factory)

@@ -53,6 +53,8 @@ class Events:
     SNIPPET_CREATED = "snippet_created"
     ARTIFACT_READY = "artifact_ready"
     CODE_REVIEWED = "code_reviewed"
+    OPENCODE_UPDATE = "opencode_update"
+    OPENCODE_PERMISSION_RESOLVED = "opencode_permission_resolved"
 
     # File Tree Events
     FILE_OPEN_REQUEST = "file_open_request"
