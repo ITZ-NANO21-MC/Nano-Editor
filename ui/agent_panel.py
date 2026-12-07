@@ -1,5 +1,6 @@
 import customtkinter
 import json
+import os
 import re
 import threading
 from pathlib import Path
@@ -9,6 +10,7 @@ from ai.task_plan import load_plan
 from ai.utils import process_ai_code_output
 from core.syntax_highlighter import SyntaxHighlighter
 from event_bus import Events, event_bus
+from ui.artifact_viewer import ArtifactViewer
 from ui.methodology_window import MethodologyWindow
 from ui.task_progress import progress_snapshot, step_color, step_label
 
@@ -27,6 +29,8 @@ class AgentPanel(customtkinter.CTkFrame):
         self._thinking_text = ""
         self.current_step = None
         self.plan_path = ""
+        self._artifact_window = None
+        event_bus.subscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
 
         # --- Layout ---
         self.grid_rowconfigure(0, weight=1) # Content
@@ -95,6 +99,16 @@ class AgentPanel(customtkinter.CTkFrame):
         )
         self.methodology_btn.grid(row=0, column=2, sticky="e", padx=(5, 0))
 
+        self.artifact_btn = customtkinter.CTkButton(
+            self.input_frame,
+            text="📄",
+            command=self.open_artifacts,
+            width=40,
+            height=40,
+            font=("Segoe UI", 14),
+        )
+        self.artifact_btn.grid(row=0, column=3, sticky="e", padx=(5, 0))
+
         # Welcome Message
         self._add_trace_item("system", "🤖 Nano-Agent Ready.\nDescribe a task and I will perform actions to solve it.")
         
@@ -102,15 +116,36 @@ class AgentPanel(customtkinter.CTkFrame):
         # the agent now uses the advanced asynchronous subprocess.Popen 
         # implementation located directly in ai/tools.py
 
-    def open_methodology(self):
-        import os
-
+    def _current_workspace_root(self):
         workspace_root = os.getcwd()
         if self.app and hasattr(self.app, "workspace_manager") and self.app.workspace_manager.folders:
             workspace_root = self.app.workspace_manager.folders[0]
         elif self.app and hasattr(self.app, "file_tree") and self.app.file_tree.current_path:
             workspace_root = self.app.file_tree.current_path
-        MethodologyWindow(self, workspace_root).grab_set()
+        return workspace_root
+
+    def open_methodology(self):
+        MethodologyWindow(self, self._current_workspace_root()).grab_set()
+
+    def open_artifacts(self):
+        workspace_root = self._current_workspace_root()
+        if self._artifact_window is not None and self._artifact_window.winfo_exists():
+            self._artifact_window.workspace_root = Path(workspace_root)
+            self._artifact_window.refresh()
+            self._artifact_window.focus()
+            return
+        self._artifact_window = ArtifactViewer(self, workspace_root)
+
+    def destroy(self):
+        event_bus.unsubscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
+        super().destroy()
+
+    def _on_artifact_ready(self, path):
+        def apply():
+            self._add_trace_item("artifact", f"Artefacto disponible: {Path(path).name}")
+            if self._artifact_window is not None and self._artifact_window.winfo_exists():
+                self._artifact_window.refresh()
+        self.after(0, apply)
 
     def start_agent(self):
         """Start the agent loop in a thread."""
@@ -335,6 +370,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "plan_updated": ("#7030A0", "#C58AF9"),
             "bug":     ("#E65100", "#FFB74D"),
             "bug_explanation": ("#6A1B9A", "#CE93D8"),
+            "artifact": ("#00695C", "#80CBC4"),
             "separator":("#CCCCCC", "#444444")
         }
         
@@ -351,6 +387,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "plan_updated": "📝",
             "bug": "🐞",
             "bug_explanation": "💡",
+            "artifact": "📄",
             "separator": ""
         }
         

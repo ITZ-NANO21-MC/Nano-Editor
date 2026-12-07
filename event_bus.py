@@ -51,6 +51,7 @@ class Events:
     BUG_DETECTED = "bug_detected"
     BUG_EXPLAINED = "bug_explained"
     SNIPPET_CREATED = "snippet_created"
+    ARTIFACT_READY = "artifact_ready"
 
     # File Tree Events
     FILE_OPEN_REQUEST = "file_open_request"

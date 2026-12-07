@@ -12,6 +12,7 @@ from typing import Dict, Any, List, Callable, Optional
 from config import config
 from logger import logger
 from event_bus import event_bus, Events
+from ai.artifacts import ARTIFACT_NAMES
 from ai.bug_detector import detect_terminal_bug
 from ai.bug_explainer import explain_bug
 from ai.snippet_generator import generate_snippet, save_snippet
@@ -650,6 +651,8 @@ class ToolRegistry:
                 os.makedirs(parent_dir, exist_ok=True)
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(content)
+            if os.path.basename(path).lower() in ARTIFACT_NAMES:
+                event_bus.emit(Events.ARTIFACT_READY, path)
             return f"✅ file written: {path}"
         except Exception as e:
             return f"❌ Error writing file: {e}"

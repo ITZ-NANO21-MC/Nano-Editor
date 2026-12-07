@@ -59,7 +59,7 @@
 | T-042 | Auto-Bug Detection: análisis de fallos de terminal | IA | ✅ Hecho | T-036 | T-043 | glm-5.3-flash |
 | T-043 | Explicación dinámica de errores de terminal | IA | ✅ Hecho | T-042 | - | deepseek-v4.1-flash |
 | T-044 | Panel de Progreso Agéntico (task boundaries) en `ui/agent_panel.py` | IA | ✅ Hecho | T-036 | - | big-pickle |
-| T-045 | Visor de artefactos (`implementation_plan.md`, `walkthrough.md`) | IA | ⏳ Pendiente | T-036 | - | space-bunny |
+| T-045 | Visor de artefactos (`implementation_plan.md`, `walkthrough.md`) | IA | ✅ Hecho | T-036 | - | space-bunny |
 | T-046 | Cache de respuestas frecuentes (sólo lectura, TTL 1 h) | IA | ⏳ Pendiente | - | - | deepseek-v4.1-flash |
 | T-047 | Code review automático (tool `code_review`) + tests | IA | ⏳ Pendiente | T-036 | - | glm-5.3-flash |
 | T-048 | Tests del bucle del agente (regresión del loop y del output) | IA | ⏳ Pendiente | T-036 | - | big-pickle |
