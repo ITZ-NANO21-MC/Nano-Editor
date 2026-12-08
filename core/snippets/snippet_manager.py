@@ -1,4 +1,5 @@
 """Motor de snippets con placeholders estilo VSCode."""
+import os
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -273,6 +274,26 @@ class SnippetManager:
                 snippet.language,
             )
         return len(snippets)
+
+    def load_user_snippets(self, workspace_root: str) -> int:
+        """Cargar las bibliotecas de usuario en ``.nano/snippets/``.
+
+        Un fichero inválido se ignora para no romper el arranque del editor.
+        """
+        directory = os.path.join(workspace_root, ".nano", "snippets")
+        try:
+            names = sorted(os.listdir(directory))
+        except OSError:
+            return 0
+        loaded = 0
+        for name in names:
+            if not name.endswith(".json"):
+                continue
+            try:
+                loaded += self.load_library(os.path.join(directory, name))
+            except (OSError, ValueError):
+                continue
+        return loaded
 
     def load_builtin(self, languages: Optional[list[str]] = None) -> int:
         from core.snippets.snippet_library import install_builtin_snippets
