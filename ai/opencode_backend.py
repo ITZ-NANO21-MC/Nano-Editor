@@ -317,8 +317,15 @@ class OpenCodeBackend(Backend):
         prompt = "\n\n".join(
             str(item.get("content", "")) for item in messages if isinstance(item, dict)
         )
-        self._prompt(prompt, on_delta)
-        message = SimpleNamespace(content="", tool_calls=None)
+        chunks: list[str] = []
+
+        def capture(delta: str) -> None:
+            chunks.append(delta)
+            if on_delta:
+                on_delta(delta)
+
+        result = self._prompt(prompt, capture)
+        message = SimpleNamespace(content=result, tool_calls=None)
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
     def stream_content(self, prompt: str, model: str) -> Generator[str, None, None]:

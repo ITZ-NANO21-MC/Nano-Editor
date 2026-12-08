@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 73 tareas: **63 IA** (60 ejecutables + 2 descartadas + 1 propuesta de Fase 4) + **10 humanas (completadas)**.
+> 73 tareas: **63 IA** (61 ejecutables + 2 descartadas + 0 propuestas de Fase 4) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -86,7 +86,7 @@
 | T-053 | Auto-inyección de skills (`AI_SKILLS_AUTO=true`, aviso visible, máx. 1-2) | IA | ✅ Hecho | T-052 | - | glm-5.3-flash |
 | T-054 | Serialización por sesión ACP (lock/queue local, sin cola global) | IA | ✅ Hecho | T-050 | T-056 | deepseek-v4.1-flash |
 | T-055 | `ai/model_catalog.py`: modelos locales de LiteLLM + listado vivo, y exponer `GROQ_API_KEY` | IA | ✅ Hecho | - | T-056 | deepseek-v4.1-flash |
-| T-056 | Tests de contrato e integración de los backends y del catálogo | IA | ⏳ Pendiente | T-049, T-050, T-052, T-054, T-055 | - | big-pickle |
+| T-056 | Tests de contrato e integración de los backends y del catálogo | IA | ✅ Hecho | T-049, T-050, T-052, T-054, T-055 | - | big-pickle |
 | T-H109 | Decidir si OpenCode es backend opcional o por defecto y quién gestiona credenciales | Humano | ✅ Hecho | - | T-050, T-051 | - |
 | T-H110 | Decidir si la auto-inyección de skills queda desactivada por defecto | Humano | ✅ Hecho | - | T-053 | - |
 

@@ -6,10 +6,11 @@
 ## 📍 Estado Actual
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
-- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 completada; metodología SDD del agente (T-060…T-063) completa; Parte 4 completada: sandbox (T-018), snippets (T-026), Tavily (T-037), lectura de URLs (T-038), CoT visible (T-041), progreso agéntico (T-044), artefactos (T-045), code review (T-047) y regresión del loop (T-048). Propuestas Fase 4 con contrato de backends (T-049), OpenCode ACP (T-050), selector con fallback (T-051), catálogo OpenCode (T-052), auto-inyección (T-053), serialización por sesión (T-054) y catálogo de modelos (T-055) completados
+- **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
+- **Siguiente bloque:** planificación de Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0) a partir del roadmap.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, la Parte 4 y la propuesta T-056; T-019 y T-040 quedan descartadas.
+- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Las 63 tareas IA están completadas o descartadas (T-019, T-040); siguiente etapa: planificación de Fase 4.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -27,6 +28,7 @@
 
 ## ✅ Última Acción
 
+- **T-056 completada (2026-12-04):** añadidos 6 tests de contrato e integración para los backends registrados, `LiteLLMBackend`, `OpenCodeBackend`, `AIClient`, catálogo de modelos y prefijos de catálogo. Se alineó `OpenCodeBackend.stream_chat_completion()` para devolver el texto acumulado como `LiteLLMBackend`. Suite: **400 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`). Con esto cierran las 63 tareas IA; sigue la planificación de Fase 4.
 - **T-055 completada (2026-12-04):** creado `ai/model_catalog.py` con `local_models()` desde `litellm.models_by_provider`, `fetch_live_models()` para Gemini/OpenAI/Anthropic/DeepSeek/Groq/Ollama y `catalog_for()` con fallback local; `GROQ_API_KEY` documentada y usada por el backend. Configuración de IA añade "🔄 Refrescar modelos" con estado de origen y evento `MODEL_CATALOG_UPDATED`. 6 tests nuevos. Suite: **394 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-054 completada (2026-12-04):** creado `ai/acp_session.py` con `SessionQueue`/`SessionQueueRegistry`: cada `sessionId` tiene su propio lock y cola local, sin cola global. `OpenCodeBackend` inicializa la sesión bajo un lock propio y envía cada `session/prompt` a través de la cola de esa sesión; sesiones distintas pueden avanzar en paralelo. 4 tests nuevos. Suite: **388 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-053 completada (2026-12-04):** el catálogo OpenCode marca `auto` desde frontmatter y selecciona hasta 1-2 skills relevantes para el prompt, excluyendo las ya elegidas manualmente. `AI_SKILLS_AUTO`/`AI_SKILLS_AUTO_LIMIT` controlan el comportamiento y `OPENCODE_SKILLS_AUTO` muestra aviso visible en el Agent Panel (sólo cuando cambia el conjunto). 5 tests nuevos. Suite: **384 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
@@ -80,16 +82,16 @@
 ## ⏭️ Siguiente Acción
 
 1. Parte 3 completada: T-021…T-027, T-034…T-036, T-039, T-042 y T-043.
-2. Propuestas Fase 4: T-049…T-055 completadas. Ejecutar T-056 (tests de contrato e integración); con eso cierra el bloque de propuestas y se habilita la planificación de Fase 4.
-3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
+2. Bloque de propuestas cerrado con T-056. Convertir el roadmap de Fase 4 en tareas ejecutables (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0) y priorizar con el usuario.
+3. No quedan tareas IA pendientes ni bloqueadas; mantener como y conocimiento las decisiones T-H101…T-H110 y la flakiness conocida de `test_ui_smoke.py`.
 4. Mantenimiento/UX completado: T-057, T-058 y T-059.
 5. Metodología SDD del agente completada (T-060…T-063).
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (54 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055; total actual 398 tests, pendiente re-verificar.)*
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **394 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
+- **Marcos:** pytest (55 archivos de test en `tests/`).
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056; total actual 404 tests, pendiente re-verificar.)*
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **400 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -101,6 +103,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 73 tareas (63 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD → ver `.tasks/TASKS.md`
-**Tareas IA**: 63 total · 59 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-055, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 0 bloqueadas por dependencias · 0 ejecutables pendientes
+**Tareas IA**: 63 total · 60 completadas (T-001…T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-056, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas · 0 ejecutables pendientes
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`
