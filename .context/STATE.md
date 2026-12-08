@@ -6,10 +6,10 @@
 ## 📍 Estado Actual
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
-- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 completada; metodología SDD del agente (T-060…T-063) completa; Parte 4 completada: sandbox (T-018), snippets (T-026), Tavily (T-037), lectura de URLs (T-038), CoT visible (T-041), progreso agéntico (T-044), artefactos (T-045), code review (T-047) y regresión del loop (T-048). Propuestas Fase 4 con contrato de backends (T-049), OpenCode ACP (T-050) y selector con fallback (T-051) completados
+- **Módulo en curso:** Partes 1 y 2 completadas (debugger, runner de tests, plugins y Test Explorer); Parte 3 completada; metodología SDD del agente (T-060…T-063) completa; Parte 4 completada: sandbox (T-018), snippets (T-026), Tavily (T-037), lectura de URLs (T-038), CoT visible (T-041), progreso agéntico (T-044), artefactos (T-045), code review (T-047) y regresión del loop (T-048). Propuestas Fase 4 con contrato de backends (T-049), OpenCode ACP (T-050), selector con fallback (T-051) y catálogo OpenCode (T-052) completados
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, la Parte 4 y las propuestas T-051/T-052/T-054/T-055; T-019 y T-040 quedan descartadas. T-053 y T-056 siguen dependiendo de T-052/T-054/T-055.
+- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). Pueden avanzar la Parte 3, la Parte 4 y las propuestas T-053/T-054/T-055; T-019 y T-040 quedan descartadas. T-056 sigue dependiendo de T-054/T-055.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -27,6 +27,7 @@
 
 ## ✅ Última Acción
 
+- **T-052 completada (2026-12-04):** creado `ai/opencode_catalog.py` con merge de skills/comandos/agentes de `~/.config/opencode/`, `.opencode/` y `<workspace>/.opencode/`, selección manual persistida en `.nano/opencode_selection.json`, detección de cambios por mtime y prefijo `/skill` en prompts ACP. `ui/opencode_catalog_window.py` y botón 📚 en Agent Panel permiten activar/desactivar y recargar. 6 tests nuevos. Suite: **379 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-051 completada (2026-12-04):** `SettingsPanel`/`AIModelSettingsWindow` muestran un selector de `AI_BACKEND` con los backends registrados y aviso de fallback; `AIClient.use_backend()` persiste y emite `AI_BACKEND_CHANGED`, reconstruye las instancias vivas y cae a LiteLLM ante fallo de un backend opcional. 4 tests nuevos. Suite: **373 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-050 completada (2026-12-04):** creado `ai/opencode_backend.py`: cliente ACP real sobre `opencode acp` con JSON-RPC por líneas, handshake `initialize`, `session/new` con `cwd` absoluto, `session/prompt`, `session/update` (mensajes y pensamientos) y respuestas a `session/request_permission` (rechazo por defecto, `OPENCODE_AUTO_APPROVE`/callback para permitir). Registrado como backend lazy opcional. 6 tests nuevos. Suite: **369 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
 - **T-049 completada (2026-12-04):** creado `ai/backend.py` con el contrato `Backend`, `LiteLLMBackend` y factory lazy (`register_backend`, `get_backend`, `reset_backends`). `AIClient` es ahora un delegado del backend configurado por `AI_BACKEND`, con fallback a LiteLLM si el nombre es inválido. 5 tests nuevos. Suite: **363 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`).
@@ -76,16 +77,16 @@
 ## ⏭️ Siguiente Acción
 
 1. Parte 3 completada: T-021…T-027, T-034…T-036, T-039, T-042 y T-043.
-2. Propuestas Fase 4: T-049, T-050 y T-051 completadas. Continuar con T-052 (catálogo OpenCode), T-054 (serialización ACP) y T-055 (catálogo de modelos); T-053/T-056 siguen dependiendo de T-052/T-054/T-055.
+2. Propuestas Fase 4: T-049…T-052 completadas. Continuar con T-053 (auto-inyección), T-054 (serialización ACP) y T-055 (catálogo de modelos); T-056 sigue dependiendo de T-054/T-055.
 3. Ejecutar el bloque de propuestas T-049…T-056 empezando por T-049 y T-055 (OpenCode opcional, skills con aviso).
 4. Mantenimiento/UX completado: T-057, T-058 y T-059.
 5. Metodología SDD del agente completada (T-060…T-063).
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (50 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051; total actual 377 tests, pendiente re-verificar.)*
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **373 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
+- **Marcos:** pytest (51 archivos de test en `tests/`).
+- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052; total actual 383 tests, pendiente re-verificar.)*
+- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **379 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -93,10 +94,10 @@
 
 - El proyecto ya tenía documentación extensa en `Docs/` (antes `Informacion/`); se conserva como referencia histórica.
 - Los `.bak` y `legacy/` no forman parte del código activo.
-- **Variables de entorno:** solo 7 son leídas por el código (ver ADR-003). Falta exponer `GROQ_API_KEY` en `ai/client.py` (T-055) y `AI_BACKEND` para el selector LiteLLM/OpenCode (T-051).
+- **Variables de entorno:** `AI_BACKEND` ya está expuesta y documentada (T-051). Falta exponer `GROQ_API_KEY` en el catálogo de modelos (T-055).
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 73 tareas (63 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD → ver `.tasks/TASKS.md`
-**Tareas IA**: 63 total · 55 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-051, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 2 bloqueadas por dependencias (T-053, T-056) · 2 ejecutables pendientes
+**Tareas IA**: 63 total · 56 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-052, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas por decisión humana · 1 bloqueada por dependencias (T-056) · 1 ejecutable pendiente
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

@@ -56,6 +56,8 @@ class Events:
     OPENCODE_UPDATE = "opencode_update"
     OPENCODE_PERMISSION_RESOLVED = "opencode_permission_resolved"
     AI_BACKEND_CHANGED = "ai_backend_changed"
+    OPENCODE_CATALOG_RELOADED = "opencode_catalog_reloaded"
+    OPENCODE_COMMANDS_UPDATED = "opencode_commands_updated"
 
     # File Tree Events
     FILE_OPEN_REQUEST = "file_open_request"

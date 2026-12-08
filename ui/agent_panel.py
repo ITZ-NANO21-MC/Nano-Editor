@@ -12,6 +12,7 @@ from core.syntax_highlighter import SyntaxHighlighter
 from event_bus import Events, event_bus
 from ui.artifact_viewer import ArtifactViewer
 from ui.methodology_window import MethodologyWindow
+from ui.opencode_catalog_window import OpenCodeCatalogWindow
 from ui.task_progress import progress_snapshot, step_color, step_label
 
 class AgentPanel(customtkinter.CTkFrame):
@@ -30,8 +31,11 @@ class AgentPanel(customtkinter.CTkFrame):
         self.current_step = None
         self.plan_path = ""
         self._artifact_window = None
+        self._catalog_window = None
+        self._catalog_refreshing = False
         event_bus.subscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
         event_bus.subscribe(Events.CODE_REVIEWED, self._on_code_reviewed)
+        event_bus.subscribe(Events.OPENCODE_CATALOG_RELOADED, self._on_catalog_reloaded)
 
         # --- Layout ---
         self.grid_rowconfigure(0, weight=1) # Content
@@ -110,6 +114,16 @@ class AgentPanel(customtkinter.CTkFrame):
         )
         self.artifact_btn.grid(row=0, column=3, sticky="e", padx=(5, 0))
 
+        self.catalog_btn = customtkinter.CTkButton(
+            self.input_frame,
+            text="📚",
+            command=self.open_catalog,
+            width=40,
+            height=40,
+            font=("Segoe UI", 14),
+        )
+        self.catalog_btn.grid(row=0, column=4, sticky="e", padx=(5, 0))
+
         # Welcome Message
         self._add_trace_item("system", "🤖 Nano-Agent Ready.\nDescribe a task and I will perform actions to solve it.")
         
@@ -137,9 +151,20 @@ class AgentPanel(customtkinter.CTkFrame):
             return
         self._artifact_window = ArtifactViewer(self, workspace_root)
 
+    def open_catalog(self):
+        workspace_root = self._current_workspace_root()
+        if self._catalog_window is not None and self._catalog_window.winfo_exists():
+            self._catalog_window.workspace_root = Path(workspace_root)
+            self._catalog_window.catalog.workspace_root = Path(workspace_root)
+            self._catalog_window.refresh()
+            self._catalog_window.focus()
+            return
+        self._catalog_window = OpenCodeCatalogWindow(self, workspace_root)
+
     def destroy(self):
         event_bus.unsubscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
         event_bus.unsubscribe(Events.CODE_REVIEWED, self._on_code_reviewed)
+        event_bus.unsubscribe(Events.OPENCODE_CATALOG_RELOADED, self._on_catalog_reloaded)
         super().destroy()
 
     def _on_artifact_ready(self, path):
@@ -155,6 +180,18 @@ class AgentPanel(customtkinter.CTkFrame):
             path = Path(str(data.get("path", "archivo"))).name
             count = int(data.get("findings", 0) or 0)
             self._add_trace_item("code_review", f"🔍 Code review: {count} hallazgos en {path}")
+        self.after(0, apply)
+
+    def _on_catalog_reloaded(self, payload):
+        def apply():
+            if self._catalog_refreshing:
+                return
+            if self._catalog_window is not None and self._catalog_window.winfo_exists():
+                self._catalog_refreshing = True
+                try:
+                    self._catalog_window.refresh()
+                finally:
+                    self._catalog_refreshing = False
         self.after(0, apply)
 
     def start_agent(self):

@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 2 ejecutables pendientes · 2 descartadas · 5 propuestas de Fase 4 · 55 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-051, T-057…T-063). 2 bloqueadas por dependencias.
+> 63 tareas IA: 1 ejecutable pendiente · 2 descartadas · 4 propuestas de Fase 4 · 56 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-052, T-057…T-063). 1 bloqueada por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -63,14 +63,14 @@
 - [x] **T-047**: Code review automático con prompt mínimo, secretos redactados y evento `code_reviewed` — depende de T-036
 - [x] **T-048**: Tests de regresión del loop y output; corrige persistencia de fallos en `GoalTracker` (depende de: T-036)
 
-### Propuestas de Fase 4 — backend OpenCode / skills / modelos (5 pendientes)
+### Propuestas de Fase 4 — backend OpenCode / skills / modelos (4 pendientes)
 
 > Volcadas desde `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`. LiteLLM sigue siendo el backend por defecto.
 
 - [x] **T-049**: `ai/backend.py` — contrato `Backend`, `LiteLLMBackend` y factory lazy (depende de: -)
 - [x] **T-050**: `OpenCodeBackend` sobre ACP real (depende de: T-049)
 - [x] **T-051**: Selector de backend en `SettingsPanel` + evento `AI_BACKEND_CHANGED` (depende de: T-049)
-- [ ] **T-052**: `ai/opencode_catalog.py` — skills/comandos y selección manual (depende de: T-050)
+- [x] **T-052**: `ai/opencode_catalog.py` — skills/comandos y selección manual (depende de: T-050)
 - [ ] **T-053**: Auto-inyección de skills con aviso, máx. 1-2 (depende de: T-052)
 - [ ] **T-054**: Serialización por sesión ACP (depende de: T-050)
 - [ ] **T-055**: `ai/model_catalog.py` — modelos locales + listado vivo + `GROQ_API_KEY` (depende de: -)
@@ -91,12 +91,11 @@
 
 ## Bloqueadas
 
-- [ ] **T-053**: Auto-inyección de skills — depende de **T-052**
-- [ ] **T-056**: Tests de contrato e integración — depende de **T-052, T-054 y T-055**
+- [ ] **T-056**: Tests de contrato e integración — depende de **T-054 y T-055**
 
 _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 figuran en **Descartadas**._
 
-> 0 bloqueadas por decisiones humanas: las 10 decisiones (T-H101…T-H110) están resueltas. T-050 quedó completada; T-053 y T-056 siguen dependiendo de T-052/T-054/T-055. Las Partes 1-4 pueden avanzar sin esperar decisiones.
+> 0 bloqueadas por decisiones humanas: las 10 decisiones (T-H101…T-H110) están resueltas. T-052 quedó completada y T-053 ya puede ejecutarse; T-056 sigue dependiendo de T-054/T-055. Las Partes 1-4 pueden avanzar sin esperar decisiones.
 
 ## Completadas
 
@@ -133,6 +132,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-049**: `ai/backend.py` + delegación en `AIClient`, factory lazy con registro,`AI_BACKEND` y fallback; 5 tests.
 - [x] **T-050**: `ai/opencode_backend.py` sobre ACP real (JSON-RPC por líneas, handshake, `cwd` absoluto, permisos y `session/update`); 6 tests.
 - [x] **T-051**: selector `AI_BACKEND`, evento `AI_BACKEND_CHANGED`, reconstrucción de clientes y fallback a LiteLLM; 4 tests.
+- [x] **T-052**: `ai/opencode_catalog.py` + ventana de selección, merge global/bundle/workspace, prefijo `/skill`, recarga por mtime; 6 tests.
 
 ## Descartadas
 

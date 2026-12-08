@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable, Generator, Optional
 
 from ai.backend import Backend
+from ai.opencode_catalog import OpenCodeCatalog
 from config import config
 from event_bus import Events, event_bus
 from logger import logger
@@ -30,12 +31,14 @@ class OpenCodeBackend(Backend):
         workspace_root: Optional[str] = None,
         permission_callback: Optional[Callable[[dict], bool]] = None,
         popen_factory: Optional[Callable] = None,
+        catalog: Optional[OpenCodeCatalog] = None,
     ) -> None:
         super().__init__(timeout)
         root = Path(workspace_root or os.getcwd()).expanduser().resolve()
         if not root.is_dir():
             raise ValueError(f"workspace no válido: {root}")
         self.workspace_root = root
+        self.catalog = catalog or OpenCodeCatalog(root)
         self.command = str(command or config.get("OPENCODE_COMMAND", "opencode"))
         self.permission_callback = permission_callback
         self.popen_factory = popen_factory or subprocess.Popen
@@ -47,6 +50,7 @@ class OpenCodeBackend(Backend):
         self._lock = threading.RLock()
         self._on_delta: Optional[Callable[[str], None]] = None
         self._assembled: list[str] = []
+        self.available_commands: list[str] = []
 
     def _start_process(self) -> None:
         if self._process is not None and self._process.poll() is None:
@@ -127,6 +131,18 @@ class OpenCodeBackend(Backend):
         params = message.get("params") or {}
         update = params.get("update") or {}
         kind = update.get("sessionUpdate")
+        if kind == "available_commands_update":
+            commands = [
+                str(item.get("name", ""))
+                for item in update.get("availableCommands", []) or []
+                if isinstance(item, dict) and item.get("name")
+            ]
+            self.available_commands = commands
+            event_bus.emit(
+                Events.OPENCODE_COMMANDS_UPDATED,
+                {"sessionId": params.get("sessionId"), "commands": commands},
+            )
+            return
         content = update.get("content") or {}
         text = str(content.get("text", "")) if isinstance(content, dict) else ""
         if kind == "agent_message_chunk":
@@ -203,6 +219,9 @@ class OpenCodeBackend(Backend):
     def _prompt(self, text: str, on_delta: Optional[Callable[[str], None]] = None) -> str:
         with self._lock:
             self._ensure_session()
+            if self.catalog.has_changed():
+                self.catalog.refresh()
+            prompt_text = self.catalog.prompt_prefix() + str(text or "")
             self._on_delta = on_delta
             self._assembled = []
             try:
@@ -210,7 +229,7 @@ class OpenCodeBackend(Backend):
                     "session/prompt",
                     {
                         "sessionId": self._session_id,
-                        "prompt": [{"type": "text", "text": str(text or "")}],
+                        "prompt": [{"type": "text", "text": prompt_text}],
                     },
                 )
             finally:
