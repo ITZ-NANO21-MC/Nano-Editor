@@ -18,6 +18,7 @@ from core.debugger.execution_controller import ExecutionController
 from ui.status_bar import StatusBar
 from core.find_replace import FindReplaceWindow
 from ai.assistant import AIAssistant
+from ai.snippet_import import install_vscode_snippets_from_file
 from ui.shortcuts_window import ShortcutsWindow
 from ui.about_window import AboutWindow
 from ui.references_window import ReferencesWindow
@@ -440,6 +441,25 @@ class App(ctk.CTk, AIHandler, FileHandler):
         if manager is not None:
             manager.poll()
         self.after(2000, self._poll_plugins)
+
+    def import_vscode_snippets(self) -> None:
+        """Importar un archivo `code-snippets` de VSCode al workspace."""
+        path = filedialog.askopenfilename(
+            title="Importar snippets de VSCode",
+            filetypes=[("JSON", "*.json *.code-snippets")],
+        )
+        if not path:
+            return
+        folders = getattr(self.workspace_manager, "folders", None)
+        root = folders[0] if folders else os.getcwd()
+        try:
+            count = install_vscode_snippets_from_file(
+                path, root, self.tab_manager.text_area.snippet_manager
+            )
+        except (OSError, ValueError) as exc:
+            self.feedback.show_error(f"No se pudieron importar los snippets: {exc}")
+            return
+        self.feedback.show_success(f"{count} snippets importados")
 
     def run_coverage(self):
         """Generate and display coverage for the current file."""

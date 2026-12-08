@@ -50,7 +50,9 @@ class ModernMenuBar(ctk.CTkFrame):
                 ("Toggle File Tree", app.toggle_file_tree),
                 None,
                 ("Light Theme", lambda: app.set_theme("light")),
-                ("Dark Theme", lambda: app.set_theme("dark"))
+                ("Dark Theme", lambda: app.set_theme("dark")),
+                None,
+                ("Settings... (Ctrl+,)", app.show_settings)
             ]),
             ("Go", [
                 ("Goto Definition (F12)", app.handle_goto_definition),

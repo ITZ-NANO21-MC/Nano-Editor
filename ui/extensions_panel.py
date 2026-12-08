@@ -32,6 +32,10 @@ class ExtensionsPanel(ctk.CTkFrame):
             text_color=("#383838", "#CCCCCC"),
         ).pack(side="left", padx=10, pady=8)
         ctk.CTkButton(
+            header, text="Importar snippets", width=120, height=24,
+            command=self.import_snippets
+        ).pack(side="right", padx=6, pady=5)
+        ctk.CTkButton(
             header, text="Tema", width=55, height=24, command=self.import_theme
         ).pack(side="right", padx=6, pady=5)
         ctk.CTkButton(
@@ -104,6 +108,11 @@ class ExtensionsPanel(ctk.CTkFrame):
         else:
             manager.enable(name)
         self.refresh()
+
+    def import_snippets(self):
+        """Delegar la importación al método de la app."""
+        if self.app is not None:
+            self.app.import_vscode_snippets()
 
     def import_theme(self):
         path = filedialog.askopenfilename(

@@ -78,3 +78,30 @@ def test_file_tree_populates_items(app, tmp_path):
 
     children = tree.tree.get_children("")
     assert children, "el árbol no muestra ningún elemento"
+
+
+def _labels(widget):
+    found = []
+    for child in widget.winfo_children():
+        try:
+            value = child.cget("text")
+            if value:
+                found.append(str(value))
+        except Exception:
+            pass
+        found.extend(_labels(child))
+    return found
+
+
+def test_settings_entry_exists_in_view_menu(app):
+    labels = []
+    for button, items in app.menu_bar.menu_buttons.items():
+        if button.cget("text") == "View":
+            labels = [item[0] for item in items if item]
+    assert any("Settings" in label for label in labels)
+
+
+def test_extensions_panel_has_snippet_import_button(app):
+    texts = _labels(app.extensions_panel)
+    assert any("Importar snippets" in text for text in texts)
+    assert callable(getattr(app, "import_vscode_snippets", None))
