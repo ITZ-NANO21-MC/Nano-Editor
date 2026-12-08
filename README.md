@@ -123,6 +123,14 @@ python3 main.py
 | `Ctrl+Shift+E` | Explorador |
 | `Ctrl+Shift+A` | Panel IA |
 
+### Snippets
+
+- Escribe un prefijo y pulsa **`Ctrl+Shift+Space`** para ver las sugerencias; navega con ↑/↓, inserta con **Enter** o **Tab** y cierra con **Esc** (el popup ya no requiere clic derecho).
+- Los placeholders se recorren con **Tab** y se limpian con **Esc**.
+- Hay 40 snippets integrados en 10 lenguajes (C, C++, CSS, Go, HTML, Java, JavaScript, Python, Rust y TypeScript).
+- **Extensions → Importar snippets** abre un diálogo para importar un `code-snippets` de VSCode (JSON/JSONC). Los snippets importados y los generados por IA se guardan en `.nano/snippets/<lenguaje>.json` y se cargan al arrancar.
+- **View → Settings...** abre la configuración sin necesidad de recordar `Ctrl+,`.
+
 ### Funciones de IA
 
 1. Selecciona código o haz una pregunta en el chat.
