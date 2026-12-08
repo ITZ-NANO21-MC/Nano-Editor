@@ -51,6 +51,7 @@ class OpenCodeBackend(Backend):
         self._on_delta: Optional[Callable[[str], None]] = None
         self._assembled: list[str] = []
         self.available_commands: list[str] = []
+        self._last_auto_skills: list[str] = []
 
     def _start_process(self) -> None:
         if self._process is not None and self._process.poll() is None:
@@ -221,7 +222,18 @@ class OpenCodeBackend(Backend):
             self._ensure_session()
             if self.catalog.has_changed():
                 self.catalog.refresh()
-            prompt_text = self.catalog.prompt_prefix() + str(text or "")
+            prefix = self.catalog.prompt_prefix()
+            if config.get_bool("AI_SKILLS_AUTO", True):
+                limit = config.get_int("AI_SKILLS_AUTO_LIMIT", 2)
+                auto_prefix, auto_items = self.catalog.auto_prefix(str(text or ""), limit)
+                prefix += auto_prefix
+                names = [item.name for item in auto_items]
+                if names and names != self._last_auto_skills:
+                    event_bus.emit(Events.OPENCODE_SKILLS_AUTO, {"skills": names})
+                self._last_auto_skills = names
+            else:
+                self._last_auto_skills = []
+            prompt_text = prefix + str(text or "")
             self._on_delta = on_delta
             self._assembled = []
             try:

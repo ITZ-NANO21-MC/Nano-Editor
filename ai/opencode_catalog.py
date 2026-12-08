@@ -12,6 +12,7 @@ from ai.methodology_bundle import DEFAULT_BUNDLE_DIR
 from event_bus import Events, event_bus
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+_WORD_RE = re.compile(r"[A-Za-zÀ-ÿ0-9_-]+")
 _PATTERNS = (
     "skills/*/SKILL.md",
     "commands/*.md",
@@ -29,6 +30,7 @@ class OpenCodeItem:
     description: str
     path: Path
     source: str
+    auto: bool = False
 
 
 def global_catalog_root() -> Path:
@@ -72,7 +74,8 @@ def _read_item(path: Path, root: Path, source: str):
     fallback = path.parent.name if kind == "skills" else path.stem
     name = _safe_name(metadata.get("name"), fallback)
     description = str(metadata.get("description", ""))[:200]
-    return OpenCodeItem(kind, name, description, path, source)
+    auto = str(metadata.get("auto", "false")).lower() in ("true", "1", "yes", "on")
+    return OpenCodeItem(kind, name, description, path, source, auto)
 
 
 def _items_from(root: Path, source: str) -> List[OpenCodeItem]:
@@ -170,6 +173,33 @@ def selected_items(items: List[OpenCodeItem], workspace_root: Union[str, Path]) 
     ]
 
 
+def select_auto_skills(
+    items: List[OpenCodeItem],
+    goal: str,
+    excluded: List[str] | None = None,
+    limit: int = 2,
+) -> List[OpenCodeItem]:
+    excluded_names = {str(name).lower() for name in (excluded or [])}
+    candidates = [
+        item
+        for item in items
+        if item.kind == "skills" and item.auto and item.name.lower() not in excluded_names
+    ]
+    if not candidates or limit <= 0:
+        return []
+
+    goal_words = {word.lower() for word in _WORD_RE.findall(str(goal or ""))}
+    if not goal_words:
+        return []
+
+    def rank(item: OpenCodeItem):
+        words = {word.lower() for word in _WORD_RE.findall(f"{item.name} {item.description}")}
+        return (-len(goal_words & words), item.name.lower())
+
+    relevant = [item for item in candidates if -rank(item)[0] > 0]
+    return sorted(relevant, key=rank)[: max(1, min(limit, 2))]
+
+
 def build_prompt_prefix(items: List[OpenCodeItem]) -> str:
     prefixes = [f"/{item.name}" for item in items if item.kind == "skills"]
     return "\n".join(prefixes) + ("\n" if prefixes else "")
@@ -199,3 +229,13 @@ class OpenCodeCatalog:
 
     def prompt_prefix(self) -> str:
         return build_prompt_prefix(self.selected())
+
+    def auto_prefix(self, goal: str, limit: int = 2) -> tuple[str, List[OpenCodeItem]]:
+        manual = self.selected()
+        auto = select_auto_skills(
+            self.items,
+            goal,
+            excluded=[item.name for item in manual],
+            limit=limit,
+        )
+        return build_prompt_prefix(auto), auto

@@ -36,6 +36,7 @@ class AgentPanel(customtkinter.CTkFrame):
         event_bus.subscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
         event_bus.subscribe(Events.CODE_REVIEWED, self._on_code_reviewed)
         event_bus.subscribe(Events.OPENCODE_CATALOG_RELOADED, self._on_catalog_reloaded)
+        event_bus.subscribe(Events.OPENCODE_SKILLS_AUTO, self._on_skills_auto)
 
         # --- Layout ---
         self.grid_rowconfigure(0, weight=1) # Content
@@ -165,6 +166,7 @@ class AgentPanel(customtkinter.CTkFrame):
         event_bus.unsubscribe(Events.ARTIFACT_READY, self._on_artifact_ready)
         event_bus.unsubscribe(Events.CODE_REVIEWED, self._on_code_reviewed)
         event_bus.unsubscribe(Events.OPENCODE_CATALOG_RELOADED, self._on_catalog_reloaded)
+        event_bus.unsubscribe(Events.OPENCODE_SKILLS_AUTO, self._on_skills_auto)
         super().destroy()
 
     def _on_artifact_ready(self, path):
@@ -192,6 +194,13 @@ class AgentPanel(customtkinter.CTkFrame):
                     self._catalog_window.refresh()
                 finally:
                     self._catalog_refreshing = False
+        self.after(0, apply)
+
+    def _on_skills_auto(self, payload):
+        def apply():
+            data = payload if isinstance(payload, dict) else {}
+            names = data.get("skills", [])
+            self._add_trace_item("skill_auto", "Skills automáticas: " + ", ".join(names))
         self.after(0, apply)
 
     def start_agent(self):
@@ -419,6 +428,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "bug_explanation": ("#6A1B9A", "#CE93D8"),
             "artifact": ("#00695C", "#80CBC4"),
             "code_review": ("#4527A0", "#B39DDB"),
+            "skill_auto": ("#00695C", "#80CBC4"),
             "separator":("#CCCCCC", "#444444")
         }
         
@@ -437,6 +447,7 @@ class AgentPanel(customtkinter.CTkFrame):
             "bug_explanation": "💡",
             "artifact": "📄",
             "code_review": "🔍",
+            "skill_auto": "🧠",
             "separator": ""
         }
         

@@ -58,6 +58,7 @@ class Events:
     AI_BACKEND_CHANGED = "ai_backend_changed"
     OPENCODE_CATALOG_RELOADED = "opencode_catalog_reloaded"
     OPENCODE_COMMANDS_UPDATED = "opencode_commands_updated"
+    OPENCODE_SKILLS_AUTO = "opencode_skills_auto"
 
     # File Tree Events
     FILE_OPEN_REQUEST = "file_open_request"
