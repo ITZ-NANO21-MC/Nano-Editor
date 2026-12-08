@@ -1,16 +1,20 @@
 """Popup de sugerencias de snippets."""
 import customtkinter as ctk
 import tkinter as tk
-from typing import Optional
+from typing import Callable, Optional
 
 from core.snippets.snippet_manager import Snippet
 
 
 class SnippetPopup(ctk.CTkToplevel):
-    def __init__(self, master, text_widget, snippets: list[Snippet], **kwargs):
+    def __init__(self, master, text_widget, snippets: list[Snippet],
+                 on_select: Optional[Callable[[Snippet], None]] = None,
+                 on_cancel: Optional[Callable[[], None]] = None, **kwargs):
         super().__init__(master, **kwargs)
         self.text_widget = text_widget
         self.snippets = snippets
+        self.on_select = on_select
+        self.on_cancel = on_cancel
         self.overrideredirect(True)
 
         dark = ctk.get_appearance_mode().lower() == "dark"
@@ -30,6 +34,12 @@ class SnippetPopup(ctk.CTkToplevel):
             highlightthickness=0,
         )
         self.listbox.pack(fill="both", expand=True)
+
+        self.listbox.bind("<Return>", self._on_confirm)
+        self.listbox.bind("<Tab>", self._on_confirm)
+        self.listbox.bind("<Escape>", self._on_cancel_key)
+        self.listbox.bind("<Up>", lambda event: self._on_move(-1))
+        self.listbox.bind("<Down>", lambda event: self._on_move(1))
 
         for snippet in snippets:
             label = snippet.prefix
@@ -56,6 +66,22 @@ class SnippetPopup(ctk.CTkToplevel):
 
     def hide(self) -> None:
         self.withdraw()
+
+    def _on_confirm(self, event=None):
+        snippet = self.confirm_selection()
+        if snippet is not None and self.on_select is not None:
+            self.on_select(snippet)
+        return "break"
+
+    def _on_cancel_key(self, event=None):
+        self.hide()
+        if self.on_cancel is not None:
+            self.on_cancel()
+        return "break"
+
+    def _on_move(self, direction: int):
+        self.move_selection(direction)
+        return "break"
 
     def move_selection(self, direction: int) -> None:
         size = self.listbox.size()

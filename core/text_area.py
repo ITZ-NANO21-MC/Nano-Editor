@@ -416,10 +416,25 @@ class CodeEditor(customtkinter.CTkTextbox):
             if not snippets:
                 return
 
-            self.snippet_popup = SnippetPopup(self.master, self, snippets)
+            self.snippet_popup = SnippetPopup(
+                self.master, self, snippets,
+                on_select=self._on_snippet_selected,
+                on_cancel=self._on_snippet_cancelled,
+            )
             self.snippet_popup.show()
         except (ValueError, tkinter.TclError):
             pass
+
+    def _on_snippet_selected(self, snippet) -> None:
+        """Insertar el snippet elegido y devolver el foco al editor."""
+        self.snippet_popup = None
+        self._insert_snippet(snippet)
+        self.focus_set()
+
+    def _on_snippet_cancelled(self) -> None:
+        """Cerrar el popup sin insertar y devolver el foco al editor."""
+        self.snippet_popup = None
+        self.focus_set()
 
     def _insert_snippet(self, snippet):
         try:

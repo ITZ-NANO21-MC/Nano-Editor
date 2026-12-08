@@ -129,3 +129,55 @@ def test_escape_clears_placeholders(editor_env):
     root.update()
 
     assert editor._snippet_tags == []
+
+
+def _select_prefix(popup, prefix):
+    """Selecciona la primera entrada del popup que empieza por ``prefix``."""
+    popup.listbox.selection_clear(0, "end")
+    for index in range(popup.listbox.size()):
+        if popup.listbox.get(index).startswith(prefix):
+            popup.listbox.selection_set(index)
+            return
+
+
+def test_enter_on_popup_listbox_inserts_snippet(editor_env):
+    editor, root = editor_env
+    editor.insert("1.0", "fo")
+    editor.mark_set("insert", "1.2")
+    editor.show_snippet_completions()
+    root.update()
+    popup = editor.snippet_popup
+    _select_prefix(popup, "for")
+    popup.listbox.event_generate("<Return>")
+    root.update()
+    assert editor.get("1.0", "end-1c").startswith("for item in items:")
+    assert editor.snippet_popup is None
+
+
+def test_escape_on_popup_listbox_closes_without_inserting(editor_env):
+    editor, root = editor_env
+    editor.insert("1.0", "fo")
+    editor.mark_set("insert", "1.2")
+    editor.show_snippet_completions()
+    root.update()
+    popup = editor.snippet_popup
+    assert root.focus_get() is popup.listbox
+    popup.listbox.event_generate("<Escape>")
+    root.update()
+    assert editor.snippet_popup is None
+    assert editor.get("1.0", "end-1c") == "fo"
+
+
+def test_arrow_keys_move_selection_without_editing(editor_env):
+    editor, root = editor_env
+    editor.snippet_manager.register("foo", "print('foo')", "Extra", "python")
+    editor.insert("1.0", "fo")
+    editor.mark_set("insert", "1.2")
+    editor.show_snippet_completions()
+    root.update()
+    popup = editor.snippet_popup
+    before = popup.listbox.curselection()[0]
+    popup.listbox.event_generate("<Down>")
+    root.update()
+    assert popup.listbox.curselection()[0] != before
+    assert editor.get("1.0", "end-1c") == "fo"
