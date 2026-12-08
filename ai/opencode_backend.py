@@ -8,6 +8,7 @@ import threading
 from pathlib import Path
 from typing import Callable, Generator, Optional
 
+from ai.acp_session import SessionQueueRegistry, session_queues
 from ai.backend import Backend
 from ai.opencode_catalog import OpenCodeCatalog
 from config import config
@@ -32,6 +33,7 @@ class OpenCodeBackend(Backend):
         permission_callback: Optional[Callable[[dict], bool]] = None,
         popen_factory: Optional[Callable] = None,
         catalog: Optional[OpenCodeCatalog] = None,
+        queue_registry: Optional[SessionQueueRegistry] = None,
     ) -> None:
         super().__init__(timeout)
         root = Path(workspace_root or os.getcwd()).expanduser().resolve()
@@ -47,7 +49,8 @@ class OpenCodeBackend(Backend):
         self._next_id = 0
         self._session_id = None
         self._capabilities = {}
-        self._lock = threading.RLock()
+        self._init_lock = threading.Lock()
+        self.queue_registry = queue_registry or session_queues
         self._on_delta: Optional[Callable[[str], None]] = None
         self._assembled: list[str] = []
         self.available_commands: list[str] = []
@@ -191,61 +194,73 @@ class OpenCodeBackend(Backend):
     def _ensure_session(self) -> None:
         if self._session_id:
             return
-        self._start_process()
-        result = self._send_request(
-            "initialize",
-            {
-                "protocolVersion": _PROTOCOL_VERSION,
-                "clientCapabilities": {
-                    "auth": {"terminal": False},
-                    "fs": {"readTextFile": False, "writeTextFile": False},
-                    "terminal": False,
-                    "session": {"notices": {}},
+        with self._init_lock:
+            if self._session_id:
+                return
+            self._start_process()
+            result = self._send_request(
+                "initialize",
+                {
+                    "protocolVersion": _PROTOCOL_VERSION,
+                    "clientCapabilities": {
+                        "auth": {"terminal": False},
+                        "fs": {"readTextFile": False, "writeTextFile": False},
+                        "terminal": False,
+                        "session": {"notices": {}},
+                    },
+                    "clientInfo": {
+                        "name": "nanoeditor",
+                        "title": "NanoEditor",
+                        "version": "1.0.0",
+                    },
                 },
-                "clientInfo": {"name": "nanoeditor", "title": "NanoEditor", "version": "1.0.0"},
-            },
-        )
-        version = int(result.get("protocolVersion", _PROTOCOL_VERSION))
-        if version != _PROTOCOL_VERSION:
-            raise RuntimeError(f"ACP {version} no soportado por NanoEditor")
-        self._capabilities = result.get("agentCapabilities") or {}
-        session = self._send_request(
-            "session/new",
-            {"cwd": str(self.workspace_root), "mcpServers": []},
-        )
-        self._session_id = session.get("sessionId")
-        if not self._session_id:
-            raise RuntimeError("OpenCode ACP no devolvió sessionId")
+            )
+            version = int(result.get("protocolVersion", _PROTOCOL_VERSION))
+            if version != _PROTOCOL_VERSION:
+                raise RuntimeError(f"ACP {version} no soportado por NanoEditor")
+            self._capabilities = result.get("agentCapabilities") or {}
+            session = self._send_request(
+                "session/new",
+                {"cwd": str(self.workspace_root), "mcpServers": []},
+            )
+            self._session_id = session.get("sessionId")
+            if not self._session_id:
+                raise RuntimeError("OpenCode ACP no devolvió sessionId")
 
     def _prompt(self, text: str, on_delta: Optional[Callable[[str], None]] = None) -> str:
-        with self._lock:
-            self._ensure_session()
-            if self.catalog.has_changed():
-                self.catalog.refresh()
-            prefix = self.catalog.prompt_prefix()
-            if config.get_bool("AI_SKILLS_AUTO", True):
-                limit = config.get_int("AI_SKILLS_AUTO_LIMIT", 2)
-                auto_prefix, auto_items = self.catalog.auto_prefix(str(text or ""), limit)
-                prefix += auto_prefix
-                names = [item.name for item in auto_items]
-                if names and names != self._last_auto_skills:
-                    event_bus.emit(Events.OPENCODE_SKILLS_AUTO, {"skills": names})
-                self._last_auto_skills = names
-            else:
-                self._last_auto_skills = []
-            prompt_text = prefix + str(text or "")
+        self._ensure_session()
+        if self.catalog.has_changed():
+            self.catalog.refresh()
+        prefix = self.catalog.prompt_prefix()
+        if config.get_bool("AI_SKILLS_AUTO", True):
+            limit = config.get_int("AI_SKILLS_AUTO_LIMIT", 2)
+            auto_prefix, auto_items = self.catalog.auto_prefix(str(text or ""), limit)
+            prefix += auto_prefix
+            names = [item.name for item in auto_items]
+            if names and names != self._last_auto_skills:
+                event_bus.emit(Events.OPENCODE_SKILLS_AUTO, {"skills": names})
+            self._last_auto_skills = names
+        else:
+            self._last_auto_skills = []
+        prompt_text = prefix + str(text or "")
+        session_id = self._session_id
+
+        def send_prompt():
             self._on_delta = on_delta
             self._assembled = []
             try:
-                result = self._send_request(
+                return self._send_request(
                     "session/prompt",
                     {
-                        "sessionId": self._session_id,
+                        "sessionId": session_id,
                         "prompt": [{"type": "text", "text": prompt_text}],
                     },
                 )
             finally:
                 self._on_delta = None
+
+        future = self.queue_registry.get(session_id).submit(send_prompt)
+        result = future.result(timeout=self.timeout)
         stop_reason = result.get("stopReason", "end_turn")
         if stop_reason not in ("end_turn", "max_tokens", "max_turn_requests"):
             return f"⚠️ OpenCode detuvo la sesión: {stop_reason}"
@@ -269,6 +284,8 @@ class OpenCodeBackend(Backend):
             except Exception:
                 pass
         self._process = None
+        if self._session_id:
+            self.queue_registry.remove(self._session_id)
         self._session_id = None
 
     def generate_content(self, prompt, model, tools=None, callback=None) -> str:
