@@ -1,6 +1,6 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 0 ejecutables pendientes · 2 descartadas · 2 propuestas de Fase 4 · 58 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-054, T-057…T-063). 1 bloqueada por dependencias.
+> 63 tareas IA: 0 ejecutables pendientes · 2 descartadas · 1 propuesta de Fase 4 · 59 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-055, T-057…T-063). 0 bloqueadas por dependencias.
 > 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes
@@ -63,7 +63,7 @@
 - [x] **T-047**: Code review automático con prompt mínimo, secretos redactados y evento `code_reviewed` — depende de T-036
 - [x] **T-048**: Tests de regresión del loop y output; corrige persistencia de fallos en `GoalTracker` (depende de: T-036)
 
-### Propuestas de Fase 4 — backend OpenCode / skills / modelos (2 pendientes)
+### Propuestas de Fase 4 — backend OpenCode / skills / modelos (1 pendiente)
 
 > Volcadas desde `/sdcard/Documents/Inf_repair/PLAN_TAREAS_PROPUESTAS.md`. LiteLLM sigue siendo el backend por defecto.
 
@@ -73,7 +73,7 @@
 - [x] **T-052**: `ai/opencode_catalog.py` — skills/comandos y selección manual (depende de: T-050)
 - [x] **T-053**: Auto-inyección de skills con aviso, máx. 1-2 (depende de: T-052)
 - [x] **T-054**: Serialización por sesión ACP (depende de: T-050)
-- [ ] **T-055**: `ai/model_catalog.py` — modelos locales + listado vivo + `GROQ_API_KEY` (depende de: -)
+- [x] **T-055**: `ai/model_catalog.py` — modelos locales + listado vivo + `GROQ_API_KEY` (depende de: -)
 - [ ] **T-056**: Tests de contrato e integración de backends y catálogos (depende de: T-049, T-050, T-052, T-054, T-055)
 
 ## Mantenimiento y UX (registradas 2026-12-03)
@@ -91,11 +91,9 @@
 
 ## Bloqueadas
 
-- [ ] **T-056**: Tests de contrato e integración — depende de **T-054 y T-055**
+_Ninguna tarea IA queda bloqueada por dependencias o decisiones humanas (ADR-005). T-019 y T-040 figuran en **Descartadas**._
 
-_Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 figuran en **Descartadas**._
-
-> 0 bloqueadas por decisiones humanas: las 10 decisiones (T-H101…T-H110) están resueltas. T-054 quedó completada; T-056 sigue dependiendo de T-055. Las Partes 1-4 pueden avanzar sin esperar decisiones.
+> 0 bloqueadas por decisiones humanas: las 10 decisiones (T-H101…T-H110) están resueltas. T-055 quedó completada y T-056 ya puede ejecutarse. Las Partes 1-4 pueden avanzar sin esperar decisiones.
 
 ## Completadas
 
@@ -135,6 +133,7 @@ _Ya no hay tareas bloqueadas por decisiones humanas (ADR-005). T-019 y T-040 fig
 - [x] **T-052**: `ai/opencode_catalog.py` + ventana de selección, merge global/bundle/workspace, prefijo `/skill`, recarga por mtime; 6 tests.
 - [x] **T-053**: auto-inyección de 1-2 skills relevantes en prompts ACP, `AI_SKILLS_AUTO`, aviso `OPENCODE_SKILLS_AUTO`; 5 tests.
 - [x] **T-054**: `ai/acp_session.py` con colas por sesión, `OpenCodeBackend` serializa prompts por `sessionId` sin cola global; 4 tests.
+- [x] **T-055**: `ai/model_catalog.py` con catálogo local de LiteLLM, listado vivo por proveedor, fallback y `GROQ_API_KEY`; 6 tests.
 
 ## Descartadas
 

@@ -6,6 +6,7 @@ import customtkinter as ctk
 from pygments.styles import get_all_styles
 
 from ai.backend import available_backends
+from ai.model_catalog import catalog_for
 from core.icon_utils import render_ctk_icon, render_icon
 from event_bus import Events, event_bus
 from ui.methodology_window import MethodologyWindow
@@ -455,8 +456,16 @@ class AIModelSettingsWindow(SettingsWindowBase):
         self.provider_menu.pack(fill="x", pady=5)
 
         # --- Model ---
-        ctk.CTkLabel(self.content_frame, text="Modelo de IA", font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(15, 5))
-        
+        model_header = ctk.CTkFrame(self.content_frame, fg_color="transparent")
+        model_header.pack(fill="x", pady=(15, 5))
+        ctk.CTkLabel(model_header, text="Modelo de IA", font=("Segoe UI", 12, "bold")).pack(side="left")
+        ctk.CTkButton(
+            model_header,
+            text="🔄 Refrescar modelos",
+            width=150,
+            command=self.refresh_models,
+        ).pack(side="right")
+
         self.ai_model_var = app.settings_panel.ai_model_var
         self.ai_model_menu = ctk.CTkComboBox(
             self.content_frame, values=self.providers.get(self.provider_var.get(), []),
@@ -465,6 +474,8 @@ class AIModelSettingsWindow(SettingsWindowBase):
             state="readonly"
         )
         self.ai_model_menu.pack(fill="x", pady=5)
+        self.model_status = ctk.CTkLabel(self.content_frame, text="Catálogo local de LiteLLM", font=("Segoe UI", 10))
+        self.model_status.pack(anchor="w", pady=(2, 0))
 
         # --- API Key Section ---
         self.api_key_label = ctk.CTkLabel(self.content_frame, text="API Key", font=("Segoe UI", 12, "bold"))
@@ -503,6 +514,33 @@ class AIModelSettingsWindow(SettingsWindowBase):
         
         # Load initial state
         self._load_api_key_for_provider(self.provider_var.get())
+
+    def refresh_models(self):
+        """Refresh the model list from LiteLLM or the provider API."""
+        provider = self.provider_var.get()
+        try:
+            models, source = catalog_for(provider)
+        except Exception as error:
+            self.model_status.configure(text=f"❌ {str(error)[:120]}", text_color="#FF5555")
+            if hasattr(self.app, "feedback"):
+                self.app.feedback.show_error(str(error))
+            return
+
+        if models:
+            self.providers[provider] = models
+            self.ai_model_menu.configure(values=models)
+            if self.ai_model_var.get() not in models:
+                self.ai_model_var.set(models[0])
+        self.model_status.configure(
+            text=f"{len(models)} modelos · origen: {source}",
+            text_color="#00CC44" if source == "live" else "#FFCC00",
+        )
+        event_bus.emit(
+            Events.MODEL_CATALOG_UPDATED,
+            {"provider": provider, "source": source, "count": len(models)},
+        )
+        if hasattr(self.app, "feedback"):
+            self.app.feedback.show_success(f"Modelos de {provider} actualizados ({source})")
 
     def update_backend(self, choice):
         """Persist and activate the selected AI backend."""

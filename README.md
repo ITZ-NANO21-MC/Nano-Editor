@@ -40,6 +40,7 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 - **OpenCode opcional vía ACP**: `opencode acp` con JSON-RPC por líneas, sesiones con `cwd` absoluto y permisos respondidos por NanoEditor; selección desde Configuración de IA con fallback a LiteLLM.
 - **Catálogo OpenCode**: skills/comandos de `~/.config/opencode/` y `.opencode/`, selección manual desde el Agent Panel, recarga automática y auto-inyección de 1-2 skills con aviso.
 - **Serialización ACP**: cola local por `sessionId` para prompts concurrentes, sin cola global.
+- **Catálogo de modelos**: listado local de LiteLLM y refresco en vivo por proveedor (incluye `GROQ_API_KEY`), con fallback local.
 - **Settings UI Refactor**: Ventanas de configuración categorizadas.
 - **Persistencia con .env**: Configuración guardada automáticamente.
 - **10+ Funciones de IA**: Explain, Generate, Refactor, Fix, Optimize, Docstring, Translate, etc.
@@ -184,7 +185,7 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (392 tests en 53 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
+- [x] **Suite de Tests Robusta (398 tests en 54 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
@@ -222,7 +223,7 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (53 archivos, 392 tests)
+├── tests/                     # Suite de pruebas (54 archivos, 398 tests)
 ├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)
