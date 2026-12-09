@@ -40,7 +40,7 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 - **OpenCode opcional vía ACP**: `opencode acp` con JSON-RPC por líneas, sesiones con `cwd` absoluto y permisos respondidos por NanoEditor; selección desde Configuración de IA con fallback a LiteLLM.
 - **Catálogo OpenCode**: skills/comandos de `~/.config/opencode/` y `.opencode/`, selección manual desde el Agent Panel, recarga automática y auto-inyección de 1-2 skills con aviso.
 - **Serialización ACP**: cola local por `sessionId` para prompts concurrentes, sin cola global.
-- **Catálogo de modelos**: listado local de LiteLLM y refresco en vivo por proveedor (incluye `GROQ_API_KEY`), con fallback local.
+- **Catálogo de modelos**: listado local de LiteLLM y refresco en vivo por proveedor (incluye `GROQ_API_KEY`), con fallback local; con OpenCode se listan sus proveedores/modelos reales vía CLI.
 - **Settings UI Refactor**: Ventanas de configuración categorizadas.
 - **Persistencia con .env**: Configuración guardada automáticamente.
 - **10+ Funciones de IA**: Explain, Generate, Refactor, Fix, Optimize, Docstring, Translate, etc.
@@ -130,6 +130,12 @@ python3 main.py
 - Hay 40 snippets integrados en 10 lenguajes (C, C++, CSS, Go, HTML, Java, JavaScript, Python, Rust y TypeScript).
 - **Extensions → Importar snippets** abre un diálogo para importar un `code-snippets` de VSCode (JSON/JSONC). Los snippets importados y los generados por IA se guardan en `.nano/snippets/<lenguaje>.json` y se cargan al arrancar.
 - **View → Settings...** abre la configuración sin necesidad de recordar `Ctrl+,`.
+
+### Catálogos y paneles
+
+- **Configuración de IA** muestra proveedores y modelos de LiteLLM; si el backend es `opencode`, lista los proveedores/modelos desde `opencode models` en segundo plano y desactiva el campo de API key (OpenCode usa su propia autenticación). La selección se guarda en `.env`, aunque el backend ACP todavía no envía el modelo en `session/new`/`session/prompt`.
+- **Settings → Apariencia** tiene scroll, así que el selector de fuente y estilo se alcanzan aunque la ventana sea pequeña.
+- **Nano-Agent → 📚 (catálogo OpenCode)** carga los skills/comandos/agents en un hilo de fondo y muestra «Cargando catálogo…»; la interfaz no se congela con catálogos grandes.
 
 ### Funciones de IA
 
