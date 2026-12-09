@@ -105,3 +105,33 @@ def test_extensions_panel_has_snippet_import_button(app):
     texts = _labels(app.extensions_panel)
     assert any("Importar snippets" in text for text in texts)
     assert callable(getattr(app, "import_vscode_snippets", None))
+
+
+def test_extensions_header_buttons_stay_usable(app):
+    app.show_extensions()
+    app.update()
+    header = app.extensions_panel.winfo_children()[0]
+    found = {}
+    for child in header.winfo_children():
+        try:
+            text = child.cget("text")
+        except Exception:
+            continue
+        if text:
+            found[str(text)] = child
+    assert "Tema" in found and "Recargar" in found
+    for label in ("Tema", "Recargar"):
+        assert found[label].winfo_ismapped(), f"{label} no es visible"
+        assert found[label].winfo_width() >= 20, f"{label} quedó demasiado estrecho"
+
+
+def test_user_snippets_load_from_active_workspace(app, tmp_path):
+    lib = tmp_path / ".nano" / "snippets"
+    lib.mkdir(parents=True)
+    (lib / "python.json").write_text(
+        '{"language":"python","snippets":{"myfor":{"body":"for x in y:\\n    $0"}}}',
+        encoding="utf-8",
+    )
+    app.workspace_manager.folders[:] = [str(tmp_path)]
+    app._reload_snippet_libraries()
+    assert app.tab_manager.text_area.snippet_manager.get("myfor", "python") is not None

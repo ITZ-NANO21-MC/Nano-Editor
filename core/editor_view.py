@@ -3,6 +3,7 @@ import customtkinter as ctk
 import tkinter as tk
 from tkinter import filedialog, messagebox
 from core.tab_manager import TabManager
+from core.snippets import SnippetManager
 from ui.file_tree import VSCodeFileTree, VSCodeSections
 from ui.sidebar import VSCodeSidebar, SearchPanel, SettingsPanel
 from ui.extensions_panel import ExtensionsPanel
@@ -191,6 +192,8 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.task_runner = TaskRunner(self)
         if os.getcwd() not in self.workspace_manager.folders:
             self.workspace_manager.add_folder(os.getcwd())
+        event_bus.subscribe(Events.WORKSPACE_CHANGED, self._on_workspace_snippets_changed)
+        self._reload_snippet_libraries()
 
         root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
         self.plugin_manager = PluginManager(
@@ -441,6 +444,18 @@ class App(ctk.CTk, AIHandler, FileHandler):
         if manager is not None:
             manager.poll()
         self.after(2000, self._poll_plugins)
+
+    def _on_workspace_snippets_changed(self, folders=None) -> None:
+        self._reload_snippet_libraries(folders)
+
+    def _reload_snippet_libraries(self, folders=None) -> None:
+        """Recargar builtin + snippets del workspace activo."""
+        folders = folders or getattr(self.workspace_manager, "folders", None)
+        root = folders[0] if folders else os.getcwd()
+        manager = SnippetManager()
+        manager.load_builtin()
+        manager.load_user_snippets(root)
+        self.tab_manager.text_area.snippet_manager = manager
 
     def import_vscode_snippets(self) -> None:
         """Importar un archivo `code-snippets` de VSCode al workspace."""

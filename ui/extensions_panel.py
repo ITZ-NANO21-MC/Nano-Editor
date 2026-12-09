@@ -27,14 +27,14 @@ class ExtensionsPanel(ctk.CTkFrame):
         header = ctk.CTkFrame(self, height=35, fg_color=("#E8E8E8", "#2D2D2D"), corner_radius=0)
         header.pack(fill="x")
         header.pack_propagate(False)
+        ctk.CTkButton(
+            self, text="Importar snippets", height=28,
+            command=self.import_snippets
+        ).pack(fill="x", padx=10, pady=(6, 0))
         ctk.CTkLabel(
             header, text="EXTENSIONS", font=("Segoe UI", 11, "bold"),
             text_color=("#383838", "#CCCCCC"),
         ).pack(side="left", padx=10, pady=8)
-        ctk.CTkButton(
-            header, text="Importar snippets", width=120, height=24,
-            command=self.import_snippets
-        ).pack(side="right", padx=6, pady=5)
         ctk.CTkButton(
             header, text="Tema", width=55, height=24, command=self.import_theme
         ).pack(side="right", padx=6, pady=5)

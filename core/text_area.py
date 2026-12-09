@@ -1,6 +1,5 @@
 import customtkinter
 import tkinter
-import os
 import re
 import jedi
 from core.syntax_highlighter import SyntaxHighlighter
@@ -55,7 +54,6 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.snippet_popup = None
         self.snippet_manager = SnippetManager()
         self.snippet_manager.load_builtin()
-        self.snippet_manager.load_user_snippets(os.getcwd())
         self._snippet_tags: list[str] = []
         self._snippet_tabstop_index = 0
         
