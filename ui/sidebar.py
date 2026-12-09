@@ -1,5 +1,6 @@
 """VS Code style sidebar with activity bar."""
 import os
+import threading
 import tkinter as tk
 
 import customtkinter as ctk
@@ -7,6 +8,7 @@ from pygments.styles import get_all_styles
 
 from ai.backend import available_backends
 from ai.model_catalog import catalog_for
+from ai.opencode_models import list_models
 from core.icon_utils import render_ctk_icon, render_icon
 from event_bus import Events, event_bus
 from ui.methodology_window import MethodologyWindow
@@ -515,9 +517,68 @@ class AIModelSettingsWindow(SettingsWindowBase):
         
         # Load initial state
         self._load_api_key_for_provider(self.provider_var.get())
+        self._opencode_catalog = None
+        if self.backend_var.get() == "opencode":
+            self._start_opencode_models()
+
+    def _start_opencode_models(self):
+        """Cargar el catálogo de OpenCode en segundo plano."""
+        self._opencode_catalog = None
+        self.model_status.configure(text="Cargando modelos de OpenCode…")
+        self.provider_menu.configure(values=["Cargando…"])
+        self.ai_model_menu.configure(values=[])
+        threading.Thread(target=self._fetch_opencode_models, daemon=True).start()
+        self._poll_opencode_models()
+
+    def _fetch_opencode_models(self):
+        self._opencode_catalog = list_models()
+
+    def _poll_opencode_models(self):
+        catalog = self._opencode_catalog
+        if catalog is None:
+            self.after(100, self._poll_opencode_models)
+            return
+        if not catalog:
+            self.model_status.configure(
+                text="⚠️ Sin modelos de OpenCode (¿CLI no disponible?)",
+                text_color="#FFCC00",
+            )
+            return
+        providers = sorted(catalog)
+        self.provider_menu.configure(values=providers)
+        if self.provider_var.get() not in providers:
+            self.provider_var.set(providers[0])
+        models = catalog.get(self.provider_var.get(), [])
+        self.ai_model_menu.configure(values=models)
+        if models and self.ai_model_var.get() not in models:
+            self.ai_model_var.set(models[0])
+        self.model_status.configure(
+            text=f"{sum(len(v) for v in catalog.values())} modelos · origen: opencode",
+            text_color="#00CC44",
+        )
+        self.api_key_entry.configure(state="disabled")
+        self.show_key_check.configure(state="disabled")
+        self.save_key_btn.configure(state="disabled")
+        self.key_status_label.configure(text="OpenCode usa su propia autenticación")
+
+    def _restore_litellm_catalog(self):
+        """Volver a los proveedores/modelos de LiteLLM al cambiar de backend."""
+        providers = list(self.providers.keys())
+        self.provider_menu.configure(values=providers)
+        if self.provider_var.get() not in providers:
+            self.provider_var.set(providers[0])
+        self.ai_model_menu.configure(values=self.providers.get(self.provider_var.get(), []))
+        self.model_status.configure(text="Catálogo local de LiteLLM")
+        self.api_key_entry.configure(state="normal")
+        self.show_key_check.configure(state="normal")
+        self.save_key_btn.configure(state="normal")
+        self._load_api_key_for_provider(self.provider_var.get())
 
     def refresh_models(self):
         """Refresh the model list from LiteLLM or the provider API."""
+        if self.backend_var.get() == "opencode":
+            self._start_opencode_models()
+            return
         provider = self.provider_var.get()
         try:
             models, source = catalog_for(provider)
@@ -558,6 +619,10 @@ class AIModelSettingsWindow(SettingsWindowBase):
             )
             if hasattr(self.app, "feedback"):
                 self.app.feedback.show_success(f"Backend actualizado: {key}")
+            if key == "opencode":
+                self._start_opencode_models()
+            else:
+                self._restore_litellm_catalog()
         else:
             self.backend_status.configure(text="❌ Error al guardar .env", text_color="#FF5555")
             if hasattr(self.app, "feedback"):
@@ -565,6 +630,12 @@ class AIModelSettingsWindow(SettingsWindowBase):
 
     def on_provider_changed(self, provider):
         """Handle provider change: update models and API key field."""
+        if self.backend_var.get() == "opencode" and self._opencode_catalog:
+            models = self._opencode_catalog.get(provider, [])
+            self.ai_model_menu.configure(values=models)
+            if models and self.ai_model_var.get() not in models:
+                self.ai_model_var.set(models[0])
+            return
         self.app.settings_panel.update_provider_models(provider)
         models = self.providers.get(provider, [])
         self.ai_model_menu.configure(values=models)
@@ -626,6 +697,10 @@ class AIModelSettingsWindow(SettingsWindowBase):
             self.key_status_label.configure(text=f"❌ Error al guardar {env_key}", text_color="#FF5555")
 
     def update_ai_model(self, choice):
+        if self.backend_var.get() == "opencode":
+            self.config.set("AI_MODEL", f"opencode/{self.provider_var.get()}/{choice}")
+            self.config.save()
+            return
         self.app.settings_panel.update_ai_model(choice)
 
 
