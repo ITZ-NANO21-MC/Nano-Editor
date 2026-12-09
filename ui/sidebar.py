@@ -255,7 +255,7 @@ class ExtensionsPanel(ctk.CTkFrame):
 
 class SettingsWindowBase(ctk.CTkToplevel):
     """Base class for settings dialogs."""
-    def __init__(self, master, title, width=400, height=450):
+    def __init__(self, master, title, width=400, height=450, scrollable=False):
         super().__init__(master)
         self.title(title)
         self.geometry(f"{width}x{height}")
@@ -275,7 +275,8 @@ class SettingsWindowBase(ctk.CTkToplevel):
         header = ctk.CTkLabel(self, text=title, font=("Segoe UI", 16, "bold"))
         header.grid(row=0, column=0, padx=20, pady=15, sticky="w")
         
-        self.content_frame = ctk.CTkFrame(self, fg_color="transparent")
+        frame_class = ctk.CTkScrollableFrame if scrollable else ctk.CTkFrame
+        self.content_frame = frame_class(self, fg_color="transparent")
         self.content_frame.grid(row=1, column=0, padx=20, pady=(0, 20), sticky="nsew")
         
         # Close button
@@ -286,7 +287,7 @@ class SettingsWindowBase(ctk.CTkToplevel):
 class AppearanceSettingsWindow(SettingsWindowBase):
     """Appearance settings dialog."""
     def __init__(self, master, app):
-        super().__init__(master, "Configuración de Apariencia")
+        super().__init__(master, "Configuración de Apariencia", scrollable=True)
         self.app = app
         
         # Theme

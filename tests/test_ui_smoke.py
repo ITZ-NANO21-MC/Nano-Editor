@@ -125,6 +125,26 @@ def test_extensions_header_buttons_stay_usable(app):
         assert found[label].winfo_width() >= 20, f"{label} quedó demasiado estrecho"
 
 
+def test_appearance_window_is_scrollable(app):
+    import customtkinter as ctk
+    from ui.sidebar import AppearanceSettingsWindow
+
+    win = AppearanceSettingsWindow(app, app)
+    win.update_idletasks()
+    assert isinstance(win.content_frame, ctk.CTkScrollableFrame)
+    assert win.font_family_menu.winfo_exists()
+    win.destroy()
+
+
+def test_settings_button_visible_in_small_window(app):
+    app.geometry("800x500+50+50")
+    app.update()
+    btn = app.sidebar.buttons["settings"]
+    assert btn.winfo_ismapped()
+    assert btn.winfo_y() + btn.winfo_height() <= app.sidebar.winfo_height()
+    app.geometry("1000x700+50+50")
+
+
 def test_user_snippets_load_from_active_workspace(app, tmp_path):
     lib = tmp_path / ".nano" / "snippets"
     lib.mkdir(parents=True)
