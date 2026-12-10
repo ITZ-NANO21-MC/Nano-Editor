@@ -1,6 +1,7 @@
 """Tests del catálogo de OpenCode y selección manual (T-052)."""
 import json
 import os
+import time
 from collections import deque
 from pathlib import Path
 
@@ -196,7 +197,11 @@ def test_catalog_window_toggles_selection(ctk_root, catalog_roots):
     workspace, _ = catalog_roots
     _write(workspace / ".opencode" / "skills" / "local-demo" / "SKILL.md", "local-demo")
     window = OpenCodeCatalogWindow(ctk_root, workspace)
-    ctk_root.update()
+    for _ in range(100):
+        ctk_root.update()
+        if not window._refreshing:
+            break
+        time.sleep(0.02)
     try:
         target = None
         for item_id, item in window._items.items():

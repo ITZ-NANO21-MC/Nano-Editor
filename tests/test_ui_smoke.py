@@ -19,6 +19,35 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+def test_settings_button_visible_in_small_window():
+    """Debe ejecutarse antes de crear otros roots Tk para evitar caché de imágenes."""
+    import customtkinter as ctk
+    from types import SimpleNamespace
+
+    from core import icon_utils
+    from ui.sidebar import VSCodeSidebar
+
+    root = ctk.CTk()
+    root.geometry("800x500+50+50")
+    root.update_idletasks()
+    holder = ctk.CTkFrame(root, width=48, height=465)
+    holder.pack_propagate(False)
+    holder.grid_propagate(False)
+    holder.pack(side="left")
+    holder.grid_rowconfigure(0, minsize=465, weight=1)
+    holder.grid_columnconfigure(0, weight=1)
+    sidebar = VSCodeSidebar(holder, SimpleNamespace())
+    sidebar.grid(row=0, column=0, sticky="nsew")
+    root.update_idletasks()
+
+    btn = sidebar.buttons["settings"]
+    assert btn.winfo_ismapped()
+    assert btn.winfo_y() + btn.winfo_height() <= sidebar.winfo_height()
+    root.destroy()
+    icon_utils._CTK_ICON_CACHE.clear()
+    icon_utils._TK_ICON_CACHE.clear()
+
+
 @pytest.fixture(scope="module")
 def app():
     from core.editor_view import App
@@ -136,13 +165,30 @@ def test_appearance_window_is_scrollable(app):
     win.destroy()
 
 
-def test_settings_button_visible_in_small_window(app):
-    app.geometry("800x500+50+50")
-    app.update()
-    btn = app.sidebar.buttons["settings"]
-    assert btn.winfo_ismapped()
-    assert btn.winfo_y() + btn.winfo_height() <= app.sidebar.winfo_height()
-    app.geometry("1000x700+50+50")
+def test_backend_round_trip_restores_litellm_model(app, monkeypatch):
+    import ui.sidebar as sidebar_module
+    from config import config
+
+    monkeypatch.setattr(
+        sidebar_module, "list_models",
+        lambda: {"google": ["gemini-2.5-flash"]},
+    )
+    config.set("AI_MODEL", "gemini/gemini-2.5-flash")
+    win = sidebar_module.AIModelSettingsWindow(app, app)
+    try:
+        win.update_backend("opencode")
+        for _ in range(50):
+            win.update()
+            if win._opencode_catalog is not None:
+                break
+        win.update_ai_model("gemini-2.5-flash")
+        assert not config.get("AI_MODEL", "").startswith("opencode/")
+
+        win.update_backend("litellm")
+        assert not config.get("AI_MODEL", "").startswith("opencode/")
+        assert win.ai_model_var.get() in win.ai_model_menu.cget("values")
+    finally:
+        win.destroy()
 
 
 def test_user_snippets_load_from_active_workspace(app, tmp_path):

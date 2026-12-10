@@ -54,7 +54,9 @@ class VSCodeSidebar(ctk.CTkFrame):
             self._create_tooltip(btn, tooltip)
         
         # Spacer
-        spacer = ctk.CTkFrame(self, fg_color="transparent")
+        # Sin altura propia: un spacer de 200 px empuja los botones inferior-
+        # es fuera de la barra cuando la ventana es baja (bug reportado).
+        spacer = ctk.CTkFrame(self, fg_color="transparent", height=0)
         spacer.pack(side="top", expand=True, fill="both")
         
         # Bottom buttons
@@ -567,8 +569,13 @@ class AIModelSettingsWindow(SettingsWindowBase):
         self.provider_menu.configure(values=providers)
         if self.provider_var.get() not in providers:
             self.provider_var.set(providers[0])
-        self.ai_model_menu.configure(values=self.providers.get(self.provider_var.get(), []))
-        self.model_status.configure(text="Catálogo local de LiteLLM")
+        # Reescribe AI_MODEL con un modelo válido para LiteLLM.
+        self.app.settings_panel.update_provider_models(self.provider_var.get())
+        models = self.providers.get(self.provider_var.get(), [])
+        self.ai_model_menu.configure(values=models)
+        if self.ai_model_var.get() not in models:
+            self.ai_model_var.set(models[0])
+        self.model_status.configure(text="Catálogo local de LiteLLM", text_color="#FFCC00")
         self.api_key_entry.configure(state="normal")
         self.show_key_check.configure(state="normal")
         self.save_key_btn.configure(state="normal")
@@ -698,7 +705,9 @@ class AIModelSettingsWindow(SettingsWindowBase):
 
     def update_ai_model(self, choice):
         if self.backend_var.get() == "opencode":
-            self.config.set("AI_MODEL", f"opencode/{self.provider_var.get()}/{choice}")
+            # AI_MODEL lo consumen LiteLLM y el fallback: no mezclar el modelo
+            # de OpenCode con él.
+            self.config.set("OPENCODE_MODEL", f"{self.provider_var.get()}/{choice}")
             self.config.save()
             return
         self.app.settings_panel.update_ai_model(choice)
@@ -754,7 +763,11 @@ class SettingsPanel(ctk.CTkFrame):
         
         from config import config
         current_full_model = config.get('AI_MODEL', 'gemini/gemini-2.0-flash')
-        
+        # Versiones intermedias guardaron el modelo de OpenCode en AI_MODEL;
+        # LiteLLM no lo entiende, así que se descarta.
+        if current_full_model.startswith("opencode/"):
+            current_full_model = 'gemini/gemini-2.0-flash'
+
         if '/' in current_full_model:
             curr_provider_key, curr_model_name = current_full_model.split('/', 1)
             provider_map = {k.lower(): k for k in self.providers.keys()}
