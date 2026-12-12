@@ -10,7 +10,7 @@ from ui.extensions_panel import ExtensionsPanel
 from ui.test_explorer import TestExplorer
 from ui.git_panel import GitPanel
 from ui.ai_panel import AIAssistantPanel
-from ui.gemini_panel import GeminiPanel
+from ui.ai_session_panel import AISessionPanel
 from ui.gemini_client import GeminiClient
 from terminal.panel import TerminalPanel
 from ui.agent_panel import AgentPanel
@@ -156,7 +156,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         
         # Gemini panel
         self.gemini_client = GeminiClient()
-        self.gemini_panel = GeminiPanel(
+        self.gemini_panel = AISessionPanel(
             content,
             self.gemini_client,
             context_provider=self._get_project_context,
