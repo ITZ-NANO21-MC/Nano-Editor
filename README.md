@@ -145,6 +145,7 @@ python3 main.py
 - El desplegable de OpenCode muestra todos los proveedores/modelos (CLI + catálogo de OpenCode Console); el catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
 - Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes.
 - El panel inferior es ahora un **panel de sesión IA**: pestaña *Gemini chat* y pestaña *OpenCode*, con la sesión persistente separada de la terminal de comandos del editor.
+- Los comandos del agente se invocan como `/nombre [argumentos]` y se descubren desde `~/.config/opencode/commands/`, `.opencode/commands/`, `.nano/opencode/commands/` y `.nano/commands/` (o `OPENCODE_COMMANDS_PATH`). Sustituyen `$ARGUMENTS` y pueden fijar `agent`/`model` en el frontmatter. En **Settings → Metodología del agente** hay un botón **Nuevo comando**.
 
 ### Funciones de IA
 

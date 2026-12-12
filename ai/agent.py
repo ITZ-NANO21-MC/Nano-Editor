@@ -16,6 +16,7 @@ from ai.bug_explainer import explain_bug
 from ai.client import AIClient
 from ai.methodology_bundle import install_bundle
 from ai.sdd_catalog import build_methodology_context
+from ai.command_dispatcher import list_commands, resolve_command
 from ai.task_plan import append_activity, ensure_plan, mark_all_completed, plan_context
 from ai.tools import ToolRegistry
 import ai.prompts as ai_prompts
@@ -132,6 +133,19 @@ def _basename(path: Any) -> str:
     normalized = str(path).replace("\\", "/").rstrip("/")
     return os.path.basename(normalized)
 
+def _apply_command(goal: str, workspace_root: str, callback=None) -> tuple[str, str]:
+    """Expandir ``/comando`` y devolver (prompt, modelo opcional)."""
+    resolution = resolve_command(goal, workspace_root or os.getcwd())
+    if resolution is not None:
+        if callback:
+            callback("system", f"Comando aplicado: /{str(goal).strip().split()[0].lstrip('/')}")
+        return resolution.prompt, resolution.model
+    if str(goal).strip().startswith("/") and callback:
+        names = ", ".join(list_commands(workspace_root or os.getcwd()))
+        callback("system", f"Comando desconocido. Disponibles: {names or 'ninguno'}")
+    return goal, ""
+
+
 def _methodology_for_backend(workspace_root: str, goal: str, limit: int = 2):
     """Solo LiteLLM recibe el bundle SDD; OpenCode usa su propio catálogo."""
     backend = str(config.get("AI_BACKEND", "litellm") or "litellm").strip().lower()
@@ -152,6 +166,7 @@ class AIAgent:
         self._unresolved_files: set = set()
         self.last_bug = None
         self.last_bug_explanation = None
+        self._model_override = ""
 
     def start_task(
         self, 
@@ -186,6 +201,11 @@ class AIAgent:
 
         if workspace_root:
             install_bundle(workspace_root)
+
+        user_goal, command_model = _apply_command(
+            user_goal, workspace_root or os.getcwd(), callback
+        )
+        self._model_override = command_model
 
         methodology_context, selected_skills = _methodology_for_backend(
             workspace_root or os.getcwd(), user_goal, limit=2
@@ -413,7 +433,7 @@ class AIAgent:
 
     def _call_llm(self, messages, tools=None, on_delta=None):
         """Use AIClient for chat completions with visible thinking stream."""
-        model = config.get('AI_MODEL', 'gemini/gemini-2.0-flash-exp')
+        model = self._model_override or config.get('AI_MODEL', 'gemini/gemini-2.0-flash-exp')
         if config.get_bool("AI_COT_STREAM", True) and hasattr(self.client, "stream_chat_completion"):
             return self.client.stream_chat_completion(
                 messages=messages,

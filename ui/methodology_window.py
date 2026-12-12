@@ -2,7 +2,7 @@
 import os
 import tkinter as tk
 from pathlib import Path
-from tkinter import ttk
+from tkinter import simpledialog, ttk
 
 import customtkinter as ctk
 
@@ -64,6 +64,7 @@ class MethodologyWindow(ctk.CTkToplevel):
         ctk.CTkButton(toolbar, text="Activar/Desactivar", width=150, command=self._toggle_auto).pack(side="left", padx=3)
         ctk.CTkButton(toolbar, text="Editar", width=80, command=self._edit).pack(side="left", padx=3)
         ctk.CTkButton(toolbar, text="Restaurar", width=95, command=self._restore).pack(side="left", padx=3)
+        ctk.CTkButton(toolbar, text="Nuevo comando", width=120, command=self._new_command).pack(side="left", padx=3)
 
         self.status = ctk.CTkLabel(self, text="", anchor="w", font=("Segoe UI", 10))
         self.status.pack(fill="x", padx=12)
@@ -137,6 +138,25 @@ class MethodologyWindow(ctk.CTkToplevel):
             self.status.configure(text="Selecciona un elemento")
             return
         MethodologyEditor(self, item, self.workspace_root, on_save=self.refresh)
+
+    def _new_command(self):
+        name = simpledialog.askstring(
+            "Nuevo comando", "Nombre del comando (sin /):", parent=self
+        )
+        name = str(name or "").strip().lower()
+        if not name:
+            return
+        if not name.replace("-", "_").isalnum():
+            self.status.configure(text="Nombre inválido")
+            return
+        target = self.workspace_root / ".nano" / "commands" / f"{name}.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            f"---\nname: {name}\ndescription: Comando personalizado\n---\n# /{name}\n\n$ARGUMENTS\n",
+            encoding="utf-8",
+        )
+        self.refresh()
+        self.status.configure(text=f"Comando creado: {target}")
 
     def _restore(self):
         item = self._selected()

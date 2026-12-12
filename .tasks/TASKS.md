@@ -128,4 +128,4 @@
 | T-071 | Panel IA con modo OpenCode interactivo (PTY separado de la terminal del editor) y toolbar específica | IA | ✅ Hecho | T-070 | T-073 | space-bunny |
 | T-072 | UI de estados: proveedores/modelos completos, origen del catálogo, avisos de backend y fallback | IA | ✅ Hecho | T-065, T-066 | T-073 | space-bunny |
 | T-073 | Tests de integración y documentación del nuevo flujo (CLI, SDK, MCP, panel y limitaciones) | IA | ✅ Hecho | T-067, T-068, T-069, T-070, T-071, T-072 | - | big-pickle |
-| T-074 | Dispatcher genérico de comandos: descubrir `.md` de OpenCode global, workspace, bundle y `.nano/commands/`; expansion de `$ARGUMENTS`, override de agente/modelo y botón «Nuevo comando» | IA | ⬜ Pendiente | - | T-073 | deepseek-v4.1-flash |
+| T-074 | Dispatcher genérico de comandos: descubrir `.md` de OpenCode global, workspace, bundle y `.nano/commands/`; expansion de `$ARGUMENTS`, override de agente/modelo y botón «Nuevo comando» | IA | ✅ Hecho | - | T-073 | deepseek-v4.1-flash |
