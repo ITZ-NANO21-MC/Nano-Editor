@@ -22,7 +22,11 @@ def clear_cache() -> None:
 def _console_models() -> dict[str, list[str]]:
     """Modelos del catálogo de OpenCode Console (bajo el proveedor ``opencode``)."""
     try:
-        with urllib_request.urlopen(_CONSOLE_URL, timeout=10) as response:
+        request = urllib_request.Request(
+            _CONSOLE_URL,
+            headers={"User-Agent": "NanoEditor/4.0", "Accept": "application/json"},
+        )
+        with urllib_request.urlopen(request, timeout=10) as response:
             payload = json.loads(response.read().decode("utf-8", errors="replace"))
     except Exception:
         return {}

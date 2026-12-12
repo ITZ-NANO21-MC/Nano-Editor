@@ -6,7 +6,7 @@ from typing import Callable, Generator, Optional
 
 import litellm
 
-from ai.backend import Backend, get_backend, reset_backends
+from ai.backend import Backend, get_backend, is_opencode_backend, reset_backends
 from config import config
 from event_bus import Events, event_bus
 from logger import logger
@@ -45,7 +45,7 @@ class AIClient:
     def for_assistance(self) -> "AIClient":
         """Cliente para funciones de texto, con el modelo elegido en OpenCode."""
         name = str(config.get("AI_BACKEND", "litellm") or "litellm").strip().lower()
-        if name == "opencode":
+        if is_opencode_backend(name):
             return AIClient(backend=get_backend("opencode-cli"))
         return AIClient(backend=self.backend)
 

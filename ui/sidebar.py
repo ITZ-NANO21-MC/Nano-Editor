@@ -6,7 +6,7 @@ import tkinter as tk
 import customtkinter as ctk
 from pygments.styles import get_all_styles
 
-from ai.backend import available_backends
+from ai.backend import available_backends, is_opencode_backend
 from ai.model_catalog import catalog_for, load_cached_models, save_cached_models
 from ai.opencode_models import list_models
 from core.icon_utils import render_ctk_icon, render_icon
@@ -524,7 +524,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
         # Load initial state
         self._load_api_key_for_provider(self.provider_var.get())
         self._opencode_catalog = None
-        if self.backend_var.get() == "opencode":
+        if is_opencode_backend(self.backend_var.get()):
             self._start_opencode_models()
 
     def _start_opencode_models(self):
@@ -587,7 +587,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
 
     def refresh_models(self):
         """Refresh the model list from LiteLLM or the provider API."""
-        if self.backend_var.get() == "opencode":
+        if is_opencode_backend(self.backend_var.get()):
             self._start_opencode_models()
             return
         provider = self.provider_var.get()
@@ -631,7 +631,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
             )
             if hasattr(self.app, "feedback"):
                 self.app.feedback.show_success(f"Backend actualizado: {key}")
-            if key == "opencode":
+            if is_opencode_backend(key):
                 self._start_opencode_models()
             else:
                 self._restore_litellm_catalog()
@@ -642,7 +642,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
 
     def on_provider_changed(self, provider):
         """Handle provider change: update models and API key field."""
-        if self.backend_var.get() == "opencode" and self._opencode_catalog:
+        if is_opencode_backend(self.backend_var.get()) and self._opencode_catalog:
             models = self._opencode_catalog.get(provider, [])
             self.ai_model_menu.configure(values=models)
             if models and self.ai_model_var.get() not in models:
@@ -709,7 +709,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
             self.key_status_label.configure(text=f"❌ Error al guardar {env_key}", text_color="#FF5555")
 
     def update_ai_model(self, choice):
-        if self.backend_var.get() == "opencode":
+        if is_opencode_backend(self.backend_var.get()):
             # AI_MODEL lo consumen LiteLLM y el fallback: no mezclar el modelo
             # de OpenCode con él.
             self.config.set("OPENCODE_MODEL", f"{self.provider_var.get()}/{choice}")

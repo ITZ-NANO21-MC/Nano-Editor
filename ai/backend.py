@@ -216,6 +216,13 @@ def available_backends() -> list[str]:
     return sorted(_BACKEND_FACTORIES)
 
 
+def is_opencode_backend(name: str | None) -> bool:
+    """True para cualquier backend que use el catálogo de OpenCode."""
+    return str(name or "").strip().lower() in {
+        "opencode", "opencode-cli", "opencode-sdk"
+    }
+
+
 def get_backend(name: Optional[str] = None) -> Backend:
     key = str(name or config.get("AI_BACKEND", "litellm")).strip().lower()
     factory = _BACKEND_FACTORIES.get(key)

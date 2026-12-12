@@ -3,6 +3,7 @@ from typing import Callable, Optional
 from config import config
 from logger import logger
 from ai.utils import process_ai_code_output
+from ai.backend import is_opencode_backend
 from ai.client import AIClient
 import ai.prompts as ai_prompts
 
@@ -17,7 +18,7 @@ class AIAssistant:
     def _get_model(self) -> str:
         """Get the model for the active backend."""
         backend = str(config.get('AI_BACKEND', 'litellm') or 'litellm').strip().lower()
-        if backend == 'opencode':
+        if is_opencode_backend(backend):
             return config.get('OPENCODE_MODEL', 'opencode/hy4-flash-free')
         return config.get('AI_MODEL', 'gemini/gemini-2.0-flash')
 

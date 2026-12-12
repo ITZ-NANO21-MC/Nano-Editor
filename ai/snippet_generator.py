@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from ai.backend import is_opencode_backend
 from config import config
 from core.snippets import Snippet, load_snippet_file
 from ai.client import AIClient
@@ -56,7 +57,7 @@ def generate_snippet(
     active_client = client or AIClient().for_assistance()
     if model:
         active_model = model
-    elif str(config.get("AI_BACKEND", "litellm")).strip().lower() == "opencode":
+    elif is_opencode_backend(config.get("AI_BACKEND", "litellm")):
         active_model = config.get("OPENCODE_MODEL", "opencode/hy4-flash-free")
     else:
         active_model = config.get("AI_MODEL", "gemini/gemini-2.0-flash")

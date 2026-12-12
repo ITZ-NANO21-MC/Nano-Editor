@@ -9,6 +9,7 @@ import re
 import traceback
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional, Callable
+from ai.backend import is_opencode_backend
 from config import config
 from logger import logger
 from ai.bug_detector import detect_terminal_bug
@@ -149,7 +150,7 @@ def _apply_command(goal: str, workspace_root: str, callback=None) -> tuple[str, 
 def _methodology_for_backend(workspace_root: str, goal: str, limit: int = 2):
     """Solo LiteLLM recibe el bundle SDD; OpenCode usa su propio catálogo."""
     backend = str(config.get("AI_BACKEND", "litellm") or "litellm").strip().lower()
-    if backend == "opencode" or not config.get_bool("AI_SKILLS_AUTO", True):
+    if is_opencode_backend(backend) or not config.get_bool("AI_SKILLS_AUTO", True):
         return "", []
     return build_methodology_context(workspace_root, goal, limit=limit)
 
