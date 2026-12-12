@@ -147,3 +147,6 @@
 | T-102 | Autocompletado estilo VS Code: mantener el popup abierto mientras se escribe y re-filtrar sugerencias en vez de cerrarlo | IA | ⬜ Pendiente | T-095 | T-100 | deepseek-v4.1-flash |
 | T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-102 | T-091 | deepseek-v4.1-flash |
 | T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-100 | - | nemotron-3-ultra |
+| T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ⬜ Pendiente | - | T-105 | deepseek-v4.1-flash |
+| T-104 | Unificar el panel IA en una sola vista con selector de backend y renombrar etiquetas "Gemini" engañosas | IA | ⬜ Pendiente | T-094 | T-105 | space-bunny |
+| T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-098, T-103, T-104 | - | deepseek-v4.1-flash |
