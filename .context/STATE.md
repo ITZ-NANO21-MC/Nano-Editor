@@ -7,7 +7,7 @@
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque:** T-075 — conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode (inyectar `mcp.servers.nanoeditor` por `OPENCODE_CONFIG_CONTENT` y pasar `mcpServers` en ACP). Después, Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0).
+- **Siguiente bloque:** T-075 — conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode; T-076 — registrar `opencode-python-sdk` en requisitos opcionales. Después, Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0).
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Las 63 tareas IA están completadas o descartadas (T-019, T-040); siguiente etapa: planificación de Fase 4.
