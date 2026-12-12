@@ -66,6 +66,19 @@ class AIClient:
         except Exception as error:
             if backend.name == "litellm":
                 raise
+            chain = ("opencode", "opencode-cli", "opencode-sdk")
+            if backend.name in chain:
+                index = chain.index(backend.name)
+                for name in chain[index + 1:]:
+                    try:
+                        candidate = get_backend(name)
+                    except Exception as candidate_error:
+                        logger.warning(f"Backend {name} no disponible: {candidate_error}")
+                        continue
+                    try:
+                        return getattr(candidate, method)(*args, **kwargs)
+                    except Exception as candidate_error:
+                        logger.warning(f"Backend {name} falló: {candidate_error}")
             self._fallback_to_litellm(str(error))
             return getattr(self.backend, method)(*args, **kwargs)
 

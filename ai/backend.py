@@ -248,3 +248,17 @@ def _opencode_cli_factory() -> Backend:
 
 
 register_backend("opencode-cli", _opencode_cli_factory)
+
+
+def _opencode_sdk_factory() -> Backend:
+    from ai.opencode_sdk_backend import OpenCodeSdkBackend
+
+    return OpenCodeSdkBackend()
+
+
+try:
+    import opencode as _opencode_sdk_available  # noqa: F401
+except ImportError:
+    pass
+else:
+    register_backend("opencode-sdk", _opencode_sdk_factory)
