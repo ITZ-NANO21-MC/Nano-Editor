@@ -3,7 +3,7 @@
 > Plan de fases derivado del estado real del proyecto (v4.0), de
 > `Docs/Lista_Tools_Funcionalidades_Agente.md`, `Docs/Guia_*.md`,
 > `Docs/Estrategia_Optimizacion_Futura.md` y `Docs/bug_errores_refactorizacion.md`.
-> Última actualización: 2026-12-01
+> Última actualización: 2026-12-12
 
 ## 🎯 Objetivo del Proyecto
 
@@ -33,15 +33,17 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 
 **Dependencias:** Fase 1.
 
-### 🟡 Fase 3: Extensibilidad, Snippets, Testing e IA — EN CURSO (Partes 1 y 2 completadas)
+### ✅ Fase 3: Extensibilidad, Snippets, Testing e IA — COMPLETADA (núcleo; cierres pendientes planificados)
 
-**Plan de tareas:** 73 tareas (63 IA + 10 humanas completadas) en **4 partes** de 12 tareas + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`.
+> Estado 2026-12-12: las 4 partes, propuestas de Fase 4, mantenimiento/UX y metodología SDD están cerradas; ADR-006 quedó implementada (T-064…T-074). Quedan 19 tareas de cierre priorizadas (ver sección «Cierres posteriores a Fase 3»).
+
+**Plan de tareas:** 102 tareas (92 numeradas + 10 humanas completadas) en **4 partes** de 12 tareas + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD + ADR-006 + cierres T-075/T-076 y T-087…T-102 → ver `.tasks/TASKS.md`, `.tasks/AI_TASKS.md`, `.tasks/HUMAN_TASKS.md`. De las numeradas: 71 hechas, 2 descartadas, 19 pendientes.
 - **Parte 1** (T-001…T-010, T-028, T-029): cierre UX del debugger + base del runner de tests — **✅ completada (12/12)**
 - **Parte 2** (T-011…T-017, T-020, T-030…T-033): extensibilidad (plugins) + Test Explorer y cobertura — **✅ completada (12/12)**
 - **Parte 3** (T-021…T-025, T-027, T-034…T-036, T-039, T-042, T-043): snippets + performance + bucle del agente
 - **Parte 4** (T-018, T-019, T-026, T-037, T-038, T-040, T-041, T-044…T-048): features avanzadas de IA y plugins — decisiones resueltas; T-019 y T-040 descartadas
 - **Propuestas de Fase 4** (T-049…T-056, decisiones T-H109/T-H110 resueltas): backend OpenCode opcional (LiteLLM por defecto), skills/comandos con aviso, catálogo de modelos, serialización ACP y carga lazy. Ver `PLAN_TAREAS_PROPUESTAS.md` y ADR-005.
-- **Mantenimiento/UX** (T-057…T-059, registradas 2026-12-03): sanitizar autocompletado IA (no insertar errores/cuotas/timeouts/tracebacks), refrescar/revelar file tree al cambiar proyecto/directorio/archivo, y limitar temas/fuentes de la GUI a una lista curada de “más usados”. **LSP/autocompletado Jedi en tiempo real**: decisión futura, fuera de alcance actual.
+- **Mantenimiento/UX** (T-057…T-059, registradas 2026-12-03): sanitizar autocompletado IA (no insertar errores/cuotas/timeouts/tracebacks), refrescar/revelar file tree al cambiar proyecto/directorio/archivo, y limitar temas/fuentes de la GUI a una lista curada de “más usados”. **LSP/autocompletado Jedi en tiempo real**: T-101 (adaptador LSP opcional) y T-100 (proveedor estático por lenguaje) quedaron planificados en 2026-12-12 como cierres de Fase 3; no son requisito para entrar en Fase 4.
 - **Metodología SDD para el agente** (T-060…T-063, registradas 2026-12-04): bundle `.opencode/` editable por workspace, catálogo con inyección de 1-2 skills, plan visible `.nano/agent_task.md` actualizado tras cada acción y UI de edición.
 
 **Extensibilidad (plugins)** — Onda 2
@@ -68,9 +70,17 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 
 **Dependencias:** Fase 2.
 
+### 🔵 Cierres posteriores a Fase 3 — PLANIFICADOS (2026-12-12)
+
+19 tareas pendientes, organizadas en cadenas con dependencias explícitas (ver `Docs/plans/2026-12-12-priority-sequence.md` y `.tasks/TASKS.md`):
+
+- **P0 (cadena secuencial desbloqueante):** T-099 (reemplazo de prefijo, evita `claclass`) → T-094 (auditoría de atajos, `Ctrl+L`) → T-095 (autocompletado en hilo + Esc/Tab) → T-102 (filtrado estilo VS Code) → T-100 (proveedor de keywords por lenguaje) → T-091 (Test Explorer por workspace) → T-093 (recarga externa segura) → T-096 (layout expansible) → T-092 (file tree: acciones y watcher) → T-098 (sesión con fuente/apariencia/backends).
+- **P1 (i18n):** T-087 → T-088 → T-089 → T-090.
+- **P2:** T-076 → T-075 (registro del SDK opcional y MCP automático), T-097 (auto-indent), T-101 (LSP opcional) y T-046 (caché de respuestas).
+
 ### ⬜ Fase 4: Colaboración, QA, Seguridad, Performance y Release — PENDIENTE
 
-**Antes de Fase 4:** ejecutar las propuestas T-049…T-056 (backend OpenCode, skills/comandos, modelos, lazy loading), previas a T-H109/T-H110.
+**Antes de Fase 4:** completar las cadenas P0/P1/P2 anteriores. Las propuestas T-049…T-056 y ADR-006 (T-064…T-074) ya están ejecutadas.
 
 **Colaboración:**
 - `collaboration/server.py`, `collaboration/sync_engine.py` — WebSockets + OT/CRDT

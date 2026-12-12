@@ -1,16 +1,16 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-12-11
+> Última actualización: 2026-12-12
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **102 tareas = 92 numeradas + 10 humanas**; de las numeradas, **71 hechas, 2 descartadas (T-019, T-040) y 19 pendientes (T-046, T-075, T-076, T-087…T-090, T-091…T-101, T-102)**.
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
 - **Siguiente bloque (P0, secuencial desbloqueante):** T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098. Ver `Docs/plans/2026-12-12-priority-sequence.md`. Después: cadenas P1/P2 (i18n T-087…T-090, MCP T-075, requisitos T-076 y LSP T-101) y Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Las 63 tareas IA están completadas o descartadas (T-019, T-040); siguiente etapa: planificación de Fase 4.
+- **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 19 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -28,6 +28,7 @@
 
 ## ✅ Última Acción
 
+- **Sincronización documental (2026-12-12):** README, `.context/STATE.md`, `.context/ROADMAP.md`, `.context/DECISIONS.md` y `Docs/TESTING_GUIDE.md` actualizados al estado real: ADR-006 implementada, 92 tareas numeradas (71 hechas / 2 descartadas / 19 pendientes), cadena P0, 454 tests recopilados en 71 archivos. Sin cambios de código.
 - **T-102 registrada (2026-12-12):** filtrado de autocompletado estilo VS Code (popup abierto y re-filtro al escribir), insertada en P0 entre T-095 y T-100.
 - **Priorización (2026-12-12):** plan secuencial desbloqueante en `Docs/plans/2026-12-12-priority-sequence.md`; dependencias de T-099…T-098 ajustadas en `.tasks/TASKS.md`. P0: T-099→T-094→T-095→T-102→T-100→T-091→T-093→T-096→T-092→T-098.
 - **Planificación autocompletado (2026-12-12):** diseño en `Docs/specs/2026-12-12-completion-providers-design.md`, plan en `Docs/plans/2026-12-12-completion-providers.md` y tareas T-099…T-101 (reemplazo de prefijo, proveedor estático y LSP opcional). Sin implementación aún.
@@ -91,17 +92,17 @@
 
 ## ⏭️ Siguiente Acción
 
-1. Parte 3 completada: T-021…T-027, T-034…T-036, T-039, T-042 y T-043.
-2. Bloque de propuestas cerrado con T-056. Convertir el roadmap de Fase 4 en tareas ejecutables (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0) y priorizar con el usuario.
-3. No quedan tareas IA pendientes ni bloqueadas; mantener como y conocimiento las decisiones T-H101…T-H110 y la flakiness conocida de `test_ui_smoke.py`.
-4. Mantenimiento/UX completado: T-057, T-058 y T-059.
-5. Metodología SDD del agente completada (T-060…T-063).
+1. Ejecutar la **cadena P0** en orden secuencial desbloqueante (regla: no iniciar la N+1 antes de que la N pase tests y esté commiteada): **T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098**. Diseño y plan en `Docs/specs/2026-12-12-completion-providers-design.md`, `Docs/specs/2026-12-12-editor-ux-fixes-design.md` y sus planes; orden en `Docs/plans/2026-12-12-priority-sequence.md`.
+2. Cadenas posteriores: **P1 i18n** T-087 → T-088 → T-089 → T-090; **P2** T-076 → T-075 (MCP automático), T-097 (auto-indent), T-101 (LSP) y T-046 (caché de respuestas).
+3. Tras esas cadenas, convertir la **Fase 4** del roadmap en tareas ejecutables (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0) y priorizar con el usuario.
+4. Mantener como conocimiento las decisiones T-H101…T-H110 (ADR-005) y ADR-006, y la flakiness conocida de `test_ui_smoke.py`.
 
 ## 🧪 Estado de Tests
 
-- **Marcos:** pytest (55 archivos de test en `tests/`).
-- **Verificación (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: **215 passed**. Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11). *(Antes de T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056; total actual 404 tests, pendiente re-verificar.)*
-- **Verificación (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: **400 passed, 32 warnings, 4 errors** (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034…T-036/T-039/T-042/T-043/T-060…T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped` *(pre-T-057, pendiente re-verificar)*.
+- **Marcos:** pytest (**71 archivos** de test en `tests/`; **454 tests recopilados** con `pytest --collect-only -q` en `/home/nano/Documentos/dev-env`, 2026-12-12).
+- **Verificación reciente:** en ciclos previos se registraron **445 passed + 1 fallo de performance preexistente** (`tests/test_performance.py::test_large_file_lexing_budget`, presupuesto de 12 s excedido en entorno lento) y, tras correcciones posteriores, **451 passed + 2 fallos** antes de ajustar una expectativa; las suite targetadas quedaron en verde. En este ciclo documental **no se ejecutó la suite completa**: el recuento de 454 es de recolección, no de aprobados.
+- **Verificación histórica (autor Nano):** venv `/home/nano/Documentos/dev-env` (Python 3.12) con `DISPLAY=:0.0`: `215 passed` (antes de T-057; pendiente re-verificar con el total actual). Sin `DISPLAY`: `192 passed, 22 skipped, 1 failed` (fallo intermitente de `test_terminal_run_async`, pasa aislado y con X11).
+- **Verificación histórica (autor opencode):** venv `/root/venv_proyecto` (Python 3.14.4) con `xvfb-run -a`: `400 passed, 32 warnings, 4 errors` (2026-12-04; 4 errors = flakiness `test_ui_smoke.py` por interacción Tk image, no regresión). Sin `DISPLAY`: último conocido `193 passed, 22 skipped`.
 - **Nota de entornos:** cada autor ejecuta la suite en su propio venv, por lo que los recuentos pueden diferir. Reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 - **Commit de referencia del baseline:** `f33713f` (Fase 2 commiteada en `a78b4ae`).
 
@@ -112,7 +113,7 @@
 - **Variables de entorno:** `AI_BACKEND` (T-051) y `GROQ_API_KEY`/`OLLAMA_API_BASE` (T-055) ya están expuestas y documentadas en `.env.example`.
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
-**Tareas generadas para la fase actual**: 73 tareas (63 IA, 10 humanas completadas) en 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD → ver `.tasks/TASKS.md`
-**Tareas IA**: 63 total · 60 completadas (T-001…T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-056, T-057…T-063) · 2 descartadas (T-019, T-040) · 0 bloqueadas · 0 ejecutables pendientes
+**Tareas generadas para la fase actual**: 102 tareas (92 numeradas + 10 humanas completadas): Fase 3, propuestas de Fase 4, mantenimiento/UX, metodología SDD, ADR-006 y los bloques T-075/T-076, T-087…T-090, T-091…T-102 → ver `.tasks/TASKS.md`
+**Tareas numeradas**: 92 total · 71 completadas (T-001…T-074 salvo T-019, T-040 y T-046) · 2 descartadas (T-019, T-040) · 19 pendientes (T-046, T-075, T-076, T-087…T-102) · 0 bloqueadas
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

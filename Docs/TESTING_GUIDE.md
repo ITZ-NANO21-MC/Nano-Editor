@@ -2,8 +2,9 @@
 
 ## ✅ Estado Actual de la Suite
 
-- **Total:** 404 tests en 55 archivos.
-- **Con X11:** `400 passed, 32 warnings, 4 errors` verificado por opencode (Xvfb, 2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034/T-035/T-036/T-039/T-042/T-043/T-060/T-061/T-062/T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056); los 4 errors son flakiness de `tests/test_ui_smoke.py` por interacción de imágenes Tk entre raíces, no regresiones funcionales. Nano verificó `215 passed` antes de T-057; pendiente re-verificar en su entorno con el total actual.
+- **Total:** **454 tests recopilados en 71 archivos** (`pytest --collect-only -q`, venv `/home/nano/Documentos/dev-env`, 2026-12-12).
+- **Recuento actual (2026-12-12):** en este ciclo documental **no se ejecutó la suite completa**; 454 es el número de tests recopilados, no de tests aprobados. En ciclos anteriores se registraron `445 passed + 1 fallo de performance preexistente` (`test_large_file_lexing_budget`, presupuesto de 12 s excedido en entorno lento) y `451 passed + 2 fallos` antes de corregir una expectativa; las suite targetadas quedaron en verde.
+- **Histórico con X11:** `400 passed, 32 warnings, 4 errors` verificado por opencode (Xvfb, 2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034/T-035/T-036/T-039/T-042/T-043/T-060/T-061/T-062/T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056); los 4 errors son flakiness de `tests/test_ui_smoke.py` por interacción de imágenes Tk entre raíces, no regresiones funcionales. Nano verificó `215 passed` antes de T-057; pendiente re-verificar en su entorno con el total actual.
 - **Sin `DISPLAY`:** último conocido: `193 passed, 22 skipped` en `/root/venv_proyecto` y `192 passed, 22 skipped, 1 failed` en `/home/nano/Documentos/dev-env` (fallo intermitente de `tests/test_ai_tools.py::test_terminal_run_async`). Pendiente re-verificación tras T-057.
 - **No hay un único entorno de referencia:** cada autor usa su propio venv; reporta siempre cuál utilizó.
 - **Cobertura real:** no medida globalmente; usa **Run → Coverage** en la GUI para generar `.nano/coverage.json` y ver las líneas cubiertas. Si `coverage.py` no está instalado, la acción avisa sin romper la app.
@@ -15,7 +16,7 @@ Cada autor ejecuta la suite en su propio entorno; los recuentos sin `DISPLAY` pu
 
 | Autor | Venv | Python | Display | Última verificación |
 | :--- | :--- | :--- | :--- | :--- |
-| Nano | `/home/nano/Documentos/dev-env` | 3.12 | `DISPLAY=:0.0` / sin display | `215 passed` con X11; `192 passed, 22 skipped, 1 failed` sin display *(antes de T-057; pendiente re-verificar con 288 tests)* |
+| Nano | `/home/nano/Documentos/dev-env` | 3.12 | `DISPLAY=:0.0` / sin display | `215 passed` con X11; `192 passed, 22 skipped, 1 failed` sin display *(antes de T-057; pendiente re-verificar con 454 tests recopilados)* |
 | opencode | `/root/venv_proyecto` | 3.14.4 | `xvfb-run -a` / sin display | `400 passed, 4 errors` con Xvfb (2026-12-04, incluye T-057/T-058/T-021…T-025/T-027/T-034/T-035/T-036/T-039/T-042/T-043/T-060/T-061/T-062/T-063/T-018/T-026/T-037/T-038/T-041/T-044/T-045/T-047/T-048/T-049/T-050/T-051/T-052/T-053/T-054/T-055/T-056; 4 errors = flakiness `test_ui_smoke.py`); sin display último conocido `193 passed, 22 skipped` *(pre-T-057)* |
 
 **Regla:** al reportar resultados, indicar autor/venv, versión de Python y modo de display. No mezclar cifras de entornos distintos.

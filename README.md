@@ -19,7 +19,7 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 
 ### 💻 Editor Avanzado
 - **Syntax Highlighting Asíncrono**: 0ms lag, no bloquea la UI
-- **Autocompletado Inteligente**: Powered by Jedi
+- **Autocompletado Inteligente**: Jedi para Python, snippets por lenguaje y sugerencias IA/ghost text; activación con `Ctrl+Space`, `Ctrl+Shift+Space` y pausa de 1,5 s (proveedores por capas en curso)
 - **Goto Definition (F12)**: Navegación de código
 - **Find & Replace**: Búsqueda y reemplazo en archivo
 - **Project Search**: Búsqueda en todo el proyecto
@@ -40,7 +40,8 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 - **OpenCode opcional vía ACP**: `opencode acp` con JSON-RPC por líneas, sesiones con `cwd` absoluto y permisos respondidos por NanoEditor; selección desde Configuración de IA con fallback a LiteLLM.
 - **Catálogo OpenCode**: skills/comandos de `~/.config/opencode/` y `.opencode/`, selección manual desde el Agent Panel, recarga automática y auto-inyección de 1-2 skills con aviso.
 - **Serialización ACP**: cola local por `sessionId` para prompts concurrentes, sin cola global.
-- **Catálogo de modelos**: listado local de LiteLLM y refresco en vivo por proveedor (incluye `GROQ_API_KEY`), con fallback local; con OpenCode se listan sus proveedores/modelos reales vía CLI.
+- **Catálogo de modelos**: listado local de LiteLLM y refresco en vivo por proveedor (incluye `GROQ_API_KEY`), con fallback local; con OpenCode se listan sus proveedores/modelos reales vía CLI y los modelos de OpenCode Console con la cuenta personal del usuario (agrupados por familia, conservando los IDs `opencode/<modelo>`).
+- **Errores de OpenCode CLI visibles**: si el subproceso falla se muestra `OpenCode CLI terminó con código 1: …` y se reinicia la sesión rota, sin dejar al usuario sin diagnóstico.
 - **Settings UI Refactor**: Ventanas de configuración categorizadas.
 - **Persistencia con .env**: Configuración guardada automáticamente.
 - **10+ Funciones de IA**: Explain, Generate, Refactor, Fix, Optimize, Docstring, Translate, etc.
@@ -144,7 +145,7 @@ python3 main.py
 - **Explain/Fix/Docstring/Translate/Optimize**, el autocompletado y el generador de snippets usan un cliente de asistencia derivado: con LiteLLM, sus modelos; con OpenCode, el proveedor/modelo elegido en el desplegable, ejecutado por `opencode run --format json --model <modelo>` en segundo plano.
 - Cadena de fallback de OpenCode: **ACP → CLI (`opencode-cli`) → SDK opcional (`opencode-python-sdk`) → LiteLLM**. El SDK solo se registra si está instalado.
 - El desplegable de OpenCode muestra todos los modelos de la CLI y de OpenCode Console, agrupados por familia (Anthropic, OpenAI, Google, Qwen, DeepSeek, opencode, …); los IDs reales `opencode/<modelo>` se conservan internamente. El catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
-- Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes.
+- Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes. El servidor existe; la inyección automática en las sesiones de OpenCode y el envío de `mcpServers` por ACP siguen pendientes (T-075).
 - El panel inferior es ahora un **panel de sesión IA**: pestaña *Gemini chat* y pestaña *OpenCode*, con la sesión persistente separada de la terminal de comandos del editor.
 - Los comandos del agente se invocan como `/nombre [argumentos]` y se descubren desde `~/.config/opencode/commands/`, `.opencode/commands/`, `.nano/opencode/commands/` y `.nano/commands/` (o `OPENCODE_COMMANDS_PATH`). Sustituyen `$ARGUMENTS` y pueden fijar `agent`/`model` en el frontmatter. En **Settings → Metodología del agente** hay un botón **Nuevo comando**.
 
@@ -210,19 +211,28 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 - [x] Sistema de logging
 - [x] Validación de inputs
 - [x] Sanitización de comandos
-- [x] **Suite de Tests Robusta (404 tests en 55 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
+- [x] **Suite de Tests Robusta (454 tests recopilados en 71 archivos; entornos por autor en `Docs/TESTING_GUIDE.md`)**
 - [x] **Sistema de plugins** (API, manager, hot-reload y temas VSCode)
 - [x] **Test Explorer y cobertura**
 - [x] **Robustez de módulos (importación sin UI)**
 - [x] Type hints
 - [x] Event Bus (bajo acoplamiento)
 
-### 🔄 Próximas Mejoras
+### 🔄 Próximas Mejoras (estado 2026-12-12)
 
-- [ ] Aumentar cobertura de tests hacia el 70%
-- [ ] Resolver bugs conocidos (ver `.context/STATE.md`)
-- [ ] Implementar CI/CD
-- [ ] Más temas
+Cadena **P0, secuencial desbloqueante** — no se inicia la tarea N+1 hasta que la N pase tests y esté commiteada (detalle en `Docs/plans/2026-12-12-priority-sequence.md`):
+
+```
+T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098
+```
+
+| Bloque | Tareas | Contenido |
+| :--- | :--- | :--- |
+| P0 (10) | T-099, T-094, T-095, T-102, T-100, T-091, T-093, T-096, T-092, T-098 | Reemplazo de prefijo (`claclass`), atajos, hilo de autocompletado, filtrado estilo VS Code, keywords por lenguaje, Test Explorer, recarga externa, layout, file tree y sesión |
+| P1 (4) | T-087 … T-090 | Catálogos JSON de i18n, traducción en caliente y respuestas de IA en español |
+| P2 (5) | T-075, T-076, T-097, T-101, T-046 | MCP automático, `opencode-python-sdk` opcional, auto-indent, adaptador LSP y caché de respuestas |
+
+Tras estas cadenas viene la **Fase 4** (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0). Los bugs conocidos están en `.context/STATE.md` y `Docs/bug_errores_refactorizacion.md`.
 
 ## 📁 Estructura del Proyecto
 
@@ -248,7 +258,7 @@ Nano-Editor/
 │   └── project_context.py     # Análisis de contexto de proyecto
 ├── terminal/                  # Consola interactiva integrada
 │   └── panel.py               # UI y proceso de la terminal
-├── tests/                     # Suite de pruebas (55 archivos, 404 tests)
+├── tests/                     # Suite de pruebas (71 archivos, 454 tests recopilados)
 ├── plugins/                   # API y manager de extensiones
 ├── Docs/                      # Documentación y guías
 ├── scripts/                   # Scripts de utilidad (run.sh, run_tests.sh, ...)
@@ -278,6 +288,8 @@ coverage report
   - `Lista_Tools_Funcionalidades_Agente.md` (catálogo de tools del agente)
   - `Estrategia_Optimizacion_Futura.md`
   - `bug_errores_refactorizacion.md` (bugs conocidos)
+- **Diseños** en `Docs/specs/`: arquitectura de backends (ADR-006), preferencia de idioma, UX del editor y proveedores de autocompletado.
+- **Planes de ejecución** en `Docs/plans/`: enrutamiento de IA, GUI/snippets, i18n, UX, autocompletado y `2026-12-12-priority-sequence.md` (cadena P0).
 
 ## 🔧 Configuración
 
@@ -312,6 +324,7 @@ grep ERROR ~/.nanoeditor/logs/nanoeditor.log
 ## 📝 Changelog
 
 ### Documentación (Diciembre 2026)
+- ✅ **Estado actual sincronizado (2026-12-12):** README, `.context/STATE.md`, `.context/ROADMAP.md`, `.context/DECISIONS.md` y `Docs/TESTING_GUIDE.md` reflejan ADR-006 implementada, 92 tareas (71 hechas, 2 descartadas, 19 pendientes), la cadena P0 y 454 tests recopilados. Nuevos diseños y planes de i18n, UX y autocompletado indexados en `Docs/specs/` y `Docs/plans/`.
 - ✅ **Ejemplos locales verificados:** plugin `hola-test` (comando en el menú Plugins, activar/desactivar y hot-reload) y tema `Nano Demo` (importación desde Extensions → Tema). Código, pasos de prueba y resultados en `Docs/Guia_Plugins.md`; los ficheros de ejemplo viven en `.nano/` y no se versionan.
 
 ### v4.0.2 (Fix del DebugPanel) - Diciembre 2026
