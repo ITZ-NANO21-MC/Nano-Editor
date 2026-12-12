@@ -135,14 +135,14 @@
 | T-088 | Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente | IA | ⬜ Pendiente | T-087 | T-090 | space-bunny |
 | T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | - | T-090 | deepseek-v4.1-flash |
 | T-090 | Documentar idiomas y actualizar paneles About/Shortcuts con funciones, atajos y versión reales | IA | ⬜ Pendiente | T-088, T-089 | - | big-pickle |
-| T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ⬜ Pendiente | - | - | space-bunny |
-| T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ⬜ Pendiente | - | - | space-bunny |
+| T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ⬜ Pendiente | T-100 | T-093 | deepseek-v4.1-flash |
+| T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ⬜ Pendiente | T-096 | T-098 | space-bunny |
+| T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ⬜ Pendiente | T-091 | T-096 | deepseek-v4.1-flash |
+| T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ⬜ Pendiente | T-099 | T-095 | deepseek-v4.1-flash |
+| T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ⬜ Pendiente | T-094 | T-100 | deepseek-v4.1-flash |
+| T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ⬜ Pendiente | T-093 | T-092 | space-bunny |
 | T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ⬜ Pendiente | - | T-100 | deepseek-v4.1-flash |
-| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-099 | - | deepseek-v4.1-flash |
+| T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | T-092 | - | deepseek-v4.1-flash |
+| T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ⬜ Pendiente | - | T-094 | deepseek-v4.1-flash |
+| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-095 | T-091 | deepseek-v4.1-flash |
 | T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-100 | - | nemotron-3-ultra |
