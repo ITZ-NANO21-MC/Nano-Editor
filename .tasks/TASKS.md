@@ -110,3 +110,22 @@
 | T-061 | `ai/sdd_catalog.py`: descubrir defaults + overrides, validar metadatos e inyectar 1-2 skills al prompt con aviso (T-H107) | IA | ✅ Hecho | T-060 | T-063 | deepseek-v4.1-flash |
 | T-062 | Plan visible obligatorio: crear/actualizar `.nano/agent_task.md` con partes, métodos, herramientas y estados `[ ]/[-]/[x]`; abrirlo en el editor y actualizarlo tras cada acción | IA | ✅ Hecho | T-060 | T-063 | glm-5.3-flash |
 | T-063 | UI para listar, activar, editar y restaurar skills/comandos/agentes del workspace | IA | ✅ Hecho | T-060, T-061, T-062 | - | space-bunny |
+
+## 🚀 Fase 4: enrutamiento dual de IA, CLI/MCP y comandos genéricos (registradas 2026-12-11)
+
+> Derivadas del ADR-006. Diseño: `Docs/specs/2026-12-11-ai-backend-routing-design.md`. Plan: `Docs/plans/2026-12-11-ai-backend-routing.md`.
+> LiteLLM sigue siendo el default; OpenCode es opcional y no se modifica su configuración global.
+
+| ID | Tarea | Dueño | Estado | Depende de | Bloquea a | Modelo sugerido |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| T-064 | `ai/cli_contract.py` + `ai/opencode_cli_backend.py`: contrato `CliSpec` y adaptador `opencode run --format json --model <OPENCODE_MODEL> --session <id>` con parser JSONL | IA | ✅ Hecho | - | T-067, T-069 | nemotron-3-ultra |
+| T-065 | Catálogo completo de OpenCode: unir `opencode models` con `https://opencode.ai/inference/v1/models` y mostrar todos los proveedores | IA | ✅ Hecho | - | T-072 | deepseek-v4.1-flash |
+| T-066 | Caché de modelos LiteLLM en `.nano/model_catalog.json`: guardar al refrescar y leer al arrancar | IA | ✅ Hecho | - | T-072 | deepseek-v4.1-flash |
+| T-067 | Cliente de asistencia: enrutar Explain/Fix/Docstring/Translate/Optimize, autocompletado y generador de snippets al backend derivado | IA | ✅ Hecho | T-064 | T-073 | nemotron-3-ultra |
+| T-068 | Metodología por backend: bundle SDD solo con LiteLLM; catálogo OpenCode con OpenCode, sin duplicar prompts | IA | ✅ Hecho | - | T-073 | glm-5.3-flash |
+| T-069 | Fallback `opencode-sdk` opcional: cadena ACP → CLI → SDK → LiteLLM sin romper si no está instalado | IA | ✅ Hecho | T-064 | T-073 | deepseek-v4.1-flash |
+| T-070 | Servidor MCP `ai/nano_mcp_server.py`: `tools/list`/`tools/call`, aprobación por EventBus y ejecución en `ToolRegistry` | IA | ✅ Hecho | - | T-071, T-073 | nemotron-3-ultra |
+| T-071 | Panel IA con modo OpenCode interactivo (PTY separado de la terminal del editor) y toolbar específica | IA | ✅ Hecho | T-070 | T-073 | space-bunny |
+| T-072 | UI de estados: proveedores/modelos completos, origen del catálogo, avisos de backend y fallback | IA | ✅ Hecho | T-065, T-066 | T-073 | space-bunny |
+| T-073 | Tests de integración y documentación del nuevo flujo (CLI, SDK, MCP, panel y limitaciones) | IA | ✅ Hecho | T-067, T-068, T-069, T-070, T-071, T-072 | - | big-pickle |
+| T-074 | Dispatcher genérico de comandos: descubrir `.md` de OpenCode global, workspace, bundle y `.nano/commands/`; expansion de `$ARGUMENTS`, override de agente/modelo y botón «Nuevo comando» | IA | ⬜ Pendiente | - | T-073 | deepseek-v4.1-flash |

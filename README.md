@@ -137,6 +137,15 @@ python3 main.py
 - **Settings → Apariencia** tiene scroll, así que el selector de fuente y estilo se alcanzan aunque la ventana sea pequeña.
 - **Nano-Agent → 📚 (catálogo OpenCode)** carga los skills/comandos/agents en un hilo de fondo y muestra «Cargando catálogo…»; la interfaz no se congela con catálogos grandes.
 
+### Enrutamiento de IA (ADR-006)
+
+- El **Nano-Agent** usa el backend seleccionado (`litellm` u `opencode`) con su metodología: bundle SDD de NanoEditor con LiteLLM; skills/comandos/agents propios de OpenCode con OpenCode.
+- **Explain/Fix/Docstring/Translate/Optimize**, el autocompletado y el generador de snippets usan un cliente de asistencia derivado: con LiteLLM, sus modelos; con OpenCode, el proveedor/modelo elegido en el desplegable, ejecutado por `opencode run --format json --model <modelo>` en segundo plano.
+- Cadena de fallback de OpenCode: **ACP → CLI (`opencode-cli`) → SDK opcional (`opencode-python-sdk`) → LiteLLM**. El SDK solo se registra si está instalado.
+- El desplegable de OpenCode muestra todos los proveedores/modelos (CLI + catálogo de OpenCode Console); el catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
+- Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes.
+- El panel inferior es ahora un **panel de sesión IA**: pestaña *Gemini chat* y pestaña *OpenCode*, con la sesión persistente separada de la terminal de comandos del editor.
+
 ### Funciones de IA
 
 1. Selecciona código o haz una pregunta en el chat.

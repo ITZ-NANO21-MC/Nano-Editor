@@ -1,13 +1,13 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-12-03
+> Última actualización: 2026-12-11
 
 ## 📍 Estado Actual
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque:** planificación de Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0) a partir del roadmap.
+- **Siguiente bloque:** ejecutar T-064…T-074 (ADR-006: enrutamiento dual de IA, `opencode-cli`, catálogos completos, caché JSON, fallback SDK, MCP y panel de sesión IA). Después, Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0).
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Las 63 tareas IA están completadas o descartadas (T-019, T-040); siguiente etapa: planificación de Fase 4.
@@ -28,6 +28,8 @@
 
 ## ✅ Última Acción
 
+- **Implementación ADR-006 (2026-12-11):** T-064…T-073 completadas: `opencode-cli`, catálogos completos y caché JSON, cliente de asistencia, metodología por backend, fallback SDK, MCP, panel de sesión IA y avisos de estado. Queda T-074 (dispatcher genérico de comandos).
+- **Planificación (2026-12-11):** ADR-006 aceptada; diseño en `Docs/specs/2026-12-11-ai-backend-routing-design.md`, plan en `Docs/plans/2026-12-11-ai-backend-routing.md` y tareas T-064…T-074 en `.tasks/TASKS.md`. Incluye dispatcher genérico de comandos (T-074) para cualquier `.md` copiado desde OpenCode o creado en `.nano/commands/`.
 - **Follow-ups de UI (2026-12-08):** Apariencia con scroll; desplegable de proveedores/modelos de OpenCode desde `opencode models` (limitación: el backend ACP aún no envía el modelo seleccionado); catálogo 📚 cargado en hilo de fondo sin congelar la GUI; entry `View → Settings...` ya integrada. Se corrigió el engranaje oculto en ventanas bajas: el `spacer` de 200 px de la barra de actividad empujaba los botones inferiores fuera; se fijó su altura a 0. El test correspondiente desmaximiza la ventana antes de medir. Diseño/plan en `Docs/specs/` y `Docs/plans/`.
 - **GUI de snippets (2026-12-08):** corregido el popup para que Enter/Esc/flechas funcionen con el foco en el Listbox; botón **Extensions → Importar snippets** para `code-snippets` de VSCode con persistencia en `.nano/snippets/` y carga al arrancar; entrada **View → Settings...** en el menú. Spec y plan en `Docs/specs/` y `Docs/plans/`; rama `snippets-gui`.
 - **T-056 completada (2026-12-04):** añadidos 6 tests de contrato e integración para los backends registrados, `LiteLLMBackend`, `OpenCodeBackend`, `AIClient`, catálogo de modelos y prefijos de catálogo. Se alineó `OpenCodeBackend.stream_chat_completion()` para devolver el texto acumulado como `LiteLLMBackend`. Suite: **400 passed, 32 warnings, 4 errors** (flakiness conocida de `test_ui_smoke.py`). Con esto cierran las 63 tareas IA; sigue la planificación de Fase 4.
