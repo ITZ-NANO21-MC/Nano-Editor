@@ -52,6 +52,5 @@ def test_list_models_merges_console_catalog(monkeypatch):
     )
     models = m.list_models()
     assert "google" in models and "opencode" in models
-    assert "hy4-flash-free" in models["opencode"]
-    assert models["opencode"].count("hy4-flash-free") == 1
-    assert "claude-sonnet-5-5" in models["opencode"]
+    assert "opencode/hy4-flash-free" in models["opencode"]
+    assert "opencode/claude-sonnet-5-5" in models["anthropic"]

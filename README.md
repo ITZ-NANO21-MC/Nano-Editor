@@ -139,10 +139,11 @@ python3 main.py
 
 ### Enrutamiento de IA (ADR-006)
 
+- En **Configuración de IA** hay un bloque **«Backends por función»**: `AGENT_BACKEND`, `ASSISTANT_BACKEND`, `TERMINAL_BACKEND`, `AUTOCOMPLETE_BACKEND` y `SNIPPET_BACKEND`. Cada uno puede dejarse en *(global)* para usar `AI_BACKEND`.
 - El **Nano-Agent** usa el backend seleccionado (`litellm` u `opencode`) con su metodología: bundle SDD de NanoEditor con LiteLLM; skills/comandos/agents propios de OpenCode con OpenCode.
 - **Explain/Fix/Docstring/Translate/Optimize**, el autocompletado y el generador de snippets usan un cliente de asistencia derivado: con LiteLLM, sus modelos; con OpenCode, el proveedor/modelo elegido en el desplegable, ejecutado por `opencode run --format json --model <modelo>` en segundo plano.
 - Cadena de fallback de OpenCode: **ACP → CLI (`opencode-cli`) → SDK opcional (`opencode-python-sdk`) → LiteLLM**. El SDK solo se registra si está instalado.
-- El desplegable de OpenCode muestra todos los proveedores/modelos (CLI + catálogo de OpenCode Console); el catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
+- El desplegable de OpenCode muestra todos los modelos de la CLI y de OpenCode Console, agrupados por familia (Anthropic, OpenAI, Google, Qwen, DeepSeek, opencode, …); los IDs reales `opencode/<modelo>` se conservan internamente. El catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
 - Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes.
 - El panel inferior es ahora un **panel de sesión IA**: pestaña *Gemini chat* y pestaña *OpenCode*, con la sesión persistente separada de la terminal de comandos del editor.
 - Los comandos del agente se invocan como `/nombre [argumentos]` y se descubren desde `~/.config/opencode/commands/`, `.opencode/commands/`, `.nano/opencode/commands/` y `.nano/commands/` (o `OPENCODE_COMMANDS_PATH`). Sustituyen `$ARGUMENTS` y pueden fijar `agent`/`model` en el frontmatter. En **Settings → Metodología del agente** hay un botón **Nuevo comando**.

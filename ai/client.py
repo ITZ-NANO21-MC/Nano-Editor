@@ -12,6 +12,13 @@ from event_bus import Events, event_bus
 from logger import logger
 
 _CLIENTS = weakref.WeakSet()
+_ROLE_KEYS = {
+    "agent": "AGENT_BACKEND",
+    "assistant": "ASSISTANT_BACKEND",
+    "terminal": "TERMINAL_BACKEND",
+    "autocomplete": "AUTOCOMPLETE_BACKEND",
+    "snippet": "SNIPPET_BACKEND",
+}
 
 
 def _on_backend_changed(name=None) -> None:
@@ -42,12 +49,21 @@ class AIClient:
                 self._backend = get_backend("litellm")
         return self._backend
 
-    def for_assistance(self) -> "AIClient":
-        """Cliente para funciones de texto, con el modelo elegido en OpenCode."""
-        name = str(config.get("AI_BACKEND", "litellm") or "litellm").strip().lower()
-        if is_opencode_backend(name):
+    def backend_for(self, role: str) -> "AIClient":
+        """Cliente para una función concreta, con override por configuración."""
+        key = _ROLE_KEYS.get(str(role or ""), "")
+        name = (config.get(key, "") if key else "") or config.get("AI_BACKEND", "litellm")
+        name = str(name or "litellm").strip().lower()
+        if is_opencode_backend(name) and role != "agent":
             return AIClient(backend=get_backend("opencode-cli"))
-        return AIClient(backend=self.backend)
+        try:
+            return AIClient(backend=get_backend(name))
+        except ValueError:
+            return AIClient(backend=get_backend("litellm"))
+
+    def for_assistance(self) -> "AIClient":
+        """Cliente para funciones de texto."""
+        return self.backend_for("assistant")
 
     def use_backend(self, name: str) -> None:
         key = str(name or "litellm").strip().lower()

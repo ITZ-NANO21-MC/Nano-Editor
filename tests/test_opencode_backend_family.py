@@ -30,5 +30,5 @@ def test_console_request_sends_user_agent(monkeypatch):
 
     monkeypatch.setattr(models.urllib_request, "urlopen", fake_urlopen)
     result = models._console_models()
-    assert "hy4-flash-free" in result["opencode"]
+    assert "opencode/hy4-flash-free" in result["opencode"]
     assert captured["request"].headers.get("User-agent") == "NanoEditor/4.0"

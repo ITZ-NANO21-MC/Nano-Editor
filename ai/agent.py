@@ -159,7 +159,7 @@ class AIAgent:
     """Autonomous Agent capable of using tools to solve complex tasks."""
 
     def __init__(self):
-        self.client = AIClient()
+        self.client = AIClient().backend_for("agent")
         self.tools = ToolRegistry()
         self.security = AISecurityManager(PermissionLevel.SAFE)
         self.max_steps = 10  # Prevent infinite loops

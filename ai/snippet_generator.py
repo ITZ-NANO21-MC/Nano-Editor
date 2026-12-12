@@ -54,7 +54,7 @@ def generate_snippet(
     if requested_prefix and not _PREFIX_RE.fullmatch(requested_prefix):
         raise ValueError("El prefijo debe empezar con letra o guion bajo")
 
-    active_client = client or AIClient().for_assistance()
+    active_client = client or AIClient().backend_for("snippet")
     if model:
         active_model = model
     elif is_opencode_backend(config.get("AI_BACKEND", "litellm")):

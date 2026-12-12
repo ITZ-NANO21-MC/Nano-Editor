@@ -19,8 +19,33 @@ def clear_cache() -> None:
     _cache_at = 0.0
 
 
+_FAMILIES = (
+    ("claude", "anthropic"),
+    ("gpt", "openai"),
+    ("o1", "openai"), ("o3", "openai"), ("o4", "openai"),
+    ("gemini", "google"),
+    ("qwen", "qwen"),
+    ("deepseek", "deepseek"),
+    ("kimi", "moonshot"),
+    ("glm", "zai"),
+    ("minimax", "minimax"),
+    ("mistral", "mistral"), ("codestral", "mistral"),
+    ("grok", "xai"),
+    ("amazon", "amazon"), ("ergo", "amazon"),
+    ("voyage", "voyage"), ("cohere", "cohere"), ("bge", "cohere"),
+)
+
+
+def _family_for(model_id: str) -> str:
+    lowered = model_id.lower()
+    for prefix, family in _FAMILIES:
+        if lowered.startswith(prefix):
+            return family
+    return "opencode"
+
+
 def _console_models() -> dict[str, list[str]]:
-    """Modelos del catálogo de OpenCode Console (bajo el proveedor ``opencode``)."""
+    """Modelos de OpenCode Console agrupados por familia de modelo."""
     try:
         request = urllib_request.Request(
             _CONSOLE_URL,
@@ -32,14 +57,14 @@ def _console_models() -> dict[str, list[str]]:
         return {}
     if not isinstance(payload, dict):
         return {}
-    names: set[str] = set()
+    grouped: dict[str, set[str]] = {}
     for item in payload.get("data", []) or []:
         if not isinstance(item, dict):
             continue
         model_id = str(item.get("id") or "").strip()
         if model_id and "/" not in model_id:
-            names.add(model_id)
-    return {"opencode": sorted(names)} if names else {}
+            grouped.setdefault(_family_for(model_id), set()).add(f"opencode/{model_id}")
+    return {family: sorted(names) for family, names in grouped.items()}
 
 
 def list_models() -> dict[str, list[str]]:

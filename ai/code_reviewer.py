@@ -86,7 +86,7 @@ def review_code(
         if not raw.strip():
             return f"⚠️ El archivo está vacío: {target.name}"
 
-        active_client = client or AIClient()
+        active_client = client or AIClient().backend_for("terminal")
         active_model = model or config.get("AI_MODEL", "gemini/gemini-2.0-flash")
         prompt = build_code_review_prompt(target.name, redact_secrets(raw), str(focus or ""))
         response = active_client.chat_completion(

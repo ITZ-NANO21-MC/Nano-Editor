@@ -520,12 +520,47 @@ class AIModelSettingsWindow(SettingsWindowBase):
             self.content_frame, text="", font=("Segoe UI", 10)
         )
         self.key_status_label.pack(anchor="w", pady=(2, 0))
-        
+
+        self._add_role_selectors()
+
         # Load initial state
         self._load_api_key_for_provider(self.provider_var.get())
         self._opencode_catalog = None
         if is_opencode_backend(self.backend_var.get()):
             self._start_opencode_models()
+
+    _ROLE_SETTINGS = (
+        ("Nano-Agent", "AGENT_BACKEND"),
+        ("Asistencia (explicar/optimizar…)", "ASSISTANT_BACKEND"),
+        ("Terminal / tools de IA", "TERMINAL_BACKEND"),
+        ("Autocompletado", "AUTOCOMPLETE_BACKEND"),
+        ("Generador de snippets", "SNIPPET_BACKEND"),
+    )
+
+    def _add_role_selectors(self):
+        frame = ctk.CTkFrame(self.content_frame, fg_color="transparent")
+        frame.pack(fill="x", pady=(15, 5))
+        ctk.CTkLabel(
+            frame, text="Backends por función (vacío = global)",
+            font=("Segoe UI", 11, "bold"), anchor="w",
+        ).pack(fill="x", pady=(0, 4))
+        values = ["(global)"] + available_backends()
+        self.role_vars = {}
+        for label, key in self._ROLE_SETTINGS:
+            row = ctk.CTkFrame(frame, fg_color="transparent")
+            row.pack(fill="x", pady=2)
+            ctk.CTkLabel(row, text=label, width=210, anchor="w").pack(side="left")
+            variable = ctk.StringVar(value=self.config.get(key, "") or "(global)")
+            ctk.CTkComboBox(
+                row, values=values, variable=variable, state="readonly", width=150,
+                command=lambda choice, k=key: self._set_role_backend(k, choice),
+            ).pack(side="left")
+            self.role_vars[key] = variable
+
+    def _set_role_backend(self, key, choice):
+        value = "" if choice == "(global)" else str(choice)
+        self.config.set(key, value)
+        self.model_status.configure(text=f"{key}: {choice or '(global)'}")
 
     def _start_opencode_models(self):
         """Cargar el catálogo de OpenCode en segundo plano."""
@@ -712,7 +747,10 @@ class AIModelSettingsWindow(SettingsWindowBase):
         if is_opencode_backend(self.backend_var.get()):
             # AI_MODEL lo consumen LiteLLM y el fallback: no mezclar el modelo
             # de OpenCode con él.
-            self.config.set("OPENCODE_MODEL", f"{self.provider_var.get()}/{choice}")
+            selected = str(choice)
+            if "/" not in selected:
+                selected = f"{self.provider_var.get()}/{selected}"
+            self.config.set("OPENCODE_MODEL", selected)
             self.config.save()
             return
         self.app.settings_panel.update_ai_model(choice)

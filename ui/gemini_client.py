@@ -9,7 +9,7 @@ class GeminiClient:
     """Wrapper that maintains the legacy GeminiClient interface but uses AIClient."""
     
     def __init__(self) -> None:
-        self.ai_client = AIClient()
+        self.ai_client = AIClient().backend_for("assistant")
         self.timeout: int = config.get_int('AI_TIMEOUT', 60)
 
     def run_gemini(self, query: str, callback: Callable[[str], None]) -> None:
