@@ -51,6 +51,13 @@ class MethodologyWindow(ctk.CTkToplevel):
         self.workspace_root = Path(workspace_root or os.getcwd())
         self._items: dict[str, CatalogItem] = {}
 
+        ctk.CTkLabel(
+            self,
+            text="El bundle SDD se aplica al agente solo con el backend LiteLLM; OpenCode usa su propio catálogo.",
+            font=("Segoe UI", 10),
+            anchor="w",
+        ).pack(fill="x", padx=12, pady=(8, 0))
+
         toolbar = ctk.CTkFrame(self, fg_color="transparent")
         toolbar.pack(fill="x", padx=10, pady=8)
         ctk.CTkButton(toolbar, text="Refrescar", width=90, command=self.refresh).pack(side="left", padx=3)

@@ -132,6 +132,14 @@ def _basename(path: Any) -> str:
     normalized = str(path).replace("\\", "/").rstrip("/")
     return os.path.basename(normalized)
 
+def _methodology_for_backend(workspace_root: str, goal: str, limit: int = 2):
+    """Solo LiteLLM recibe el bundle SDD; OpenCode usa su propio catálogo."""
+    backend = str(config.get("AI_BACKEND", "litellm") or "litellm").strip().lower()
+    if backend == "opencode" or not config.get_bool("AI_SKILLS_AUTO", True):
+        return "", []
+    return build_methodology_context(workspace_root, goal, limit=limit)
+
+
 class AIAgent:
     """Autonomous Agent capable of using tools to solve complex tasks."""
 
@@ -179,16 +187,11 @@ class AIAgent:
         if workspace_root:
             install_bundle(workspace_root)
 
-        methodology_context = ""
-        selected_skills = []
-        if config.get_bool("AI_SKILLS_AUTO", True):
-            methodology_context, selected_skills = build_methodology_context(
-                workspace_root or os.getcwd(),
-                user_goal,
-                limit=2,
-            )
-            if selected_skills and callback:
-                callback("system", "Skills aplicadas: " + ", ".join(item.name for item in selected_skills))
+        methodology_context, selected_skills = _methodology_for_backend(
+            workspace_root or os.getcwd(), user_goal, limit=2
+        )
+        if selected_skills and callback:
+            callback("system", "Skills aplicadas: " + ", ".join(item.name for item in selected_skills))
 
         plan_file = ensure_plan(
             workspace_root or os.getcwd(),
