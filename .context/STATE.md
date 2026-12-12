@@ -7,7 +7,7 @@
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque:** T-075 (MCP automático), T-076 (requisitos opcionales) y T-087…T-090 (i18n de GUI y respuestas en español). Después, Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0).
+- **Siguiente bloque:** T-075 (MCP automático), T-076 (requisitos opcionales), T-087…T-090 (i18n y respuestas en español) y T-091…T-098 (UX del editor). Después, Fase 4 (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0).
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Las 63 tareas IA están completadas o descartadas (T-019, T-040); siguiente etapa: planificación de Fase 4.
@@ -28,6 +28,7 @@
 
 ## ✅ Última Acción
 
+- **Planificación UX (2026-12-12):** diseño en `Docs/specs/2026-12-12-editor-ux-fixes-design.md`, plan en `Docs/plans/2026-12-12-editor-ux-fixes.md` y tareas T-091…T-098 en `.tasks/TASKS.md` (test explorer, file tree, recarga externa, atajos, autocompletado, layout, auto-indent y sesión). Sin implementación aún.
 - **Planificación i18n (2026-12-12):** diseño en `Docs/specs/2026-12-12-i18n-response-language-design.md`, plan en `Docs/plans/2026-12-12-i18n-response-language.md` y tareas T-087…T-090 en `.tasks/TASKS.md` (GUI es/en y respuestas de IA en español por defecto). Sin implementación aún.
 - **Backends por función (2026-12-12):** claves `AGENT_BACKEND`, `ASSISTANT_BACKEND`, `TERMINAL_BACKEND`, `AUTOCOMPLETE_BACKEND`, `SNIPPET_BACKEND` con bloque en Configuración de IA; catálogo OpenCode agrupado por familia conservando IDs `opencode/<modelo>`; corregido 403 de la API de Console y reconocimiento de `opencode-cli`/`opencode-sdk`.
 - **Implementación ADR-006 (2026-12-11):** T-064…T-074 completadas: `opencode-cli`, catálogos completos y caché JSON, cliente de asistencia, metodología por backend, fallback SDK, MCP, panel de sesión IA, avisos de estado y dispatcher genérico de comandos (cualquier `.md` de OpenCode global, workspace, bundle o `.nano/commands/`).
