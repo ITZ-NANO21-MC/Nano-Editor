@@ -423,7 +423,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
     }
     
     def __init__(self, master, app):
-        super().__init__(master, "Configuración de IA", height=520)
+        super().__init__(master, "Configuración de IA", height=520, scrollable=True)
         self.app = app
         self.providers = app.settings_panel.providers
         self.providers.update(load_cached_models())
@@ -486,42 +486,43 @@ class AIModelSettingsWindow(SettingsWindowBase):
         self.model_status = ctk.CTkLabel(self.content_frame, text="Catálogo local de LiteLLM", font=("Segoe UI", 10))
         self.model_status.pack(anchor="w", pady=(2, 0))
 
-        # --- API Key Section ---
-        self.api_key_label = ctk.CTkLabel(self.content_frame, text="API Key", font=("Segoe UI", 12, "bold"))
+        # --- API Key Section (solo aplica a LiteLLM) ---
+        self.api_key_frame = ctk.CTkFrame(self.content_frame, fg_color="transparent")
+        self.api_key_frame.pack(fill="x")
+        self.api_key_label = ctk.CTkLabel(self.api_key_frame, text="API Key", font=("Segoe UI", 12, "bold"))
         self.api_key_label.pack(anchor="w", pady=(15, 5))
-        
+
         self.api_key_var = ctk.StringVar()
         self.api_key_entry = ctk.CTkEntry(
-            self.content_frame, textvariable=self.api_key_var,
+            self.api_key_frame, textvariable=self.api_key_var,
             placeholder_text="Ingresa tu API Key...",
             show="•", height=32, font=("Consolas", 11)
         )
         self.api_key_entry.pack(fill="x", pady=5)
-        
-        # Show/Hide toggle + Save button
-        key_actions = ctk.CTkFrame(self.content_frame, fg_color="transparent")
+
+        key_actions = ctk.CTkFrame(self.api_key_frame, fg_color="transparent")
         key_actions.pack(fill="x", pady=5)
-        
+
         self.show_key_var = tk.BooleanVar(value=False)
         self.show_key_check = ctk.CTkCheckBox(
             key_actions, text="Mostrar", variable=self.show_key_var,
             command=self._toggle_key_visibility, width=80
         )
         self.show_key_check.pack(side="left")
-        
+
         self.save_key_btn = ctk.CTkButton(
             key_actions, text="💾 Guardar API Key", width=140,
             command=self._save_api_key
         )
         self.save_key_btn.pack(side="right")
-        
-        # Status indicator
+
         self.key_status_label = ctk.CTkLabel(
-            self.content_frame, text="", font=("Segoe UI", 10)
+            self.api_key_frame, text="", font=("Segoe UI", 10)
         )
         self.key_status_label.pack(anchor="w", pady=(2, 0))
 
         self._add_role_selectors()
+        self._set_api_key_visibility(not is_opencode_backend(self.backend_var.get()))
 
         # Load initial state
         self._load_api_key_for_provider(self.provider_var.get())
@@ -562,8 +563,16 @@ class AIModelSettingsWindow(SettingsWindowBase):
         self.config.set(key, value)
         self.model_status.configure(text=f"{key}: {choice or '(global)'}")
 
+    def _set_api_key_visibility(self, visible: bool) -> None:
+        """Ocultar la API key cuando el backend usa la cuenta de OpenCode."""
+        if visible:
+            self.api_key_frame.pack(fill="x")
+        else:
+            self.api_key_frame.pack_forget()
+
     def _start_opencode_models(self):
         """Cargar el catálogo de OpenCode en segundo plano."""
+        self._set_api_key_visibility(False)
         self._opencode_catalog = None
         self.model_status.configure(text="Cargando modelos de OpenCode…")
         self.provider_menu.configure(values=["Cargando…"])
@@ -604,6 +613,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
 
     def _restore_litellm_catalog(self):
         """Volver a los proveedores/modelos de LiteLLM al cambiar de backend."""
+        self._set_api_key_visibility(True)
         providers = list(self.providers.keys())
         self.provider_menu.configure(values=providers)
         if self.provider_var.get() not in providers:

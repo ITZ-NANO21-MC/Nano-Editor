@@ -93,7 +93,7 @@ def list_models() -> dict[str, list[str]]:
                     continue
                 provider, model = entry.split("/", 1)
                 if provider and model:
-                    models.setdefault(provider, []).append(model)
+                    models.setdefault(provider, []).append(f"{provider}/{model}")
     except (OSError, subprocess.TimeoutExpired):
         pass
 

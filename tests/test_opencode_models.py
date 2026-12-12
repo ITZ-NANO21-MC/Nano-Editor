@@ -24,8 +24,8 @@ def test_list_models_parses_provider_prefixes(monkeypatch):
     _patch_cli(monkeypatch, m, "google/gemini-2.5-flash\nopenai/gpt-4o\n")
     monkeypatch.setattr(m.urllib_request, "urlopen", lambda *a, **k: _console_payload([]))
     models = m.list_models()
-    assert models["google"] == ["gemini-2.5-flash"]
-    assert models["openai"] == ["gpt-4o"]
+    assert models["google"] == ["google/gemini-2.5-flash"]
+    assert models["openai"] == ["openai/gpt-4o"]
 
 
 def test_list_models_returns_empty_on_failure(monkeypatch):

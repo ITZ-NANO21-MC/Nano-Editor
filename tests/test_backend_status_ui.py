@@ -62,6 +62,32 @@ def test_settings_shows_fallback_chain(root=None):
         root.destroy()
 
 
+def test_ai_settings_scrolls_and_hides_api_key_for_opencode(monkeypatch):
+    import customtkinter as ctk
+    import ui.sidebar as sidebar_module
+    from ui.sidebar import AIModelSettingsWindow
+
+    monkeypatch.setattr(
+        sidebar_module, "list_models",
+        lambda: {"opencode": ["opencode/hy4-flash-free"]},
+    )
+    root = ctk.CTk()
+    root.withdraw()
+    app = _stub_app(ctk)
+    app.settings_panel.backend_var.set("opencode-cli")
+    win = AIModelSettingsWindow(root, app)
+    try:
+        assert isinstance(win.content_frame, ctk.CTkScrollableFrame)
+        for _ in range(50):
+            root.update()
+            if win._opencode_catalog is not None:
+                break
+        assert not win.api_key_frame.winfo_ismapped()
+    finally:
+        win.destroy()
+        root.destroy()
+
+
 def test_role_backend_selector_persists(monkeypatch):
     import config as config_module
     import customtkinter as ctk
