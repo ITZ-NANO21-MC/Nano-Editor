@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import time
+from pathlib import Path
 from typing import Callable, Optional
 from urllib import error as urllib_error
 from urllib import request as urllib_request
@@ -143,6 +146,57 @@ def fetch_live_models(
     except (json.JSONDecodeError, ValueError) as error:
         raise RuntimeError(f"⚠️ Respuesta inválida de {name}: {error}") from error
     return _parse_models(name, payload)
+
+
+def _cache_path(workspace_root: str = "") -> Path:
+    return Path(workspace_root or os.getcwd()) / ".nano" / "model_catalog.json"
+
+
+def save_cached_models(
+    catalog: dict[str, list[str]],
+    workspace_root: str = "",
+) -> Path:
+    """Guardar el catálogo de modelos en ``.nano/model_catalog.json``."""
+    target = _cache_path(workspace_root)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "updated_at": time.time(),
+        "source": "live",
+        "providers": {str(k): list(v) for k, v in catalog.items()},
+    }
+    temporary = target.with_suffix(".json.tmp")
+    temporary.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    os.replace(temporary, target)
+    return target
+
+
+def load_cached_models(
+    workspace_root: str = "",
+    max_age: Optional[float] = None,
+) -> dict[str, list[str]]:
+    """Leer el catálogo cacheado; devuelve ``{}`` si no existe o es inválido."""
+    try:
+        payload = json.loads(_cache_path(workspace_root).read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError):
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+    if max_age is not None:
+        try:
+            if time.time() - float(payload.get("updated_at", 0)) > max_age:
+                return {}
+        except (TypeError, ValueError):
+            return {}
+    providers = payload.get("providers")
+    if not isinstance(providers, dict):
+        return {}
+    return {
+        str(name): [str(model) for model in models]
+        for name, models in providers.items()
+        if isinstance(models, list)
+    }
 
 
 def catalog_for(provider: str, prefer_live: bool = True, opener: Optional[Callable] = None) -> tuple[list[str], str]:

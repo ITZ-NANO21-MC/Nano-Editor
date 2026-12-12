@@ -7,7 +7,7 @@ import customtkinter as ctk
 from pygments.styles import get_all_styles
 
 from ai.backend import available_backends
-from ai.model_catalog import catalog_for
+from ai.model_catalog import catalog_for, load_cached_models, save_cached_models
 from ai.opencode_models import list_models
 from core.icon_utils import render_ctk_icon, render_icon
 from event_bus import Events, event_bus
@@ -426,7 +426,8 @@ class AIModelSettingsWindow(SettingsWindowBase):
         super().__init__(master, "Configuración de IA", height=520)
         self.app = app
         self.providers = app.settings_panel.providers
-        
+        self.providers.update(load_cached_models())
+
         from config import config
         self.config = config
         
@@ -597,6 +598,7 @@ class AIModelSettingsWindow(SettingsWindowBase):
 
         if models:
             self.providers[provider] = models
+            save_cached_models(self.providers)
             self.ai_model_menu.configure(values=models)
             if self.ai_model_var.get() not in models:
                 self.ai_model_var.set(models[0])
