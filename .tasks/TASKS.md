@@ -143,3 +143,6 @@
 | T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ⬜ Pendiente | - | - | space-bunny |
 | T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
 | T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
+| T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ⬜ Pendiente | - | T-100 | deepseek-v4.1-flash |
+| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-099 | - | deepseek-v4.1-flash |
+| T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-100 | - | nemotron-3-ultra |
