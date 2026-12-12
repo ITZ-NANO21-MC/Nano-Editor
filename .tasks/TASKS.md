@@ -131,3 +131,7 @@
 | T-074 | Dispatcher genérico de comandos: descubrir `.md` de OpenCode global, workspace, bundle y `.nano/commands/`; expansion de `$ARGUMENTS`, override de agente/modelo y botón «Nuevo comando» | IA | ✅ Hecho | - | T-073 | deepseek-v4.1-flash |
 | T-075 | Conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode: inyectar `mcp.servers.nanoeditor` por `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/CLI y pasar `mcpServers` en `session/new` de ACP; verificar aprobación ✅/❌ | IA | ⬜ Pendiente | T-070, T-071 | - | nemotron-3-ultra |
 | T-076 | Registrar `opencode-python-sdk` en `requirements-optional.txt` (o documentar su instalación) para futuros `pip install -r ...`; verificar que `available_backends()` lo incluya tras instalar | IA | ⬜ Pendiente | T-069 | - | deepseek-v4.1-flash |
+| T-087 | Infraestructura i18n: `i18n.py`, `locales/es.json`/`en.json`, `LANGUAGE`, evento `LANGUAGE_CHANGED`, fallback a inglés | IA | ⬜ Pendiente | - | T-088 | deepseek-v4.1-flash |
+| T-088 | Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente | IA | ⬜ Pendiente | T-087 | T-090 | space-bunny |
+| T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | - | T-090 | deepseek-v4.1-flash |
+| T-090 | Documentar idiomas y actualizar paneles About/Shortcuts con funciones, atajos y versión reales | IA | ⬜ Pendiente | T-088, T-089 | - | big-pickle |
