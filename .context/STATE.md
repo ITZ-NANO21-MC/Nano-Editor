@@ -7,7 +7,7 @@
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (**en curso**: 73 tareas = 63 IA + 10 humanas; 4 partes de 12 + propuestas de Fase 4 + 3 mantenimiento/UX + 4 metodología SDD)
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque (P0, secuencial desbloqueante):** T-099 → T-094 → T-095 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098. Ver `Docs/plans/2026-12-12-priority-sequence.md`. Después: cadenas P1/P2 (i18n T-087…T-090, MCP T-075, requisitos T-076 y LSP T-101) y Fase 4.
+- **Siguiente bloque (P0, secuencial desbloqueante):** T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098. Ver `Docs/plans/2026-12-12-priority-sequence.md`. Después: cadenas P1/P2 (i18n T-087…T-090, MCP T-075, requisitos T-076 y LSP T-101) y Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas IA bloqueadas por decisiones humanas o dependencias (T-H101…T-H110 resueltas, ADR-005). Las 63 tareas IA están completadas o descartadas (T-019, T-040); siguiente etapa: planificación de Fase 4.
@@ -28,7 +28,8 @@
 
 ## ✅ Última Acción
 
-- **Priorización (2026-12-12):** plan secuencial desbloqueante en `Docs/plans/2026-12-12-priority-sequence.md`; dependencias de T-099…T-098 ajustadas en `.tasks/TASKS.md`. P0: T-099→T-094→T-095→T-100→T-091→T-093→T-096→T-092→T-098.
+- **T-102 registrada (2026-12-12):** filtrado de autocompletado estilo VS Code (popup abierto y re-filtro al escribir), insertada en P0 entre T-095 y T-100.
+- **Priorización (2026-12-12):** plan secuencial desbloqueante en `Docs/plans/2026-12-12-priority-sequence.md`; dependencias de T-099…T-098 ajustadas en `.tasks/TASKS.md`. P0: T-099→T-094→T-095→T-102→T-100→T-091→T-093→T-096→T-092→T-098.
 - **Planificación autocompletado (2026-12-12):** diseño en `Docs/specs/2026-12-12-completion-providers-design.md`, plan en `Docs/plans/2026-12-12-completion-providers.md` y tareas T-099…T-101 (reemplazo de prefijo, proveedor estático y LSP opcional). Sin implementación aún.
 - **Planificación UX (2026-12-12):** diseño en `Docs/specs/2026-12-12-editor-ux-fixes-design.md`, plan en `Docs/plans/2026-12-12-editor-ux-fixes.md` y tareas T-091…T-098 en `.tasks/TASKS.md` (test explorer, file tree, recarga externa, atajos, autocompletado, layout, auto-indent y sesión). Sin implementación aún.
 - **Planificación i18n (2026-12-12):** diseño en `Docs/specs/2026-12-12-i18n-response-language-design.md`, plan en `Docs/plans/2026-12-12-i18n-response-language.md` y tareas T-087…T-090 en `.tasks/TASKS.md` (GUI es/en y respuestas de IA en español por defecto). Sin implementación aún.
