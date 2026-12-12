@@ -444,7 +444,10 @@ class AIModelSettingsWindow(SettingsWindowBase):
         self.backend_menu.pack(fill="x", pady=5)
         self.backend_status = ctk.CTkLabel(
             self.content_frame,
-            text=f"Fallback automático a litellm si {self.backend_var.get()} falla",
+            text=(
+                f"Fallback: ACP → CLI → SDK → LiteLLM "
+                f"(activo: {self.backend_var.get()})"
+            ),
             font=("Segoe UI", 10),
         )
         self.backend_status.pack(anchor="w", pady=(2, 0))
