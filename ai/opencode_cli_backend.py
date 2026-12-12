@@ -65,6 +65,7 @@ class OpenCodeCliBackend(Backend):
             process.stdin.write(prompt)
             process.stdin.close()
         chunks: list[str] = []
+        errors: list[str] = []
         assert process.stdout is not None
         for line in process.stdout:
             line = line.strip()
@@ -73,6 +74,7 @@ class OpenCodeCliBackend(Backend):
             try:
                 message = json.loads(line)
             except json.JSONDecodeError:
+                errors.append(line[:200])
                 continue
             session_id = message.get("sessionID")
             if session_id:
@@ -83,11 +85,22 @@ class OpenCodeCliBackend(Backend):
                 chunks.append(text)
                 if on_delta:
                     on_delta(text)
-        process.wait(timeout=self.timeout)
-        if process.returncode:
+            if message.get("type") == "error" or message.get("error"):
+                errors.append(
+                    str(message.get("message") or message.get("error") or "error ACP")[:300]
+                )
+        try:
+            process.wait(timeout=self.timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            self._session_id = None
+            raise RuntimeError(f"OpenCode CLI superó el timeout de {self.timeout}s")
+        if process.returncode or errors:
+            self._session_id = None
             stderr = process.stderr.read()[:400] if process.stderr else ""
+            detail = "; ".join(item for item in errors + [stderr] if item)
             raise RuntimeError(
-                f"OpenCode CLI terminó con código {process.returncode}: {stderr}"
+                f"OpenCode CLI terminó con código {process.returncode}: {detail}"
             )
         return "".join(chunks)
 
