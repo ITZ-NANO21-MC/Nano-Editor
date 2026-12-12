@@ -53,8 +53,13 @@ def generate_snippet(
     if requested_prefix and not _PREFIX_RE.fullmatch(requested_prefix):
         raise ValueError("El prefijo debe empezar con letra o guion bajo")
 
-    active_client = client or AIClient()
-    active_model = model or config.get("AI_MODEL", "gemini/gemini-2.0-flash")
+    active_client = client or AIClient().for_assistance()
+    if model:
+        active_model = model
+    elif str(config.get("AI_BACKEND", "litellm")).strip().lower() == "opencode":
+        active_model = config.get("OPENCODE_MODEL", "opencode/hy4-flash-free")
+    else:
+        active_model = config.get("AI_MODEL", "gemini/gemini-2.0-flash")
     prompt = build_create_snippet_prompt(language, description, requested_prefix)
     response = active_client.chat_completion(
         messages=[{"role": "user", "content": prompt}],

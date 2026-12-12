@@ -35,8 +35,8 @@ class CompletionSuggestion:
 class AICompletionEngine:
     """Engine for real-time AI code completion with debouncing and caching."""
     
-    def __init__(self):
-        self.ai = AIAssistant()
+    def __init__(self, assistant=None):
+        self.ai = assistant or AIAssistant()
         self.completion_queue = queue.Queue()
         self.result_queue = queue.Queue()
         self.debounce_time = 0.3  # 300ms debounce

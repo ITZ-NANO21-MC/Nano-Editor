@@ -237,3 +237,14 @@ def _opencode_factory() -> Backend:
 
 
 register_backend("opencode", _opencode_factory)
+
+
+def _opencode_cli_factory() -> Backend:
+    from ai.opencode_cli_backend import OpenCodeCliBackend
+
+    return OpenCodeCliBackend(
+        model=config.get("OPENCODE_MODEL", "opencode/hy4-flash-free")
+    )
+
+
+register_backend("opencode-cli", _opencode_cli_factory)

@@ -19,6 +19,8 @@ from core.debugger.execution_controller import ExecutionController
 from ui.status_bar import StatusBar
 from core.find_replace import FindReplaceWindow
 from ai.assistant import AIAssistant
+from ai.client import AIClient
+from ai.completion import completion_engine
 from ai.snippet_import import install_vscode_snippets_from_file
 from ui.shortcuts_window import ShortcutsWindow
 from ui.about_window import AboutWindow
@@ -207,7 +209,9 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.after(2000, self._poll_plugins)
         
         # AI components
-        self.ai_assistant = AIAssistant()
+        self.assistance_client = AIClient().for_assistance()
+        self.ai_assistant = AIAssistant(client=self.assistance_client)
+        completion_engine.ai = self.ai_assistant
         self.ai_file_ops = AIFileOperations(os.getcwd())
         
         # Goto definition

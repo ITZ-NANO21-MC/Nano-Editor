@@ -27,9 +27,9 @@ event_bus.subscribe(Events.AI_BACKEND_CHANGED, _on_backend_changed)
 class AIClient:
     """API estable de NanoEditor sobre el backend configurado."""
 
-    def __init__(self) -> None:
+    def __init__(self, backend: Optional[Backend] = None) -> None:
         self.timeout: int = config.get_int("AI_TIMEOUT", 60)
-        self._backend: Optional[Backend] = None
+        self._backend: Optional[Backend] = backend
         _CLIENTS.add(self)
 
     @property
@@ -41,6 +41,13 @@ class AIClient:
                 logger.warning(f"{error}; usando backend litellm")
                 self._backend = get_backend("litellm")
         return self._backend
+
+    def for_assistance(self) -> "AIClient":
+        """Cliente para funciones de texto, con el modelo elegido en OpenCode."""
+        name = str(config.get("AI_BACKEND", "litellm") or "litellm").strip().lower()
+        if name == "opencode":
+            return AIClient(backend=get_backend("opencode-cli"))
+        return AIClient(backend=self.backend)
 
     def use_backend(self, name: str) -> None:
         key = str(name or "litellm").strip().lower()

@@ -10,12 +10,15 @@ import ai.prompts as ai_prompts
 class AIAssistant:
     """Handles AI-powered code assistance features using unified AIClient."""
 
-    def __init__(self) -> None:
+    def __init__(self, client: Optional[AIClient] = None) -> None:
         self.timeout: int = config.get_int('AI_TIMEOUT', 60)
-        self.ai_client = AIClient()
+        self.ai_client = client or AIClient()
 
     def _get_model(self) -> str:
-        """Get currently configured AI model."""
+        """Get the model for the active backend."""
+        backend = str(config.get('AI_BACKEND', 'litellm') or 'litellm').strip().lower()
+        if backend == 'opencode':
+            return config.get('OPENCODE_MODEL', 'opencode/hy4-flash-free')
         return config.get('AI_MODEL', 'gemini/gemini-2.0-flash')
 
     def _run_ai_completion(self, prompt: str, callback: Callable[[str], None]) -> None:
