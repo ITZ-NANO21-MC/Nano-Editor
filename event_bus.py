@@ -73,6 +73,7 @@ class Events:
 
     # Plugin events
     PLUGIN_LOADED = "plugin_loaded"
+    MCP_TOOL_REQUEST = "mcp_tool_request"
     PLUGIN_UNLOADED = "plugin_unloaded"
     PLUGIN_ENABLED = "plugin_enabled"
     PLUGIN_DISABLED = "plugin_disabled"

@@ -314,6 +314,17 @@ class ToolRegistry:
         self._schemas.append(schema)
         logger.info(f"Tool registered: {name}")
 
+    def list_tools(self) -> list[dict]:
+        """Devolver las tools registradas como esquemas simples para MCP."""
+        return [
+            {
+                "name": item.get("function", {}).get("name", ""),
+                "description": item.get("function", {}).get("description", ""),
+                "inputSchema": item.get("function", {}).get("parameters", {}),
+            }
+            for item in self._schemas
+        ]
+
     def set_workspace_root(self, path: str) -> bool:
         """Update the base directory used to resolve relative tool paths (Bug #5)."""
         if not path:
