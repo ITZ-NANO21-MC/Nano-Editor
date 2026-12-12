@@ -136,3 +136,34 @@
   - (+) 0 tareas IA bloqueadas por decisiones humanas; 10 tareas humanas completadas.
   - (−) T-019 y T-040 quedan fuera de alcance; el sandbox de T-018 será restrictivo; la caché de T-046 no persiste entre sesiones.
 - **Alternativas consideradas:** Para T-H102, permitir escritura/subprocess o aislar en subproceso (rechazado: mayor superficie de riesgo). Para T-H103, Brave y Serper (rechazados por preferencia de resultados/cuota). Para T-H104, incluir Playwright (rechazado por ~300 MB de navegadores). Para T-H105, índice propio o marketplace público (rechazados). Para T-H109, OpenCode por defecto (rechazado: LiteLLM sigue siendo el default). Para T-H110, auto-inyección sin límite o desactivada (se eligió activada con aviso).
+
+---
+
+## ADR-006: Doble backend de IA, puente CLI y MCP para NanoEditor
+
+- **Fecha:** 2026-12-11
+- **Estado:** Aceptada (planificada; implementación pendiente)
+- **Contexto:** El backend `opencode` sobre ACP no es fiable en este entorno (`models.dev` agota el timeout de 10 s → `ServiceUnavailableError` → fallback a LiteLLM). OpenCode tiene tools, skills, comandos y subagentes propios; LiteLLM no tiene tools y depende del catálogo de NanoEditor. El usuario quiere: (a) usar el modelo/proveedor elegido en el desplegable para Explain/Fix/Docstring/Translate/Optimize, autocompletado y generador de snippets cuando el backend sea OpenCode; (b) mantener el Nano-Agent con el modelo configurado de OpenCode y sus propias metodologías; (c) usar las tools de NanoEditor desde una sesión interactiva de OpenCode en un panel separado; (d) un contrato reutilizable para otras CLIs (p. ej. `agy`).
+
+- **Decisión:**
+  1. Mantener el contrato `Backend` (`ai/backend.py`) como única abstracción de modelos.
+  2. Separar dos clientes: **primario** (Nano-Agent, con `AI_BACKEND`) y **de asistencia** (funciones de texto, con el modelo elegido en el desplegable).
+  3. Si `AI_BACKEND == litellm`, el cliente de asistencia es LiteLLM con `AI_MODEL` (comportamiento actual).
+  4. Si `AI_BACKEND == opencode`, el cliente de asistencia es **`opencode-cli`**: un adaptador que ejecuta `opencode run --format json --model <OPENCODE_MODEL> --session <id>` por subproceso y parsea el JSONL. El Nano-Agent sigue usando ACP con el modelo global de OpenCode.
+  5. Cadena de fallback para OpenCode: `ACP → opencode-cli → opencode-sdk → litellm`, con `opencode-python-sdk` como dependencia **opcional**.
+  6. El desplegable de OpenCode mostrará **todos** los proveedores/modelos: unión de `opencode models` (proveedores conectados) y `https://opencode.ai/inference/v1/models` (119 modelos de Console bajo `opencode`).
+  7. El catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄 Refrescar modelos**; en arranques posteriores se lee desde ese JSON.
+  8. Metodología por backend: con LiteLLM se inyecta el bundle SDD de NanoEditor (`ai/sdd_catalog.py`); con OpenCode se inyecta `OpenCodeCatalog.prompt_prefix()` y **no** el bundle SDD, para evitar instrucciones duplicadas.
+  9. Exponer las tools de NanoEditor a OpenCode mediante un **servidor MCP local** (`ai/nano_mcp_server.py`) con `tools/list` y `tools/call`, aprobación vía `EventBus` para tools mutantes y `ToolRegistry.execute_tool()` para la ejecución.
+  10. Generalizar el panel Gemini como **panel de sesión IA** con modo *OpenCode interactivo* (PTY propio), manteniendo separada la terminal de comandos del editor.
+  11. No modificar `~/.config/opencode/opencode.json`: la configuración de cada sesión se pasa por `OPENCODE_CONFIG_CONTENT`/banderas.
+
+- **Justificación:** Separa responsabilidades sin romper el contrato existente; permite usar modelos free de OpenCode con la cuenta personal del usuario en tareas de texto; conserva las tools y la metodología de NanoEditor cuando el backend es LiteLLM; y hace que OpenCode use las suyas propias más las de NanoEditor vía MCP, sin sustituir ACP ni dependencias obligatorias nuevas.
+
+- **Consecuencias:**
+  - (+) Cumple el reparto pedido; catálogos completos; fallback robusto; terminal de OpenCode aislada del editor.
+  - (−) Más superficie (CLI, MCP, SDK opcional); el autocompletado por CLI necesita reutilizar `--session` por latencia; el soporte de MCP depende de que la otra CLI lo implemente.
+
+- **Alternativas consideradas:** SDK único (rechazado: no permite usar las tools de NanoEditor ni CLIs arbitrarias); parsear prosa sin `--format json` (rechazado: frágil); modificar la config global de OpenCode (rechazado por el incidente previo); inyectar el bundle SDD en ambos backends (rechazado: duplicidad).
+
+- **Tareas derivadas:** T-064 … T-073 en `.tasks/TASKS.md`. Diseño: `Docs/specs/2026-12-11-ai-backend-routing-design.md`. Plan: `Docs/plans/2026-12-11-ai-backend-routing.md`.

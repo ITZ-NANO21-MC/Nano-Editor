@@ -94,6 +94,9 @@ Generación de archivos de contexto (`.context/`) y roles (`.prompts/`).
 - Screen reader · High contrast · Navegación teclado · Font scaling · Color blind modes
 - Terminal: multi-pestaña, temas de color, persistencia · Git: history viewer, blame, push/pull UI
 
+**Backend dual y MCP (ADR-006, T-064…T-074):**
+- Cliente de asistencia por CLI con el modelo del desplegable · catálogos completos OpenCode/LiteLLM con caché JSON · fallback ACP → CLI → SDK · servidor MCP de tools · panel IA con OpenCode interactivo · dispatcher genérico de comandos.
+
 **Documentación y release v4.0.**
 
 **Dependencias:** Fase 3.

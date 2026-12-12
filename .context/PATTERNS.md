@@ -48,6 +48,10 @@
 
 - Toda llamada a modelos pasa por `ai/client.py` (abstracción LiteLLM).
 - Prompts centralizados en `ai/prompts.py`; no incrustar prompts en la UI.
+- **Enrutamiento (ADR-006):** el Nano-Agent usa el cliente primario (`AI_BACKEND`); las funciones de texto (Explain/Fix/Docstring/Translate/Optimize, autocompletado, snippets) usan el cliente de asistencia derivado. Con OpenCode, ese cliente es `opencode-cli` con `OPENCODE_MODEL`; con LiteLLM, es el propio LiteLLM.
+- El bundle SDD se inyecta solo con LiteLLM; con OpenCode se usa su catálogo de skills/comandos/agents (nunca ambos).
+- Las tools de NanoEditor se exponen a OpenCode mediante MCP local; las tools mutantes requieren aprobación por `EventBus`.
+- Los comandos del agente son plantillas `.md` con frontmatter y `$ARGUMENTS`; se descubren en directorios del workspace/global, no se hardcodean.
 - Streaming en tiempo real para respuestas de chat.
 - **Política T-H107 (aprobada):** enviar a modelos externos sólo el contexto mínimo necesario (fragmento/fichero relevante) y nunca secretos ni `.env`. Los prompts nuevos (CoT, generación de snippets y code review) deben revisarse y aprobarse antes de implementarse (T-026, T-041, T-047).
 
