@@ -150,3 +150,5 @@
 | T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ⬜ Pendiente | - | T-105 | deepseek-v4.1-flash |
 | T-104 | Unificar el panel IA en una sola vista con selector de backend y renombrar etiquetas "Gemini" engañosas | IA | ⬜ Pendiente | T-094 | T-105 | space-bunny |
 | T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-098, T-103, T-104 | - | deepseek-v4.1-flash |
+| T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-075, T-104 | T-107 | deepseek-v4.1-flash |
+| T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-106 | - | nemotron-3-ultra |
