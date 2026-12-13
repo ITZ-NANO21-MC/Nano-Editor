@@ -28,7 +28,7 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.bind("<KeyRelease>", self.on_key_release)
         self.bind("<Control-space>", lambda event: self.show_completions())
         self.bind("<Control-Shift-space>", lambda event: self.show_snippet_completions())
-        self.bind("<Control-l>", lambda event: self.show_ai_completions())
+        self.bind("<Control-Alt-l>", lambda event: self.show_ai_completions())
         self.bind("<Up>", lambda event: self._on_completion_up(event))
         self.bind("<Down>", lambda event: self._on_completion_down(event))
         self.bind("<Return>", lambda event: self._on_completion_select(event))

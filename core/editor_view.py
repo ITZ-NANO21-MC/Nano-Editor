@@ -270,10 +270,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         # Refactoring bindings
         self.tab_manager.text_area.bind("<F2>", lambda e: self.show_rename_dialog())
         self.tab_manager.text_area.bind("<Control-e>", lambda e: self.extract_method())
-        self.tab_manager.text_area.bind("<Control-E>", lambda e: self.extract_method())
-        self.tab_manager.text_area.bind("<Control-L>", lambda e: self.extract_variable()) # Use Ctrl+L for Extract Variable to avoid conflict with Paste (Ctrl+V)
         self.tab_manager.text_area.bind("<Control-l>", lambda e: self.extract_variable())
-        self.tab_manager.text_area.bind("<Control-M>", lambda e: self.move_to_file())
         self.tab_manager.text_area.bind("<Control-m>", lambda e: self.move_to_file())
 
         # Bind editing shortcuts directly to text_area to prevent bubbling

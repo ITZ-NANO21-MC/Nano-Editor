@@ -1,5 +1,8 @@
 import customtkinter as ctk
 
+from core.shortcuts import format_help
+
+
 class ShortcutsWindow(ctk.CTkToplevel):
     """Custom scrollable window for shortcuts."""
     def __init__(self, master):
@@ -25,40 +28,7 @@ class ShortcutsWindow(ctk.CTkToplevel):
         self.text_box = ctk.CTkTextbox(self, font=("Segoe UI", 13), wrap="word")
         self.text_box.grid(row=1, column=0, padx=20, pady=(0, 20), sticky="nsew")
 
-        shortcuts = """Comandos del Editor:
-        
-Ctrl+N - Nueva Pestaña
-Ctrl+O - Abrir Archivo
-Ctrl+S - Guardar Archivo
-Ctrl+W - Cerrar Pestaña
-Ctrl+F - Buscar y Reemplazar
-Ctrl+Shift+F - Búsqueda en Proyecto
-F12 / Ctrl+Click - Ir a Definición
-Ctrl+` - Alternar Terminal
-Ctrl+, - Configuración
-
-Edición:
-Ctrl+A - Seleccionar Todo
-Ctrl+C - Copiar
-Ctrl+X - Cortar
-Ctrl+V - Pegar
-Ctrl+Shift+Space - Sugerencias de snippets
-Tab - Siguiente placeholder del snippet
-Esc - Cerrar popup / limpiar placeholders
-
-Asistente de IA:
-Ctrl+L - Sugerencia de IA (Ghost Text automático tras pausa)
-Tab / Enter - Aceptar Sugerencia
-Esc - Limpiar Sugerencia
-
-Vistas (Ctrl+Shift+...):
-E - Explorador
-G - Git / Fuente
-D - Depuración
-A - Asistente IA
-X - Extensiones"""
-
-        self.text_box.insert("1.0", shortcuts)
+        self.text_box.insert("1.0", format_help())
         self.text_box.configure(state="disabled") # Read only
 
         # Close button
