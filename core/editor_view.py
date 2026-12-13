@@ -209,9 +209,11 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.after(2000, self._poll_plugins)
         
         # AI components
-        self.assistance_client = AIClient().for_assistance()
+        self.assistance_client = AIClient().backend_for("assistant")
         self.ai_assistant = AIAssistant(client=self.assistance_client)
-        completion_engine.ai = self.ai_assistant
+        completion_engine.ai = AIAssistant(
+            client=AIClient().backend_for("autocomplete")
+        )
         self.ai_file_ops = AIFileOperations(os.getcwd())
         
         # Goto definition
