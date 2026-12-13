@@ -7,7 +7,7 @@
 
 - **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **109 tareas = 99 numeradas + 10 humanas**; de las numeradas, **71 hechas, 2 descartadas (T-019, T-040) y 26 pendientes (T-046, T-075, T-076, T-087…T-109)**.
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque (P0, secuencial desbloqueante):** T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098. Ver `Docs/plans/2026-12-12-priority-sequence.md`. Después: cadenas P1/P2 (i18n T-087…T-090, MCP T-075, requisitos T-076, LSP T-101), bloque metodológico T-103 → T-104 → T-105, bloque TUI T-106 → T-107 (visor ACP y PTY para opencode/agy) y bloque de edición T-108 → T-109 (atajos repetitivos y menú contextual). Luego Fase 4.
+- **Siguiente bloque (secuencial desbloqueante, reordenado 2026-12-13):** T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075 → T-104 → T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 19 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
@@ -28,6 +28,7 @@
 
 ## ✅ Última Acción
 
+- **Reordenación por prioridad (2026-12-13):** plan reescrito en `Docs/plans/2026-12-12-priority-sequence.md` con 5 olas y cadena de 26 tareas; dependencias y bloqueos de `.tasks/TASKS.md` y el siguiente bloque de `.context/STATE.md` actualizados. Sin implementación aún.
 - **Planificación de edición (2026-12-13):** registradas T-108 (atajos de edición estilo VS Code con undo/redo y tabla central) y T-109 (menú contextual con clic derecho), con diseño en `Docs/specs/2026-12-13-editor-editing-commands-design.md` y plan TDD en `Docs/plans/2026-12-13-editor-editing-commands.md`. Sin implementación aún.
 - **Planificación TUI (2026-12-13):** registradas T-106 (visor ACP estructurado con pensamiento/tools/comandos/permisos y slash commands) y T-107 (terminal PTY reutilizable para opencode y futuras TUI como agy), con diseño en `Docs/specs/2026-12-13-tui-panel-viewer-design.md` y plan TDD en `Docs/plans/2026-12-13-tui-panel-viewer.md`. Sin implementación aún.
 - **Planificación metodológica (2026-12-12):** registradas T-103 (sincronizar bundle `.opencode/`), T-104 (panel IA unificado y nombres neutrales) y T-105 (historial persistente y reanudación por backend), con diseño en `Docs/specs/2026-12-12-methodology-alignment-design.md` y plan TDD en `Docs/plans/2026-12-12-methodology-alignment.md`. Sin implementación aún.

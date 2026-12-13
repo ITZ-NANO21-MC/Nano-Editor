@@ -60,7 +60,7 @@
 | T-043 | Explicación dinámica de errores de terminal | IA | ✅ Hecho | T-042 | - | deepseek-v4.1-flash |
 | T-044 | Panel de Progreso Agéntico (task boundaries) en `ui/agent_panel.py` | IA | ✅ Hecho | T-036 | - | big-pickle |
 | T-045 | Visor de artefactos (`implementation_plan.md`, `walkthrough.md`) | IA | ✅ Hecho | T-036 | - | space-bunny |
-| T-046 | Cache de respuestas frecuentes (sólo lectura, TTL 1 h) | IA | ⏳ Pendiente | - | - | deepseek-v4.1-flash |
+| T-046 | Cache de respuestas frecuentes (sólo lectura, TTL 1 h) | IA | ⏳ Pendiente | T-101 | - | deepseek-v4.1-flash |
 | T-047 | Code review automático (tool `code_review`) + tests | IA | ✅ Hecho | T-036 | - | glm-5.3-flash |
 | T-048 | Tests del bucle del agente (regresión del loop y del output) | IA | ✅ Hecho | T-036 | - | big-pickle |
 | T-H101 | Aprobar el orden/prioridad de los módulos de la Fase 3 | Humano | ✅ Hecho | - | T-001 (arranque de fase) | - |
@@ -129,28 +129,28 @@
 | T-072 | UI de estados: proveedores/modelos completos, origen del catálogo, avisos de backend y fallback | IA | ✅ Hecho | T-065, T-066 | T-073 | space-bunny |
 | T-073 | Tests de integración y documentación del nuevo flujo (CLI, SDK, MCP, panel y limitaciones) | IA | ✅ Hecho | T-067, T-068, T-069, T-070, T-071, T-072 | - | big-pickle |
 | T-074 | Dispatcher genérico de comandos: descubrir `.md` de OpenCode global, workspace, bundle y `.nano/commands/`; expansion de `$ARGUMENTS`, override de agente/modelo y botón «Nuevo comando» | IA | ✅ Hecho | - | T-073 | deepseek-v4.1-flash |
-| T-075 | Conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode: inyectar `mcp.servers.nanoeditor` por `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/CLI y pasar `mcpServers` en `session/new` de ACP; verificar aprobación ✅/❌ | IA | ⬜ Pendiente | T-070, T-071 | - | nemotron-3-ultra |
-| T-076 | Registrar `opencode-python-sdk` en `requirements-optional.txt` (o documentar su instalación) para futuros `pip install -r ...`; verificar que `available_backends()` lo incluya tras instalar | IA | ⬜ Pendiente | T-069 | - | deepseek-v4.1-flash |
-| T-087 | Infraestructura i18n: `i18n.py`, `locales/es.json`/`en.json`, `LANGUAGE`, evento `LANGUAGE_CHANGED`, fallback a inglés | IA | ⬜ Pendiente | - | T-088 | deepseek-v4.1-flash |
-| T-088 | Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente | IA | ⬜ Pendiente | T-087 | T-090 | space-bunny |
-| T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | - | T-090 | deepseek-v4.1-flash |
-| T-090 | Documentar idiomas y actualizar paneles About/Shortcuts con funciones, atajos y versión reales | IA | ⬜ Pendiente | T-088, T-089 | - | big-pickle |
-| T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ⬜ Pendiente | T-100 | T-093 | deepseek-v4.1-flash |
+| T-075 | Conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode: inyectar `mcp.servers.nanoeditor` por `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/CLI y pasar `mcpServers` en `session/new` de ACP; verificar aprobación ✅/❌ | IA | ⬜ Pendiente | T-076 | T-104 | nemotron-3-ultra |
+| T-076 | Registrar `opencode-python-sdk` en `requirements-optional.txt` (o documentar su instalación) para futuros `pip install -r ...`; verificar que `available_backends()` lo incluya tras instalar | IA | ⬜ Pendiente | T-098 | T-075 | deepseek-v4.1-flash |
+| T-087 | Infraestructura i18n: `i18n.py`, `locales/es.json`/`en.json`, `LANGUAGE`, evento `LANGUAGE_CHANGED`, fallback a inglés | IA | ⬜ Pendiente | T-105 | T-088 | deepseek-v4.1-flash |
+| T-088 | Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente | IA | ⬜ Pendiente | T-087 | T-089 | space-bunny |
+| T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | T-088 | T-090 | deepseek-v4.1-flash |
+| T-090 | Documentar idiomas y actualizar paneles About/Shortcuts con funciones, atajos y versión reales | IA | ⬜ Pendiente | T-089, T-104, T-108 | T-107 | big-pickle |
+| T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ⬜ Pendiente | T-109 | T-093 | deepseek-v4.1-flash |
 | T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ⬜ Pendiente | T-096 | T-098 | space-bunny |
 | T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ⬜ Pendiente | T-091 | T-096 | deepseek-v4.1-flash |
-| T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ⬜ Pendiente | T-099 | T-095 | deepseek-v4.1-flash |
-| T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ⬜ Pendiente | T-094 | T-102 | deepseek-v4.1-flash |
+| T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ⬜ Pendiente | T-099 | T-103 | deepseek-v4.1-flash |
+| T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ⬜ Pendiente | T-103 | T-102 | deepseek-v4.1-flash |
 | T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ⬜ Pendiente | T-093 | T-092 | space-bunny |
-| T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ⬜ Pendiente | - | - | deepseek-v4.1-flash |
-| T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | T-092 | - | deepseek-v4.1-flash |
+| T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ⬜ Pendiente | T-100 | T-108 | deepseek-v4.1-flash |
+| T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | T-092 | T-076 | deepseek-v4.1-flash |
 | T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ⬜ Pendiente | - | T-094 | deepseek-v4.1-flash |
 | T-102 | Autocompletado estilo VS Code: mantener el popup abierto mientras se escribe y re-filtrar sugerencias en vez de cerrarlo | IA | ⬜ Pendiente | T-095 | T-100 | deepseek-v4.1-flash |
-| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-102 | T-091 | deepseek-v4.1-flash |
-| T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-100 | - | nemotron-3-ultra |
-| T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ⬜ Pendiente | - | T-105 | deepseek-v4.1-flash |
-| T-104 | Unificar el panel IA en una sola vista con selector de backend y renombrar etiquetas "Gemini" engañosas | IA | ⬜ Pendiente | T-094 | T-105 | space-bunny |
-| T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-098, T-103, T-104 | - | deepseek-v4.1-flash |
-| T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-075, T-104 | T-107 | deepseek-v4.1-flash |
-| T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-106 | - | nemotron-3-ultra |
-| T-108 | Comandos de edición estilo VS Code (undo/redo, duplicar/eliminar/mover línea, comentar, insertar línea, indentar) registrados en la tabla central de atajos | IA | ⬜ Pendiente | T-094, T-097 | T-109 | deepseek-v4.1-flash |
-| T-109 | Menú contextual del editor con clic derecho: edición, refactorización, autocompletado y acciones IA reutilizando los mismos callbacks | IA | ⬜ Pendiente | T-108 | - | space-bunny |
+| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-102 | T-097 | deepseek-v4.1-flash |
+| T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-107, T-100 | T-046 | nemotron-3-ultra |
+| T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ⬜ Pendiente | T-094 | T-095 | deepseek-v4.1-flash |
+| T-104 | Unificar el panel IA en una sola vista con selector de backend y renombrar etiquetas "Gemini" engañosas | IA | ⬜ Pendiente | T-075, T-094 | T-106 | space-bunny |
+| T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-106, T-098, T-103, T-104 | T-087 | deepseek-v4.1-flash |
+| T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-104, T-075 | T-105 | deepseek-v4.1-flash |
+| T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-090, T-106 | T-101 | nemotron-3-ultra |
+| T-108 | Comandos de edición estilo VS Code (undo/redo, duplicar/eliminar/mover línea, comentar, insertar línea, indentar) registrados en la tabla central de atajos | IA | ⬜ Pendiente | T-097, T-094 | T-109 | deepseek-v4.1-flash |
+| T-109 | Menú contextual del editor con clic derecho: edición, refactorización, autocompletado y acciones IA reutilizando los mismos callbacks | IA | ⬜ Pendiente | T-108 | T-091 | space-bunny |
