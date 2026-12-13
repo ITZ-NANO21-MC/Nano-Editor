@@ -152,3 +152,5 @@
 | T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-098, T-103, T-104 | - | deepseek-v4.1-flash |
 | T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-075, T-104 | T-107 | deepseek-v4.1-flash |
 | T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-106 | - | nemotron-3-ultra |
+| T-108 | Comandos de edición estilo VS Code (undo/redo, duplicar/eliminar/mover línea, comentar, insertar línea, indentar) registrados en la tabla central de atajos | IA | ⬜ Pendiente | T-094, T-097 | T-109 | deepseek-v4.1-flash |
+| T-109 | Menú contextual del editor con clic derecho: edición, refactorización, autocompletado y acciones IA reutilizando los mismos callbacks | IA | ⬜ Pendiente | T-108 | - | space-bunny |
