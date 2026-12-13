@@ -148,7 +148,7 @@
 | T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-102 | T-097 | deepseek-v4.1-flash |
 | T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-107, T-100 | T-046 | nemotron-3-ultra |
 | T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ⬜ Pendiente | T-094 | T-095 | deepseek-v4.1-flash |
-| T-104 | Unificar el panel IA en una sola vista con selector de backend y renombrar etiquetas "Gemini" engañosas | IA | ⬜ Pendiente | T-075, T-094 | T-106 | space-bunny |
+| T-104 | Unificar solo las dos pestañas de `AISessionPanel` en una vista "IA Chat" con selector de backend, renombrar etiquetas "Gemini" engañosas y añadir etiquetas/puente con el Nano-Agent («Delegar al agente» / «Ver en chat»); `AgentPanel` queda fuera del alcance | IA | ⬜ Pendiente | T-075, T-094 | T-106 | space-bunny |
 | T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-106, T-098, T-103, T-104 | T-087 | deepseek-v4.1-flash |
 | T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-104, T-075 | T-105 | deepseek-v4.1-flash |
 | T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-090, T-106 | T-101 | nemotron-3-ultra |

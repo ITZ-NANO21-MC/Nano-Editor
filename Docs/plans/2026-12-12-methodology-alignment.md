@@ -34,12 +34,12 @@
 
 ### T-104: Panel IA unificado y nombres neutrales
 
-**Files:** `ui/ai_session_panel.py`, `ui/gemini_panel.py`, `ui/menu_bar.py`, `core/editor_view.py`, `ui/sidebar.py`, `ui/about_window.py`, `tests/test_ai_session_panel.py`, `tests/test_ui.py`
+**Files:** `ui/ai_session_panel.py`, `ui/gemini_panel.py`, `ui/agent_panel.py`, `ui/menu_bar.py`, `core/editor_view.py`, `ui/sidebar.py`, `ui/about_window.py`, `tests/test_ai_session_panel.py`, `tests/test_ui.py`
 
-- [ ] **Step 1:** test que comprueba una sola vista de chat con selector de backend y que no existen dos pestañas de conversación. Expected: FAIL.
-- [ ] **Step 2:** crear `AIChatPanel` (alias `GeminiPanel`), selector con `backend_for(role)`, renombrar `toggle_gemini` → `toggle_ai_panel` conservando alias, y sustituir textos "Gemini" donde el proveedor sea otro.
+- [ ] **Step 1:** test que comprueba una sola vista de chat con selector de backend, que no existen dos pestañas de conversación y que los botones «Delegar al agente» / «Ver en chat» pasan prompt+selección sin compartir estado. Expected: FAIL.
+- [ ] **Step 2:** crear `AIChatPanel` (alias `GeminiPanel`), selector con `backend_for(role)`, renombrar `toggle_gemini` → `toggle_ai_panel` conservando alias, sustituir textos "Gemini" donde el proveedor sea otro, añadir etiquetas «IA Chat» / «Nano-Agent» y el puente en dos botones. `AgentPanel` sigue intacto como superficie de ejecución.
 - [ ] **Step 3:** verificar tests de UI y smoke bajo `DISPLAY=:0.0`.
-- [ ] **Step 4:** commit `refactor(ui): unify AI chat panel and remove misleading Gemini labels`.
+- [ ] **Step 4:** commit `refactor(ui): unify AI chat panel and clarify agent roles`.
 
 ### T-105: Historial persistente y continuación por backend
 
