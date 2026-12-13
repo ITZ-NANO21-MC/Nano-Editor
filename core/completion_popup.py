@@ -1,6 +1,8 @@
 import customtkinter
 import tkinter
 
+from core.prefix_replacement import replace_current_prefix
+
 
 class CompletionPopup(customtkinter.CTkToplevel):
     def __init__(self, master, text_widget, completions, **kwargs):
@@ -63,16 +65,7 @@ class CompletionPopup(customtkinter.CTkToplevel):
                 return
             
             selected_completion = self.completions[selected_index].name
-            
-            # Replace the word before the cursor with the completion
-            cursor_index = self.text_widget.index(customtkinter.INSERT)
-            line, col = map(int, cursor_index.split('.'))
-            
-            word_start = self.text_widget.index(f"{line}.{col} wordstart")
-            word_end = self.text_widget.index(customtkinter.INSERT)
-            
-            self.text_widget.delete(word_start, word_end)
-            self.text_widget.insert(customtkinter.INSERT, selected_completion)
+            replace_current_prefix(self.text_widget, selected_completion)
             
         except (IndexError, ValueError, AttributeError, tkinter.TclError):
             pass  # Silently fail

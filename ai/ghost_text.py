@@ -1,6 +1,7 @@
 import tkinter
 import customtkinter
 from ai.completion import completion_engine
+from core.prefix_replacement import current_word_prefix, replace_current_prefix
 from logger import logger
 
 class GhostTextManager:
@@ -13,6 +14,7 @@ class GhostTextManager:
         self.active = False
         self.typing_timer = None
         self._request_pos = None
+        self._replaced_prefix = ""
         
         # Configure tag
         try:
@@ -96,9 +98,19 @@ class GhostTextManager:
             return
 
         try:
-            # Insert text
-            self.text_widget.insert(customtkinter.INSERT, text)
-            
+            # If the suggestion contains the full word, replace the typed
+            # prefix; otherwise it is a continuation already stripped in
+            # _handle_completion and must be appended (T-099).
+            prefix = current_word_prefix(self.text_widget)
+            replaced = bool(prefix and text.startswith(prefix))
+            if replaced:
+                replace_current_prefix(self.text_widget, text)
+            else:
+                self.text_widget.insert(customtkinter.INSERT, text)
+            # Si reemplazamos el prefijo, el tag ghost cubre también lo que el
+            # usuario tecleó. Lo recordamos para restaurarlo en clear().
+            self._replaced_prefix = prefix if replaced else ""
+
             logger.info(f"Showing ghost text: '{text[:20]}...'")
             
             # Apply ghost tag
@@ -121,9 +133,20 @@ class GhostTextManager:
             
         logger.info("Clearing ghost text")
         try:
-            self.text_widget.delete("ghost.first", "ghost.last")
+            start = self.text_widget.index("ghost.first")
+            end = self.text_widget.index("ghost.last")
+            prefix = self._replaced_prefix
+            self.text_widget.tag_remove("ghost", start, end)
+            self.text_widget.delete(start, end)
+            if prefix:
+                self.text_widget.insert(start, prefix)
+                self.text_widget.tag_remove(
+                    "ghost", start, f"{start}+{len(prefix)}c"
+                )
+            self._replaced_prefix = ""
             self.active = False
         except tkinter.TclError:
+            self._replaced_prefix = ""
             self.active = False
 
     def accept(self):
@@ -135,6 +158,7 @@ class GhostTextManager:
         try:
             text = self.text_widget.get("ghost.first", "ghost.last")
             self.text_widget.tag_remove("ghost", "ghost.first", "ghost.last")
+            self._replaced_prefix = ""
             self.active = False
             
             # Move cursor to end

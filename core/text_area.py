@@ -1,9 +1,9 @@
 import customtkinter
 import tkinter
-import re
 import jedi
 from core.syntax_highlighter import SyntaxHighlighter
 from core.completion_popup import CompletionPopup
+from core.prefix_replacement import current_word_prefix, replace_current_prefix
 from core.async_highlighter import AsyncHighlighter
 from core.snippets import (
     GLOBAL_SCOPE,
@@ -358,13 +358,13 @@ class CodeEditor(customtkinter.CTkTextbox):
                     x = self.winfo_rootx() + bbox[0]
                     y = self.winfo_rooty() + bbox[1] + bbox[3]
                     
-                    # Create popup and show it
-                    # Note: We pass a simple insert callback. 
-                    # Advanced replacement logic could be added here if needed.
+                    # El callback reemplaza el prefijo si la sugerencia lo
+                    # incluye; si no, añade la continuación sin borrar lo
+                    # tecleado (T-099).
                     popup = AICompletionPopup(
-                        self.master, 
-                        self, 
-                        lambda txt: self.insert(customtkinter.INSERT, txt)
+                        self.master,
+                        self,
+                        self._accept_completion
                     )
                     popup.show(suggestions, x, y)
                 
@@ -383,13 +383,24 @@ class CodeEditor(customtkinter.CTkTextbox):
             pass  # Silently ignore errors
 
     def _current_word_prefix(self) -> str:
-        try:
-            line, col = map(int, self.index(customtkinter.INSERT).split('.'))
-            text_before = self.get(f"{line}.0", f"{line}.{col}")
-            match = re.search(r"[A-Za-z_]\w*$", text_before)
-            return match.group(0) if match else ""
-        except (ValueError, tkinter.TclError):
-            return ""
+        return current_word_prefix(self)
+
+    def _replace_current_prefix(self, text: str) -> None:
+        """Reemplaza el prefijo escrito por la sugerencia aceptada."""
+        replace_current_prefix(self, text)
+
+    def _accept_completion(self, text: str) -> None:
+        """Inserta una sugerencia respetando el contrato del motor de IA.
+
+        El motor devuelve texto para insertar *después* del cursor. Si la
+        sugerencia trae la palabra completa, se reemplaza el prefijo; si es
+        una continuación, se añade sin borrar lo tecleado (T-099).
+        """
+        prefix = self._current_word_prefix()
+        if prefix and text.startswith(prefix):
+            self._replace_current_prefix(text)
+        else:
+            self.insert(tkinter.INSERT, text)
 
     def show_snippet_completions(self, event=None):
         """Muestra el popup de snippets disponibles para el lenguaje activo."""
@@ -439,12 +450,7 @@ class CodeEditor(customtkinter.CTkTextbox):
     def _insert_snippet(self, snippet):
         try:
             line, col = map(int, self.index(customtkinter.INSERT).split('.'))
-            prefix = self._current_word_prefix()
-            insert_point = self.index(customtkinter.INSERT)
-            if prefix:
-                prefix_start = self.index(f"{insert_point}-{len(prefix)}c")
-                self.delete(prefix_start, insert_point)
-
+            replace_current_prefix(self, "")
             insert_point = self.index(customtkinter.INSERT)
             code = self.get("1.0", "end-1c")
             context = build_snippet_context(self.file_path, code, line)
