@@ -27,6 +27,24 @@ def test_default_catalog_contains_bundle_kinds(tmp_path):
     assert any(item.name == "sdd-agent" and item.kind == "agents" for item in catalog)
 
 
+def test_default_catalog_includes_express_methodology(tmp_path):
+    catalog = load_catalog(tmp_path)
+    names = {(item.kind, item.name) for item in catalog}
+    for name in (
+        "spec-driven-development", "workflow-enforcer", "task-coordinator",
+        "security-check", "project-initializer", "test-master",
+        "code-reviewer", "security-reviewer", "security-auditor",
+    ):
+        assert ("skills", name) in names
+    for name in ("verify", "deliver", "flujo", "manual"):
+        assert ("commands", name) in names
+    assert ("agents", "delivery-guard") in names
+    selected = select_skills(catalog, "planificar tests", limit=2)
+    assert {item.name for item in selected} <= {
+        "spec-driven-development", "workflow-enforcer"
+    }
+
+
 def test_workspace_override_wins(tmp_path):
     _workspace_skill(
         tmp_path,

@@ -13,6 +13,7 @@ NanoEditor integra una IA avanzada con capacidades agénticas que puede razonar 
 - [x] **AI Code Completion:** Sugerencias de código en línea tipo "Ghost Text" mientras escribes.
 - [x] **Interfaz de Supervisión (Human-in-the-Loop):** Popup visual de `[ Aprobar / Rechazar ]` para herramientas sensibles (`fs_write_file`, `replace_file_content`, `terminal_run`) protegiendo el código.
 - [x] **Toolbelt Avanzado:** Herramientas implementadas `grep_search` (búsqueda recursiva), `replace_file_content` (reemplazo preciso) y `list_dir` (exploración).
+- [x] **Bundle SDD sincronizado:** `.opencode/` incluye 9 skills, los comandos `plan/status/test/review/verify/deliver/flujo/manual` y los agentes `sdd-agent`/`delivery-guard`; se copia a `<workspace>/.nano/opencode/` y las ediciones del workspace tienen prioridad.
 
 ## 🛠️ Próximos Pasos (Pendiente)
 - [ ] **Auto-Bug Detection:** Escaneo en segundo plano para detectar errores potenciales con IA.

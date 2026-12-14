@@ -32,7 +32,7 @@ Editor de código moderno y ligero con interfaz estilo VS Code, integración com
 - **Autocompletado Ghost Text Pro**: Corregido error de duplicación de código mediante detección de solapamiento y prompts de continuación.
 - **Optimize Code 2.0**: Ahora devuelve el código completo optimizado con comentarios inline en lugar de simples sugerencias de texto.
 - **Multi-Model Support**: Selección dinámica de 13 modelos Gemini y compatibilidad con OpenAI, Anthropic, DeepSeek y Groq (vía LiteLLM).
-- **Metodología SDD para el agente**: bundle `.opencode/` de skills/comandos/agente, copiable y editable en `<workspace>/.nano/opencode/`.
+- **Metodología SDD para el agente**: bundle `.opencode/` copiable y editable en `<workspace>/.nano/opencode/`; incluye 9 skills (SDD, flujo, dependencias, seguridad, plantillas, tests, revisión), 8 comandos (`plan`, `status`, `test`, `review`, `verify`, `deliver`, `flujo`, `manual`) y 2 agentes (`sdd-agent`, `delivery-guard`), con verificación express por riesgo.
 - **Panel de Progreso Agéntico**: hitos por paso, barra de avance y trazas `<thinking>` en streaming en el Agent Panel.
 - **Visor de Artefactos**: `implementation_plan.md` y `walkthrough.md` en `.nano/artifacts/`, con apertura en el editor y refresco automático.
 - **Code Review automático**: tool `code_review` con fragmento mínimo, secretos redactados y aviso en el Agent Panel.
