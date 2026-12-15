@@ -28,6 +28,7 @@
 
 ## ✅ Última Acción
 
+- **Ola 1 completada (2026-12-14):** T-097/T-108/T-109 (`298a694`) cerradas con auto-indent, atajos de edición y menú contextual; las 9 tareas de la ola están implementadas, auditadas y commiteadas.
 - **Ola 1 (2026-12-14):** T-103 (`8728d47`), T-095/T-102/T-100 (`8ddff45`) completadas y auditadas; bundle SDD sincronizado, popup no bloqueante con filtrado estilo VS Code y keywords estáticos por lenguaje.
 - **Ola 1 en ejecución (2026-12-13):** T-099 completada (`62a77f8`): `_replace_current_prefix()` centralizado en Jedi/IA/snippets/ghost text, con auditoría de `delivery-guard` (LISTO tras corregir continuaciones IA y restauración del prefijo en ghost clear). T-094 completada (`a8d3d28`): tabla central `core/shortcuts.py`, `Ctrl+L` exclusivo de *Extraer variable*, IA remapeada a `Ctrl+Alt+L` y Shortcuts generado desde la tabla; auditoría LISTO.
 - **Decisión de paneles (2026-12-13):** se mantienen dos superficies diferenciadas: `IA Chat` (T-104 unifica sus pestañas y añade etiquetas/puente) y `Nano-Agent` (fuera del alcance; usa `AGENT_BACKEND` y puede ejecutar con OpenCode/ACP). T-104 actualizada en `.tasks/TASKS.md` y en sus artefactos de diseño/plan.

@@ -53,6 +53,18 @@ SHORTCUTS: tuple[Shortcut, ...] = (
     Shortcut("<Return>", "accept_completion_enter", "Aceptar sugerencia", "IA", "popup"),
     Shortcut("<Escape>", "close_popup", "Cerrar popup / limpiar placeholders", "IA", "popup"),
     Shortcut("<Control-Button-1>", "goto_definition_click", "Ir a definición (Ctrl+Clic)", "Navegación"),
+    Shortcut("<Control-d>", "duplicate_line", "Duplicar línea", "Edición", "editor"),
+    Shortcut("<Control-Shift-K>", "delete_line", "Eliminar línea", "Edición", "editor"),
+    Shortcut("<Alt-Up>", "move_line_up", "Mover línea arriba", "Edición", "editor"),
+    Shortcut("<Alt-Down>", "move_line_down", "Mover línea abajo", "Edición", "editor"),
+    Shortcut("<Control-Shift-Up>", "copy_line_up", "Copiar línea arriba", "Edición", "editor"),
+    Shortcut("<Control-Shift-Down>", "copy_line_down", "Copiar línea abajo", "Edición", "editor"),
+    Shortcut("<Control-Alt-Return>", "insert_line_below", "Insertar línea debajo", "Edición", "editor"),
+    Shortcut("<Control-Shift-Return>", "insert_line_above", "Insertar línea arriba", "Edición", "editor"),
+    Shortcut("<Control-slash>", "toggle_comment", "Comentar/descomentar línea", "Edición", "editor"),
+    Shortcut("<Shift-Tab>", "outdent", "Desindentar selección", "Edición", "editor"),
+    Shortcut("<Control-z>", "undo", "Deshacer", "Edición", "editor"),
+    Shortcut("<Control-y>", "redo", "Rehacer", "Edición", "editor"),
 )
 
 

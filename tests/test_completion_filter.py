@@ -95,8 +95,8 @@ def test_hidden_popup_does_not_capture_navigation(editor, monkeypatch):
     assert not popup.winfo_viewable()
     before = widget.get("1.0", "end-1c")
     event = SimpleNamespace(keysym="Return")
-    assert widget._on_completion_select(event) is None
-    assert widget.get("1.0", "end-1c") == before
+    assert widget._on_completion_select(event) == "break"
+    assert widget.get("1.0", "end-1c") == before + "\n"
 
 
 def test_filter_keeps_valid_index(editor, monkeypatch):

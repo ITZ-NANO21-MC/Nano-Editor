@@ -7,6 +7,7 @@ from core.syntax_highlighter import SyntaxHighlighter
 from core.completion_popup import CompletionPopup
 from core.prefix_replacement import current_word_prefix, replace_current_prefix
 from core.completion_provider import keyword_suggestions, merge_unique
+from core import text_edit_commands as edits
 from core.async_highlighter import AsyncHighlighter
 from core.snippets import (
     GLOBAL_SCOPE,
@@ -17,6 +18,7 @@ from core.snippets import (
 from ai.completion import completion_engine
 from ui.ai_completion_popup import AICompletionPopup
 from ui.snippet_popup import SnippetPopup
+from ui.editor_context_menu import EditorContextMenu
 from logger import logger
 
 
@@ -24,6 +26,10 @@ class CodeEditor(customtkinter.CTkTextbox):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
         self.configure(font=("monospace", 14))
+        try:
+            self._textbox.configure(tabs=32, undo=True)  # T-097/T-108: 4 columnas ≈ 32 px
+        except (AttributeError, tkinter.TclError):
+            pass
         self.line_numbers = None
         self.highlighter = SyntaxHighlighter(self)
         self.async_highlighter = AsyncHighlighter(delay_ms=300)
@@ -32,6 +38,19 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.bind("<Control-space>", lambda event: self.show_completions())
         self.bind("<Control-Shift-space>", lambda event: self.show_snippet_completions())
         self.bind("<Control-Alt-l>", lambda event: self.show_ai_completions())
+        # T-108: comandos de edición repetitivos
+        self.bind("<Control-d>", lambda event: self._edit_command("duplicate"))
+        self.bind("<Control-Shift-K>", lambda event: self._edit_command("delete_line"))
+        self.bind("<Alt-Up>", lambda event: self._edit_command("move_up"))
+        self.bind("<Alt-Down>", lambda event: self._edit_command("move_down"))
+        self.bind("<Control-Shift-Up>", lambda event: self._edit_command("copy_up"))
+        self.bind("<Control-Shift-Down>", lambda event: self._edit_command("copy_down"))
+        self.bind("<Control-Alt-Return>", lambda event: self._edit_command("insert_below"))
+        self.bind("<Control-Shift-Return>", lambda event: self._edit_command("insert_above"))
+        self.bind("<Control-slash>", lambda event: self._edit_command("comment"))
+        self.bind("<Shift-Tab>", lambda event: self._edit_command("outdent"))
+        self.bind("<Control-z>", lambda event: self._edit_command("undo"))
+        self.bind("<Control-y>", lambda event: self._edit_command("redo"))
         self.bind("<Up>", lambda event: self._on_completion_up(event))
         self.bind("<Down>", lambda event: self._on_completion_down(event))
         self.bind("<Return>", lambda event: self._on_completion_select(event))
@@ -39,6 +58,7 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.bind("<Escape>", self._on_completion_hide)
         self.bind("<KeyPress>", self._on_key_press_ghost_clear)
         self.bind("<Button-1>", self._on_click_ghost_clear)
+        self.bind("<Button-3>", self._show_context_menu)
         
         # Vincular eventos de scroll del mouse y configuración
         self.bind("<MouseWheel>", self._on_mousewheel)
@@ -58,6 +78,7 @@ class CodeEditor(customtkinter.CTkTextbox):
         self._completion_poll_after = None
         self._completion_payload = None
         self.snippet_popup = None
+        self.context_menu = None
         self.snippet_manager = SnippetManager()
         self.snippet_manager.load_builtin()
         self._snippet_tags: list[str] = []
@@ -202,6 +223,79 @@ class CodeEditor(customtkinter.CTkTextbox):
         if self.ghost_manager.active:
             self.ghost_manager.accept()
             return "break"
+
+        # T-097: sin popup activo, Enter auto-indenta y Tab inserta 4 espacios.
+        if event.keysym == "Return":
+            return self._auto_indent_newline()
+        if event.keysym == "Tab":
+            try:
+                if self.tag_ranges("sel"):
+                    edits.indent_selection(self)
+                else:
+                    self.insert(tkinter.INSERT, "    ")
+            except tkinter.TclError:
+                pass
+            return "break"
+
+    def _auto_indent_newline(self) -> str:
+        """Insertar salto de línea conservando (o aumentando) la indentación."""
+        try:
+            if self.tag_ranges("sel"):
+                self.delete("sel.first", "sel.last")
+            line, _col = map(int, self.index(tkinter.INSERT).split("."))
+            text = self.get(f"{line}.0", f"{line}.end")
+            leading = text[: len(text) - len(text.lstrip(" \t"))]
+            indent = leading.replace("\t", "    ")
+            if text.rstrip().endswith(":"):
+                indent += "    "
+            self.insert(tkinter.INSERT, "\n" + indent)
+        except (ValueError, tkinter.TclError):
+            return "break"
+        return "break"
+
+    def _edit_command(self, name: str) -> str:
+        """Ejecuta un comando de edición de T-108."""
+        try:
+            if name == "undo":
+                self._textbox.edit_undo()
+            elif name == "redo":
+                self._textbox.edit_redo()
+            elif name == "duplicate":
+                edits.duplicate_line(self)
+            elif name == "delete_line":
+                edits.delete_line(self)
+            elif name == "move_up":
+                edits.move_line(self, -1)
+            elif name == "move_down":
+                edits.move_line(self, 1)
+            elif name == "copy_up":
+                edits.copy_line(self, -1)
+            elif name == "copy_down":
+                edits.copy_line(self, 1)
+            elif name == "insert_below":
+                edits.insert_line(self)
+            elif name == "insert_above":
+                edits.insert_line(self, above=True)
+            elif name == "comment":
+                from core.snippets import language_from_path
+                edits.toggle_comment(self, language_from_path(self.file_path) or "python")
+            elif name == "outdent":
+                edits.indent_selection(self, outdent=True)
+        except (tkinter.TclError, ValueError, AttributeError):
+            pass
+        return "break"
+
+    def _show_context_menu(self, event):
+        try:
+            # El menú actúa sobre la línea señalada, no sobre el cursor anterior.
+            self._textbox.mark_set(tkinter.INSERT, f"@{event.x},{event.y}")
+            if self.context_menu:
+                self.context_menu.destroy()
+            self.context_menu = EditorContextMenu(self)
+            self.context_menu.show(event.x_root, event.y_root)
+        except Exception:
+            pass
+        return "break"
 
     def _on_completion_hide(self, event):
         # Invalidar también si el worker de Jedi sigue en vuelo (aún no hay popup).
