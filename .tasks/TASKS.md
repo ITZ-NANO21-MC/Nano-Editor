@@ -139,15 +139,15 @@
 | T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ⬜ Pendiente | T-096 | T-098 | space-bunny |
 | T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ⬜ Pendiente | T-091 | T-096 | deepseek-v4.1-flash |
 | T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ✅ Hecho | T-099 | T-103 | deepseek-v4.1-flash · 2026-12-13 · a8d3d28 |
-| T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ⬜ Pendiente | T-103 | T-102 | deepseek-v4.1-flash |
+| T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ✅ Hecho | T-103 | T-102 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
 | T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ⬜ Pendiente | T-093 | T-092 | space-bunny |
 | T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ⬜ Pendiente | T-100 | T-108 | deepseek-v4.1-flash |
 | T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | T-092 | T-076 | deepseek-v4.1-flash |
 | T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ✅ Hecho | - | T-094 | deepseek-v4.1-flash · 2026-12-13 · 62a77f8 |
-| T-102 | Autocompletado estilo VS Code: mantener el popup abierto mientras se escribe y re-filtrar sugerencias en vez de cerrarlo | IA | ⬜ Pendiente | T-095 | T-100 | deepseek-v4.1-flash |
-| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ⬜ Pendiente | T-102 | T-097 | deepseek-v4.1-flash |
+| T-102 | Autocompletado estilo VS Code: mantener el popup abierto mientras se escribe y re-filtrar sugerencias en vez de cerrarlo | IA | ✅ Hecho | T-095 | T-100 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
+| T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ✅ Hecho | T-102 | T-097 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
 | T-101 | Adaptador LSP opcional por lenguaje (JSON-RPC stdio, activable en Settings, arranque bajo demanda) | IA | ⬜ Pendiente | T-107, T-100 | T-046 | nemotron-3-ultra |
-| T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ✅ Hecho | T-094 | T-095 | deepseek-v4.1-flash · 2026-12-14 · c7797c0 |
+| T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ✅ Hecho | T-094 | T-095 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
 | T-104 | Unificar solo las dos pestañas de `AISessionPanel` en una vista "IA Chat" con selector de backend, renombrar etiquetas "Gemini" engañosas y añadir etiquetas/puente con el Nano-Agent («Delegar al agente» / «Ver en chat»); `AgentPanel` queda fuera del alcance | IA | ⬜ Pendiente | T-075, T-094 | T-106 | space-bunny |
 | T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-106, T-098, T-103, T-104 | T-087 | deepseek-v4.1-flash |
 | T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-104, T-075 | T-105 | deepseek-v4.1-flash |

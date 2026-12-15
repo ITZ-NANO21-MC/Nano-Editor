@@ -12,7 +12,8 @@ class SnippetPopup(ctk.CTkToplevel):
                  on_cancel: Optional[Callable[[], None]] = None, **kwargs):
         super().__init__(master, **kwargs)
         self.text_widget = text_widget
-        self.snippets = snippets
+        self.snippets = list(snippets)
+        self._all_snippets = list(snippets)
         self.on_select = on_select
         self.on_cancel = on_cancel
         self.overrideredirect(True)
@@ -61,8 +62,10 @@ class SnippetPopup(ctk.CTkToplevel):
         y = self.text_widget.winfo_rooty() + bbox[1] + bbox[3]
         self.geometry(f"+{x}+{y}")
         self.deiconify()
-        self.listbox.selection_set(0)
-        self.listbox.focus_set()
+        if not self.listbox.curselection():
+            self.listbox.selection_set(0)
+        # El foco permanece en el editor: CodeEditor gestiona Up/Down/Enter/
+        # Tab/Escape y las teclas imprimibles deben seguir escribiendo.
 
     def hide(self) -> None:
         self.withdraw()
@@ -82,6 +85,26 @@ class SnippetPopup(ctk.CTkToplevel):
     def _on_move(self, direction: int):
         self.move_selection(direction)
         return "break"
+
+    def filter(self, prefix: str) -> bool:
+        """Re-filtrar snippets mientras se escribe (estilo VS Code)."""
+        prefix = prefix.lower()
+        selected = self.listbox.curselection()
+        current = selected[0] if selected else None
+        self.snippets = [
+            snippet for snippet in self._all_snippets
+            if snippet.prefix.lower().startswith(prefix)
+        ]
+        self.listbox.delete(0, "end")
+        for snippet in self.snippets:
+            label = snippet.prefix
+            if snippet.description:
+                label = f"{label}  -  {snippet.description}"
+            self.listbox.insert("end", label)
+        if self.snippets:
+            index = current if current is not None and current < len(self.snippets) else 0
+            self.listbox.selection_set(index)
+        return bool(self.snippets)
 
     def move_selection(self, direction: int) -> None:
         size = self.listbox.size()

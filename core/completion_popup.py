@@ -8,7 +8,8 @@ class CompletionPopup(customtkinter.CTkToplevel):
     def __init__(self, master, text_widget, completions, **kwargs):
         super().__init__(master, **kwargs)
         self.text_widget = text_widget
-        self.completions = completions
+        self.completions = list(completions)
+        self._all_completions = list(completions)
         self.overrideredirect(True)  # Remove window decorations
 
         # Use hardcoded, generally acceptable colors for compatibility
@@ -25,6 +26,9 @@ class CompletionPopup(customtkinter.CTkToplevel):
                                        highlightthickness=0,
                                        borderwidth=0)
         self.listbox.pack(fill="both", expand=True)
+        self.listbox.bind("<Escape>", self._on_escape)
+        self.listbox.bind("<Tab>", self._on_confirm_key)
+        self.listbox.bind("<Return>", self._on_confirm_key)
 
         for comp in self.completions:
             self.listbox.insert("end", comp.name)
@@ -46,11 +50,31 @@ class CompletionPopup(customtkinter.CTkToplevel):
 
         self.geometry(f"+{x}+{y}")
         self.deiconify()  # Show the window
-        self.listbox.selection_set(0)  # Select first item
+        if not self.listbox.curselection():
+            self.listbox.selection_set(0)  # Select first item
+        # El foco se mantiene en el editor: las teclas imprimibles deben seguir
+        # escribiendo en él y sus bindings Esc/Tab/Return gestionan el popup.
 
     def hide(self):
         """Hide the popup window."""
         self.withdraw()
+
+    def _clear_owner(self) -> None:
+        if getattr(self.text_widget, "completion_popup", None) is self:
+            self.text_widget.completion_popup = None
+
+    def _on_escape(self, event=None):
+        """Cerrar el popup sin insertar y devolver el foco al editor."""
+        self.hide()
+        self._clear_owner()
+        self.text_widget.focus_set()
+        return "break"
+
+    def _on_confirm_key(self, event=None):
+        """Aceptar la sugerencia desde el propio popup."""
+        self.confirm_selection()
+        self._clear_owner()
+        return "break"
 
     def confirm_selection(self):
         """Confirm the current selection and insert it into the text widget."""
@@ -72,6 +96,23 @@ class CompletionPopup(customtkinter.CTkToplevel):
         finally:
             self.hide()
             self.text_widget.focus_set()
+
+    def filter(self, prefix: str) -> bool:
+        """Re-filtrar sugerencias mientras se escribe (estilo VS Code)."""
+        prefix = prefix.lower()
+        selected = self.listbox.curselection()
+        current = selected[0] if selected else None
+        self.completions = [
+            comp for comp in self._all_completions
+            if str(getattr(comp, "name", "")).lower().startswith(prefix)
+        ]
+        self.listbox.delete(0, "end")
+        for comp in self.completions:
+            self.listbox.insert("end", comp.name)
+        if self.completions:
+            index = current if current is not None and current < len(self.completions) else 0
+            self.listbox.selection_set(index)
+        return bool(self.completions)
 
     def move_selection(self, direction: int):
         """Move listbox selection up (-1) or down (1)."""

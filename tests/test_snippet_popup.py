@@ -148,7 +148,8 @@ def test_enter_on_popup_listbox_inserts_snippet(editor_env):
     root.update()
     popup = editor.snippet_popup
     _select_prefix(popup, "for")
-    popup.listbox.event_generate("<Return>")
+    editor._textbox.focus_force()
+    editor._textbox.event_generate("<Return>", when="now", keysym="Return")
     root.update()
     assert editor.get("1.0", "end-1c").startswith("for item in items:")
     assert editor.snippet_popup is None
@@ -161,8 +162,8 @@ def test_escape_on_popup_listbox_closes_without_inserting(editor_env):
     editor.show_snippet_completions()
     root.update()
     popup = editor.snippet_popup
-    assert root.focus_get() is popup.listbox
-    popup.listbox.event_generate("<Escape>")
+    editor._textbox.focus_force()
+    editor._textbox.event_generate("<Escape>", when="now", keysym="Escape")
     root.update()
     assert editor.snippet_popup is None
     assert editor.get("1.0", "end-1c") == "fo"
@@ -177,7 +178,8 @@ def test_arrow_keys_move_selection_without_editing(editor_env):
     root.update()
     popup = editor.snippet_popup
     before = popup.listbox.curselection()[0]
-    popup.listbox.event_generate("<Down>")
+    editor._textbox.focus_force()
+    editor._textbox.event_generate("<Down>", when="now", keysym="Down")
     root.update()
     assert popup.listbox.curselection()[0] != before
     assert editor.get("1.0", "end-1c") == "fo"

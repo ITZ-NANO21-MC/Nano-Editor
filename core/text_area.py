@@ -1,9 +1,12 @@
+import threading
+
 import customtkinter
 import tkinter
 import jedi
 from core.syntax_highlighter import SyntaxHighlighter
 from core.completion_popup import CompletionPopup
 from core.prefix_replacement import current_word_prefix, replace_current_prefix
+from core.completion_provider import keyword_suggestions, merge_unique
 from core.async_highlighter import AsyncHighlighter
 from core.snippets import (
     GLOBAL_SCOPE,
@@ -51,6 +54,9 @@ class CodeEditor(customtkinter.CTkTextbox):
         
         self.file_path = None
         self.completion_popup = None
+        self._completion_generation = 0
+        self._completion_poll_after = None
+        self._completion_payload = None
         self.snippet_popup = None
         self.snippet_manager = SnippetManager()
         self.snippet_manager.load_builtin()
@@ -157,23 +163,23 @@ class CodeEditor(customtkinter.CTkTextbox):
 
 
     def _on_completion_up(self, event):
-        if self.snippet_popup:
+        if self.snippet_popup and self.snippet_popup.winfo_viewable():
             self.snippet_popup.move_selection(-1)
             return "break"
-        if self.completion_popup:
+        if self.completion_popup and self.completion_popup.winfo_viewable():
             self.completion_popup.move_selection(-1)
             return "break"
 
     def _on_completion_down(self, event):
-        if self.snippet_popup:
+        if self.snippet_popup and self.snippet_popup.winfo_viewable():
             self.snippet_popup.move_selection(1)
             return "break"
-        if self.completion_popup:
+        if self.completion_popup and self.completion_popup.winfo_viewable():
             self.completion_popup.move_selection(1)
             return "break"
 
     def _on_completion_select(self, event):
-        if self.snippet_popup:
+        if self.snippet_popup and self.snippet_popup.winfo_viewable():
             snippet = self.snippet_popup.confirm_selection()
             self.snippet_popup = None
             if snippet is not None:
@@ -181,7 +187,7 @@ class CodeEditor(customtkinter.CTkTextbox):
             self.focus_set()
             return "break"
 
-        if self.completion_popup:
+        if self.completion_popup and self.completion_popup.winfo_viewable():
             self.completion_popup.confirm_selection()
             self.completion_popup = None
             return "break"
@@ -198,6 +204,8 @@ class CodeEditor(customtkinter.CTkTextbox):
             return "break"
 
     def _on_completion_hide(self, event):
+        # Invalidar también si el worker de Jedi sigue en vuelo (aún no hay popup).
+        self._invalidate_completions()
         if self.snippet_popup:
             self.snippet_popup.hide()
             self.snippet_popup = None
@@ -240,12 +248,24 @@ class CodeEditor(customtkinter.CTkTextbox):
             # Hide popup on most keys, but not navigation/selection keys
             navigation_keys = ("Up", "Down", "Return", "Tab", "Escape",
                                "Control_L", "Control_R", "Shift_L", "Shift_R", "Alt_L", "Alt_R")
-            if self.snippet_popup and event.keysym not in navigation_keys:
-                self.snippet_popup.hide()
-                self.snippet_popup = None
-            if self.completion_popup and event.keysym not in navigation_keys:
-                self.completion_popup.hide()
-                self.completion_popup = None
+            if event.keysym not in navigation_keys and self._completion_poll_after:
+                # El usuario escribió mientras Jedi calculaba: descartar ese resultado.
+                self._invalidate_completions()
+            if event.keysym not in navigation_keys:
+                # VS Code style: mantener el popup abierto y re-filtrar (T-102).
+                # Con prefijo vacío (espacio/puntuación) no se reabre un popup
+                # oculto con resultados obsoletos.
+                prefix = self._current_word_prefix()
+                if self.snippet_popup:
+                    if prefix and self.snippet_popup.filter(prefix.lower()):
+                        self.snippet_popup.show()
+                    else:
+                        self.snippet_popup.hide()
+                if self.completion_popup:
+                    if prefix and self.completion_popup.filter(prefix):
+                        self.completion_popup.show()
+                    else:
+                        self.completion_popup.hide()
 
             # Ghost Text Logic: Clear on typing, start timer
             if self.ghost_manager.active and event.char and event.keysym not in ("Return", "Tab", "Escape"):
@@ -253,7 +273,9 @@ class CodeEditor(customtkinter.CTkTextbox):
             
             self.ghost_manager.cancel_timer()
             
-            if (not self.completion_popup and not self.snippet_popup and not self._snippet_tags
+            if (not (self.completion_popup and self.completion_popup.winfo_viewable())
+                    and not (self.snippet_popup and self.snippet_popup.winfo_viewable())
+                    and not self._snippet_tags
                     and event.keysym not in ("Up", "Down", "Left", "Right", "Return", "Escape", "Tab", "Control_L", "Control_R")):
                 # Wait 1.5s before requesting ghost text
                 self.ghost_manager.schedule_request()
@@ -315,28 +337,73 @@ class CodeEditor(customtkinter.CTkTextbox):
         
         self.after(0, lambda: self.highlighter.apply_tokens(tokens, on_done))
 
+    def _invalidate_completions(self) -> None:
+        """Descartar cualquier petición de Jedi en vuelo."""
+        self._completion_generation += 1
+        self._completion_payload = None
+        if self._completion_poll_after:
+            try:
+                self.after_cancel(self._completion_poll_after)
+            except Exception:
+                pass
+            self._completion_poll_after = None
+
     def show_completions(self, event=None):
-        """Get and show completions from Jedi."""
+        """Calcular completions de Jedi en segundo plano (T-095)."""
         try:
             if self.completion_popup:
                 self.completion_popup.hide()
                 self.completion_popup = None
 
+            self._invalidate_completions()
+            generation = self._completion_generation
+
             code = self.get("1.0", "end-1c")
             cursor_pos = self.index(customtkinter.INSERT)
             line, col = map(int, cursor_pos.split('.'))
+            prefix = current_word_prefix(self)
+            language = language_from_path(self.file_path) or "python"
 
-            script = jedi.Script(code, path=self.file_path or "temp.py")
-            completions = script.complete(line=line, column=col)
+            self._completion_payload = None
 
-            if completions:
+            def worker():
+                try:
+                    script = jedi.Script(code, path=self.file_path or "temp.py")
+                    result = list(script.complete(line=line, column=col))
+                except Exception:
+                    result = []
+                # T-100: añadir keywords del lenguaje (Jedi solo cubre Python).
+                result = merge_unique(result, keyword_suggestions(language, prefix))
+                # Publicación atómica: un único objeto con su generación.
+                # El sondeo comprueba la generación antes de usarlo.
+                if generation == self._completion_generation:
+                    self._completion_payload = (generation, result)
+
+            threading.Thread(target=worker, daemon=True).start()
+            self._poll_completions(generation)
+        except (tkinter.TclError, ValueError, AttributeError):
+            pass
+        except Exception:
+            pass
+
+    def _poll_completions(self, generation: int) -> None:
+        """Sondear el resultado del hilo desde el hilo de la UI."""
+        if generation != self._completion_generation:
+            return
+        payload = getattr(self, "_completion_payload", None)
+        if payload is None or payload[0] != generation:
+            self._completion_poll_after = self.after(
+                20, lambda: self._poll_completions(generation)
+            )
+            return
+        self._completion_poll_after = None
+        completions = payload[1] or []
+        try:
+            if completions and not self.completion_popup:
                 self.completion_popup = CompletionPopup(self.master, self, completions)
                 self.completion_popup.show()
-
-        except (tkinter.TclError, ValueError, AttributeError):
-            pass # Silently fail
-        except Exception:
-            pass # Silently fail on other errors
+        except (tkinter.TclError, AttributeError):
+            pass
 
     def show_ai_completions(self, event=None):
         """Request AI completions and display them in a popup."""
