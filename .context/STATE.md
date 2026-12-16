@@ -5,7 +5,7 @@
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **109 tareas = 99 numeradas + 10 humanas**; de las numeradas, **71 hechas, 2 descartadas (T-019, T-040) y 26 pendientes (T-046, T-075, T-076, T-087…T-109)**.
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **114 tareas = 104 numeradas + 10 humanas**; de las numeradas, **81 hechas, 2 descartadas (T-019, T-040) y 21 pendientes (T-046, T-075, T-076, T-087…T-098, T-101, T-104…T-107)**.
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
 - **Siguiente bloque (secuencial desbloqueante, reordenado 2026-12-13):** T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075 → T-104 → T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
@@ -28,6 +28,7 @@
 
 ## ✅ Última Acción
 
+- **Correcciones UX (2026-12-15):** T-110 (popups Jedi/snippets mutuamente excluyentes), T-111 (scroll paginado del menú contextual), T-112 (cierre del menú con clic/Esc), T-113 (comandos de edición en `Selection`) y T-114 (esquema JSON de snippets). 13 tests nuevos en verde; auditadas y commiteadas en `db0fd03`.
 - **Ola 1 completada (2026-12-14):** T-097/T-108/T-109 (`298a694`) cerradas con auto-indent, atajos de edición y menú contextual; las 9 tareas de la ola están implementadas, auditadas y commiteadas.
 - **Ola 1 (2026-12-14):** T-103 (`8728d47`), T-095/T-102/T-100 (`8ddff45`) completadas y auditadas; bundle SDD sincronizado, popup no bloqueante con filtrado estilo VS Code y keywords estáticos por lenguaje.
 - **Ola 1 en ejecución (2026-12-13):** T-099 completada (`62a77f8`): `_replace_current_prefix()` centralizado en Jedi/IA/snippets/ghost text, con auditoría de `delivery-guard` (LISTO tras corregir continuaciones IA y restauración del prefijo en ghost clear). T-094 completada (`a8d3d28`): tabla central `core/shortcuts.py`, `Ctrl+L` exclusivo de *Extraer variable*, IA remapeada a `Ctrl+Alt+L` y Shortcuts generado desde la tabla; auditoría LISTO.

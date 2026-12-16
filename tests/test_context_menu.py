@@ -14,13 +14,9 @@ def test_menu_has_standard_entries():
     root.withdraw()
     widget = tk.Text(root)
     menu = EditorContextMenu(widget)
-    labels = [
-        menu.menu.entrycget(i, "label")
-        for i in range(menu.menu.index("end") + 1)
-        if menu.menu.type(i) != "separator"
-    ]
-    assert {"Deshacer", "Rehacer", "Cortar", "Copiar", "Pegar", "Seleccionar todo"} <= set(labels)
-    assert {"Duplicar línea", "Eliminar línea", "Comentar / descomentar"} <= set(labels)
+    labels = set(menu.all_labels())
+    assert {"Deshacer", "Rehacer", "Cortar", "Copiar", "Pegar", "Seleccionar todo"} <= labels
+    assert {"Duplicar línea", "Eliminar línea", "Comentar / descomentar"} <= labels
     assert "Explicar selección" in labels
     menu.destroy()
     root.destroy()
@@ -43,11 +39,9 @@ def test_menu_entries_call_app_callbacks():
     root.ai_explain_code = lambda: calls.append("explain")
 
     menu = EditorContextMenu(widget)
-    for i in range(menu.menu.index("end") + 1):
-        if menu.menu.type(i) != "separator":
-            label = menu.menu.entrycget(i, "label")
-            if label.startswith("Ir a definición") or label.startswith("Explicar"):
-                menu.menu.invoke(i)
+    for label, command in menu.all_commands():
+        if label.startswith("Ir a definición") or label.startswith("Explicar"):
+            command()
     assert calls == ["goto", "explain"]
     menu.destroy()
     root.destroy()
@@ -60,7 +54,7 @@ def test_right_click_opens_menu(monkeypatch):
     calls = []
 
     class FakeMenu:
-        def __init__(self, editor):
+        def __init__(self, editor, page=0, on_repage=None):
             calls.append("init")
 
         def show(self, x, y):

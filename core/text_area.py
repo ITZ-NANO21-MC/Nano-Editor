@@ -279,25 +279,51 @@ class CodeEditor(customtkinter.CTkTextbox):
             elif name == "comment":
                 from core.snippets import language_from_path
                 edits.toggle_comment(self, language_from_path(self.file_path) or "python")
+            elif name == "indent":
+                edits.indent_selection(self, outdent=False)
             elif name == "outdent":
                 edits.indent_selection(self, outdent=True)
         except (tkinter.TclError, ValueError, AttributeError):
             pass
         return "break"
 
-    def _show_context_menu(self, event):
+    def _hide_context_menu(self) -> None:
+        """Ocultar y soltar el menú contextual activo (T-112)."""
+        menu = self.context_menu
+        self.context_menu = None
+        if menu is not None:
+            menu.destroy()
+
+    def _show_context_menu(self, event, page: int = 0):
         try:
             # El menú actúa sobre la línea señalada, no sobre el cursor anterior.
             self._textbox.mark_set(tkinter.INSERT, f"@{event.x},{event.y}")
-            if self.context_menu:
-                self.context_menu.destroy()
-            self.context_menu = EditorContextMenu(self)
+            # T-112: cerrar el menú anterior antes de abrir otro.
+            self._hide_context_menu()
+            self.context_menu = EditorContextMenu(
+                self, page=page, on_repage=self._repage_context_menu,
+            )
             self.context_menu.show(event.x_root, event.y_root)
         except Exception:
             pass
         return "break"
 
+    def _repage_context_menu(self, x: int, y: int, page: int) -> None:
+        """Reabrir el menú contextual en otra página (T-111/T-112)."""
+        try:
+            self._hide_context_menu()
+            self.context_menu = EditorContextMenu(
+                self, page=page, on_repage=self._repage_context_menu,
+            )
+            self.context_menu.show(x, y)
+        except Exception:
+            pass
+
     def _on_completion_hide(self, event):
+        # T-112: Esc cierra primero el menú contextual.
+        if self.context_menu:
+            self._hide_context_menu()
+            return "break"
         # Invalidar también si el worker de Jedi sigue en vuelo (aún no hay popup).
         self._invalidate_completions()
         if self.snippet_popup:
@@ -332,7 +358,9 @@ class CodeEditor(customtkinter.CTkTextbox):
         # Don't return "break" - let the character be inserted
 
     def _on_click_ghost_clear(self, event):
-        """Clear ghost text when user clicks somewhere else."""
+        """Clear ghost text and dismiss the context menu on a left click."""
+        if self.context_menu:
+            self._hide_context_menu()
         if self.ghost_manager.active:
             self.ghost_manager.clear()
         # Don't return "break" - let the click proceed normally
@@ -377,7 +405,8 @@ class CodeEditor(customtkinter.CTkTextbox):
             # Trigger completions automatically
             if event.keysym == 'period':
                 self.show_completions()
-            elif event.keysym == 'space' and event.state & 0x4: # Ctrl+Space
+            elif (event.keysym == 'space' and event.state & 0x4
+                    and not event.state & 0x1):  # Ctrl+Space, no Ctrl+Shift+Space (T-110)
                 self.show_completions()
         except Exception:
             pass
@@ -448,6 +477,10 @@ class CodeEditor(customtkinter.CTkTextbox):
             if self.completion_popup:
                 self.completion_popup.hide()
                 self.completion_popup = None
+            # T-110: los dos popups son mutuamente excluyentes.
+            if self.snippet_popup:
+                self.snippet_popup.hide()
+                self.snippet_popup = None
 
             self._invalidate_completions()
             generation = self._completion_generation
@@ -493,7 +526,9 @@ class CodeEditor(customtkinter.CTkTextbox):
         self._completion_poll_after = None
         completions = payload[1] or []
         try:
-            if completions and not self.completion_popup:
+            # T-110: un resultado en vuelo no debe aparecer sobre los snippets.
+            if (completions and not self.completion_popup
+                    and not (self.snippet_popup and self.snippet_popup.winfo_viewable())):
                 self.completion_popup = CompletionPopup(self.master, self, completions)
                 self.completion_popup.show()
         except (tkinter.TclError, AttributeError):
@@ -572,6 +607,9 @@ class CodeEditor(customtkinter.CTkTextbox):
             if self.completion_popup:
                 self.completion_popup.hide()
                 self.completion_popup = None
+            # T-110: descartar cualquier cómputo de Jedi en vuelo para que no
+            # publique su popup después de abrir este.
+            self._invalidate_completions()
 
             prefix = self._current_word_prefix().lower()
             language = language_from_path(self.file_path) or "python"

@@ -154,3 +154,8 @@
 | T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-090, T-106 | T-101 | nemotron-3-ultra |
 | T-108 | Comandos de edición estilo VS Code (undo/redo, duplicar/eliminar/mover línea, comentar, insertar línea, indentar) registrados en la tabla central de atajos | IA | ✅ Hecho | T-097, T-094 | T-109 | deepseek-v4.1-flash · 2026-12-14 · 298a694 |
 | T-109 | Menú contextual del editor con clic derecho: edición, refactorización, autocompletado y acciones IA reutilizando los mismos callbacks | IA | ✅ Hecho | T-108 | T-091 | space-bunny · 2026-12-14 · 298a694 |
+| T-110 | Evitar la superposición del popup de Jedi sobre el de snippets al pulsar Ctrl+Shift+Space (exclusión mutua y descarte de resultados en vuelo) | IA | ✅ Hecho | T-095, T-025 | T-111 | deepseek-v4.1-flash · 2026-12-15 · db0fd03 |
+| T-111 | Navegación paginada (scroll) en el menú contextual largo del editor, con rueda del ratón y entradas Anterior/Siguiente | IA | ✅ Hecho | T-110, T-109 | T-112 | space-bunny · 2026-12-15 · db0fd03 |
+| T-112 | Ocultar el menú contextual con clic izquierdo, clic derecho posterior, Esc y clics en otras zonas de la GUI | IA | ✅ Hecho | T-111 | T-113 | space-bunny · 2026-12-15 · db0fd03 |
+| T-113 | Comandos de edición (deshacer/rehacer/duplicar/eliminar/mover/insertar/comentar/indentar) en el menú Selection de la barra superior | IA | ✅ Hecho | T-108, T-109 | - | deepseek-v4.1-flash · 2026-12-15 · db0fd03 |
+| T-114 | Documentar el esquema JSON de la biblioteca de snippets y los lenguajes integrados | IA | ✅ Hecho | T-100 | - | deepseek-v4.1-flash · 2026-12-15 · db0fd03 |

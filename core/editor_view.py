@@ -967,6 +967,17 @@ class App(ctk.CTk, AIHandler, FileHandler):
         except Exception:
             return False
 
+    def edit_command(self, name: str):
+        """Ejecutar un comando de edición (T-108) sobre el editor activo."""
+        try:
+            editor = self.tab_manager.text_area
+            callback = getattr(editor, "_edit_command", None)
+            if callback:
+                callback(name)
+        except Exception as exc:
+            logger.error(f"Error executing edit command '{name}': {exc}")
+        return "break"
+
     def select_all(self, event=None):
         """Select all text in the current editor."""
         try:
