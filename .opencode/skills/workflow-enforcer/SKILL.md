@@ -123,4 +123,21 @@ Esta skill **no reemplaza** a `security-check` ni a `task-coordinator`. Trabajan
 - `delivery-guard` → revisión independiente de solo lectura del diff.
 - `/verify` → compuerta única con veredicto ✅/❌.
 - `/deliver` → dossier de 7 líneas por tarea.
+- `/ahorro` → reglas de ahorro de tokens antes de iniciar una ola.
 - `workflow-enforcer` → garantiza que se sigan todos los pasos y el Definition of Done.
+
+## 💰 Regla 7 — Ahorro de tokens (planes gratuitos)
+
+El contexto fijo se reenvía en **cada petición**: la compactación no puede reducirlo. Por tanto:
+
+- **Salida corta por defecto:** dossier de 7 líneas, `/verify` máximo 10 líneas, `/flujo` una línea final. Nunca pegar diffs completos salvo riesgo ALTO.
+- **`/btw` para dudas:** la respuesta usa el contexto pero no se añade al historial.
+- **Una tarea a la vez:** terminar (tests + commit) antes de iniciar la siguiente de la cadena.
+- **Suite completa solo al cierre de ola:** por tarea, tests dirigidos. Ante un fallo flaky conocido, rerunlear solo ese test.
+- **`delivery-guard` una ronda:** darle los archivos y escenarios concretos; recibir solo hallazgos accionables; corregir todos juntos y re-auditar una vez. Omitirlo en documentación/etiquetas/renombrados.
+- **Commits agrupados** por cambio coherente, no por micro-tarea.
+- **`STATE.md` podado:** máximo 8 entradas en «Última Acción»; el resto a `Docs/archive/state-history.md`.
+- **Combina herramientas** con `execute` (Code Mode) y acota salidas de terminal (`tail`, `-q`, `--stat`, `background: true`).
+- **Sesión estable por ola:** no cambiar de modelo a mitad; si hay pausa larga, `/new` con traspaso breve desde `STATE.md`.
+
+No aplica a riesgo ALTO: interrumpir al humano y dar el detalle completo.

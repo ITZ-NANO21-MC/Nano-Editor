@@ -40,6 +40,7 @@ Basado en la información recopilada, genera los siguientes archivos **listos pa
 - Última acción: "Ninguna".
 - Siguiente acción: primer módulo.
 - Sin bloqueos.
+- **Regla de poda:** «Última Acción» conserva solo las 8 entradas más recientes; el resto se archiva en `Docs/archive/state-history.md` y se referencia desde el STATE. Este archivo se reenvía en cada petición, así que crece el coste de forma permanente si no se poda.
 
 #### 📄 DECISIONS.md
 - Formato ADR (Architecture Decision Record) vacío con un ejemplo.

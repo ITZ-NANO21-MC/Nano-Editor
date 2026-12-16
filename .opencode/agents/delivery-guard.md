@@ -48,3 +48,10 @@ Veredicto: LISTO | CORREGIR
 ```
 
 5. No apruebes nada, no edites archivos, no commitees y no ejecutes comandos que modifiquen el repositorio. Si no puedes ver el diff, dilo y devuelve `Veredicto: CORREGIR` con el motivo.
+
+## Ahorro de tokens
+
+- Si el prompt indica archivos y escenarios concretos, **limita la revisión a esos archivos**; no re-leas el repositorio completo.
+- Devuelve **solo** el formato anterior: nada de resúmenes del diff, contexto general ni explicaciones largas.
+- Agrupa los hallazgos en una única lista, con la corrección concreta en la misma línea. Marca como BAJO los problemas cosméticos o de cobertura que no bloquean, en vez de abrir rondas adicionales.
+- No pidas ejecutar tests ni corrijas tú el código: eso lo hace el agente que te invocó.

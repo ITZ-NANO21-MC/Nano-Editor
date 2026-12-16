@@ -24,6 +24,13 @@ Rollback: git revert <sha>
 
 6. No improvisar cifras: si no se pudo ejecutar una suite, escribir literalmente `no ejecutada: <motivo>`.
 
+## Ahorro de tokens en la revisión
+
+- Para cambios de **documentación, etiquetas o renombrados**, omitir `delivery-guard` y usar solo `security-check` + `git diff --check`; el dossier indica `revisión: omitida (riesgo BAJO)`.
+- Para cambios con lógica, pasar al `delivery-guard` **los archivos tocados y los escenarios a verificar** en el prompt, y pedir solo hallazgos accionables con severidad y veredicto. No pedir "revisa todo el repo".
+- Corregir **todos** los hallazgos de una ronda en un solo bloque y re-auditar **una sola vez**. Si quedan hallazgos BAJO no bloqueantes, documentarlos en el dossier y cerrar.
+- No pegar el diff completo en el dossier: solo la lista de archivos.
+
 ## Salida
 
 El bloque anterior, sin comentarios adicionales. Este dossier es la **única** lectura que el humano necesita para tareas de riesgo BAJO o MEDIO.
