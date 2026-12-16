@@ -1,9 +1,62 @@
 """Modern horizontal menu bar for NanoEditor."""
 import tkinter as tk
+import weakref
+from typing import Any
 
 import customtkinter as ctk
 
 from event_bus import Events, event_bus
+
+# Un único conjunto de bindings por toplevel y una referencia débil a la barra
+# con un desplegable abierto: evita acumular handlers y menús huérfanos (T-116).
+_ACTIVE: dict = {}
+_BOUND: set = set()
+_BIND_IDS: dict = {}
+
+
+def _on_root_event(event: Any) -> None:
+    """Cerrar el desplegable activo al pulsar fuera de él o Escape (T-116)."""
+    try:
+        toplevel = event.widget.winfo_toplevel()
+    except Exception:
+        return
+    ref = _ACTIVE.get(toplevel)
+    if ref is None:
+        return
+    bar = ref()
+    if bar is None:
+        _ACTIVE.pop(toplevel, None)
+        return
+    menu = getattr(bar, "_dropdown", None)
+    # Un clic dentro del menú lo gestiona Tk; los clics en otro botón de la
+    # barra ya abrieron su propio desplegable y no deben cerrarlo.
+    if menu is not None and event.widget is menu:
+        return
+    if event.widget in getattr(bar, "menu_buttons", {}):
+        return
+    bar._dismiss_dropdown()
+
+
+def _ensure_bound(toplevel: Any) -> None:
+    if toplevel in _BOUND:
+        return
+    funcids = []
+    for sequence in ("<Button-1>", "<Button-3>", "<Escape>"):
+        funcids.append((sequence, toplevel.bind(sequence, _on_root_event, add="+")))
+    _BIND_IDS[toplevel] = funcids
+    _BOUND.add(toplevel)
+
+
+def dismiss_active(toplevel: Any) -> None:
+    """Cerrar el desplegable activo de un toplevel (T-116).
+
+    Lo usa el editor cuando su binding de Escape devuelve ``break``: de otro
+    modo el evento no alcanzaría el binding global del toplevel.
+    """
+    ref = _ACTIVE.get(toplevel)
+    bar = ref() if ref is not None else None
+    if bar is not None:
+        bar._dismiss_dropdown()
 
 
 class ModernMenuBar(ctk.CTkFrame):
@@ -115,6 +168,9 @@ class ModernMenuBar(ctk.CTkFrame):
         
         # Diccionario para almacenar botones y sus menús
         self.menu_buttons = {}
+        self._dropdown = None
+        self._destroy_after = None
+        self._pending_destroy = []
         
         for label, items in menus:
             btn = ctk.CTkButton(
@@ -156,35 +212,101 @@ class ModernMenuBar(ctk.CTkFrame):
             self.menu_buttons[button] = items or [("No plugins cargados", lambda: None)]
 
     def destroy(self):
+        self._dismiss_dropdown()
+        if self._destroy_after is not None:
+            try:
+                self.after_cancel(self._destroy_after)
+            except Exception:
+                pass
+            self._destroy_after = None
+        self._flush_destroy()
+        try:
+            toplevel = self.winfo_toplevel()
+        except tk.TclError:
+            toplevel = None
+        if toplevel is not None:
+            _ACTIVE.pop(toplevel, None)
+            if toplevel in _BOUND:
+                for sequence, funcid in _BIND_IDS.pop(toplevel, []):
+                    try:
+                        toplevel.unbind(sequence, funcid)
+                    except tk.TclError:
+                        pass
+                _BOUND.discard(toplevel)
         for event in self._plugin_events:
             event_bus.unsubscribe(event, self._on_plugins_changed)
         super().destroy()
 
+    def _dismiss_dropdown(self, menu=None):
+        """Cerrar el desplegable activo y diferir su destrucción (T-116).
+
+        ``menu`` identifica al emisor de ``<Unmap>``: si el menú ya fue
+        reemplazado, su despublicación tardía no debe cerrar el nuevo.
+        """
+        current = getattr(self, "_dropdown", None)
+        if current is None or (menu is not None and menu is not current):
+            return
+        self._dropdown = None
+        menu = current
+        try:
+            toplevel = self.winfo_toplevel()
+        except tk.TclError:
+            toplevel = None
+        if toplevel is not None:
+            ref = _ACTIVE.get(toplevel)
+            if ref is not None and ref() is self:
+                _ACTIVE.pop(toplevel, None)
+        self._pending_destroy.append(menu)
+        if self._destroy_after is not None:
+            return
+        try:
+            self._destroy_after = self.after(0, self._flush_destroy)
+        except Exception:
+            self._flush_destroy()
+
+    def _flush_destroy(self):
+        """Destruir fuera del despacho de eventos, como en el menú contextual."""
+        self._destroy_after = None
+        pending, self._pending_destroy = self._pending_destroy, []
+        for menu in pending:
+            try:
+                menu.unpost()
+            except tk.TclError:
+                pass
+            try:
+                menu.destroy()
+            except tk.TclError:
+                pass
+
     def show_dropdown(self, button):
         """Show dropdown menu at the specific button location."""
-        # Obtener los items del menú para este botón
         items = self.menu_buttons.get(button)
         if not items:
             return
-        
-        # Calcular posición del botón en pantalla
+
+        # Solo un desplegable abierto a la vez por barra.
+        self._dismiss_dropdown()
+
         button_x = button.winfo_rootx()
         button_y = button.winfo_rooty() + button.winfo_height()
-        
-        # Crear menú desplegable
+
         menu = tk.Menu(self, tearoff=0, font=("Segoe UI", 10))
-        
-        # Añadir items al menú
         for item in items:
             if item is None:
                 menu.add_separator()
             else:
                 label, command = item
                 menu.add_command(label=label, command=command)
-        
+
+        toplevel = self.winfo_toplevel()
+        _ACTIVE[toplevel] = weakref.ref(self)
+        self._dropdown = menu
+        # Tk despublica el menú solo/por selección: limpiar también la referencia.
+        menu.bind("<Unmap>", lambda event, m=menu: self._dismiss_dropdown(m))
+        _ensure_bound(toplevel)
+
         try:
-            # Mostrar menú en la posición correcta
             menu.tk_popup(button_x, button_y)
         finally:
-            # Liberar foco del menú al cerrar
+            # Sin grab, los clics fuera llegan al toplevel y _on_root_event cierra.
             menu.grab_release()

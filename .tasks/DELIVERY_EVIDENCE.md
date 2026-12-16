@@ -1,0 +1,9 @@
+# Dossier de entrega — 2026-12-16
+
+- **ID:** T-115 + T-116 (correcciones de UI; riesgo BAJO; `delivery-guard` LISTO sin hallazgos tras 2 rondas).
+- **Archivos:** `core/text_area.py`, `ui/menu_bar.py`, `tests/test_snippet_popup_keyrelease.py`, `tests/test_menu_bar_dismiss.py`, `.tasks/TASKS.md`, `.context/STATE.md`, `Docs/archive/state-history.md`.
+- **Qué:** el `KeyRelease` de Ctrl(+Shift)+Space ya no re-filtra con prefijo vacío y cierra el popup de snippets; los desplegables de la barra superior se cierran con clic fuera o Esc (incluso con popup del editor activo), con destrucción diferida y sin fugas de bindings/widgets.
+- **Verificación:** 20 tests dirigidos en verde; GUI real con eventos Tk (press/release, clic fuera, Esc desde root y desde editor); auditoría `delivery-guard` LISTO; suite completa `531 passed, 1 failed`.
+- **Riesgos:** `test_large_file_lexing_budget` falla por presupuesto de performance preexistente (no relacionado). Fallos X11/hilos de corridas anteriores no reaparecieron.
+- **Siguiente:** ola 2 — T-091 → T-093 → T-096 → T-092 → T-098 (cadena secuencial desbloqueante).
+- **Rollback:** revertir el commit de estos dos cambios; no hay cambios de configuración global ni de datos.

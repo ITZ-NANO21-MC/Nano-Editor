@@ -320,6 +320,13 @@ class CodeEditor(customtkinter.CTkTextbox):
             pass
 
     def _on_completion_hide(self, event):
+        # T-116: este binding devuelve "break" y el Escape no alcanza el
+        # binding global del toplevel; cerrar aquí el desplegable activo.
+        try:
+            from ui.menu_bar import dismiss_active
+            dismiss_active(self.winfo_toplevel())
+        except Exception:
+            pass
         # T-112: Esc cierra primero el menú contextual.
         if self.context_menu:
             self._hide_context_menu()
@@ -370,10 +377,16 @@ class CodeEditor(customtkinter.CTkTextbox):
             # Hide popup on most keys, but not navigation/selection keys
             navigation_keys = ("Up", "Down", "Return", "Tab", "Escape",
                                "Control_L", "Control_R", "Shift_L", "Shift_R", "Alt_L", "Alt_R")
-            if event.keysym not in navigation_keys and self._completion_poll_after:
+            # T-115: Ctrl(+Shift)+Space es un comando que abre el popup de
+            # snippets/completions. Su KeyRelease no es un carácter escrito:
+            # tratarlo como tal re-filtraría con un prefijo vacío y cerraría el
+            # popup en el mismo instante en que se abre.
+            command_space = event.keysym == "space" and bool(event.state & 0x4)
+            if (event.keysym not in navigation_keys and not command_space
+                    and self._completion_poll_after):
                 # El usuario escribió mientras Jedi calculaba: descartar ese resultado.
                 self._invalidate_completions()
-            if event.keysym not in navigation_keys:
+            if event.keysym not in navigation_keys and not command_space:
                 # VS Code style: mantener el popup abierto y re-filtrar (T-102).
                 # Con prefijo vacío (espacio/puntuación) no se reabre un popup
                 # oculto con resultados obsoletos.
