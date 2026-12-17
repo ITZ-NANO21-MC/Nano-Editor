@@ -48,8 +48,8 @@
 ## 🧪 Estado de Tests
 
 - **Marcos:** pytest (**532 tests recopilados**, 2026-12-16, venv `/home/nano/Documentos/dev-env`, Python 3.12).
-- **Última suite completa (2026-12-16):** **531 passed, 1 failed**. Único fallo: `test_large_file_lexing_budget` (presupuesto de performance preexistente). Los flakes X11/hilos de corridas anteriores no reaparecieron.
-- **Fallos conocidos no bloqueantes:** `test_extensions_header_buttons_stay_usable` depende del `.nano/session.json` local; `test_async_highlighter_schedules_without_blocking` es intermitente bajo carga de hilos.
+- **Última suite completa (2026-12-16):** **530 passed, 3 failed**. Fallos: `test_large_file_lexing_budget` (presupuesto de performance preexistente), `test_extensions_header_buttons_stay_usable` (depende del `.nano/session.json` local) y `test_backend_uses_per_session_queue` (flake de orden/hilos; pasa aislado).
+- **Fallos conocidos no bloqueantes:** los tres anteriores; `test_async_highlighter_schedules_without_blocking` también es intermitente bajo carga de hilos.
 - **Convención:** reportar siempre venv, versión de Python y modo de display; detalle en `Docs/TESTING_GUIDE.md`.
 
 ## 📝 Notas
