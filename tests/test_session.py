@@ -61,6 +61,28 @@ class MockSettingsPanel:
 class MockWorkspaceManager:
     def __init__(self, folders=None):
         self.folders = folders or []
+        self.workspace_file = None
+
+    def clear(self):
+        self.folders.clear()
+        self.workspace_file = None
+
+    def add_folder(self, path):
+        if path not in self.folders:
+            self.folders.append(path)
+
+    def save_workspace(self, filepath):
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump({"folders": self.folders}, f)
+        self.workspace_file = filepath
+        return True
+
+    def load_workspace(self, filepath):
+        with open(filepath, encoding="utf-8") as f:
+            data = json.load(f)
+        self.folders = [p for p in data.get("folders", []) if os.path.exists(p)]
+        self.workspace_file = filepath
+        return True
 
 
 class MockSidebar:
@@ -98,6 +120,17 @@ class MockApp:
     
     def destroy(self):
         self.settings_panel.destroy()
+
+
+@pytest.fixture(autouse=True)
+def isolated_global(monkeypatch, tmp_path):
+    """Aísla el archivo global del usuario para los tests de workspace."""
+    from core.session_manager import SessionManager
+
+    monkeypatch.setattr(
+        SessionManager, "LAST_WORKSPACE_FILE", tmp_path / "last_workspace.json"
+    )
+    return tmp_path
 
 
 @pytest.fixture
@@ -200,3 +233,80 @@ def test_no_session_file(temp_workspace):
     
     assert len(app._opened_files) == 0
     app.destroy()
+
+
+def test_session_and_workspace_marker_live_in_project_root(temp_workspace, isolated_global):
+    """Un solo session.json y su workspace.json junto a él en la raíz."""
+    from core.session_manager import SessionManager
+
+    app = MockApp(temp_workspace)
+    sm = SessionManager(app)
+    sm.save_session()
+
+    assert str(sm.session_path) == os.path.join(temp_workspace, ".nano", "session.json")
+    marker = os.path.join(temp_workspace, ".nano", "workspace.json")
+    assert os.path.isfile(marker)
+    with open(marker, encoding="utf-8") as f:
+        assert json.load(f) == {"folders": [temp_workspace]}
+    with open(isolated_global / "last_workspace.json", encoding="utf-8") as f:
+        assert json.load(f)["last_workspace"] == temp_workspace
+    app.destroy()
+
+
+def test_nano_folder_as_workspace_uses_parent_root(temp_workspace, isolated_global):
+    """Si se abre .nano como workspace, no se crea .nano/.nano/session.json."""
+    from core.session_manager import SessionManager
+
+    app = MockApp(os.path.join(temp_workspace, ".nano"))
+    sm = SessionManager(app)
+    assert str(sm.session_path) == os.path.join(temp_workspace, ".nano", "session.json")
+    assert not os.path.exists(os.path.join(temp_workspace, ".nano", ".nano", "session.json"))
+
+
+def test_restore_workspace_uses_last_workspace(temp_workspace, isolated_global):
+    """Al arrancar se restaura el último workspace, sin caer en cwd."""
+    from core.session_manager import SessionManager
+
+    with open(isolated_global / "last_workspace.json", "w", encoding="utf-8") as f:
+        json.dump({"last_workspace": temp_workspace}, f)
+
+    app = MockApp(temp_workspace)
+    app.workspace_manager.clear()
+    sm = SessionManager(app)
+    sm.restore_workspace()
+
+    assert app.workspace_manager.folders == [temp_workspace]
+
+
+def test_restore_workspace_without_last_leaves_no_workspace(temp_workspace, isolated_global):
+    """Sin último workspace no se añade el directorio de la aplicación."""
+    from core.session_manager import SessionManager
+
+    app = MockApp(temp_workspace)
+    app.workspace_manager.clear()
+    sm = SessionManager(app)
+    sm.restore_workspace()
+
+    assert app.workspace_manager.folders == []
+
+
+def test_restore_workspace_loads_project_marker(temp_workspace, isolated_global):
+    """El workspace.json del proyecto restaura la lista de carpetas."""
+    from core.session_manager import SessionManager
+
+    extra = tempfile.mkdtemp()
+    try:
+        with open(isolated_global / "last_workspace.json", "w", encoding="utf-8") as f:
+            json.dump({"last_workspace": temp_workspace}, f)
+        marker = os.path.join(temp_workspace, ".nano", "workspace.json")
+        os.makedirs(os.path.dirname(marker), exist_ok=True)
+        with open(marker, "w", encoding="utf-8") as f:
+            json.dump({"folders": [temp_workspace, extra]}, f)
+
+        app = MockApp(temp_workspace)
+        app.workspace_manager.clear()
+        SessionManager(app).restore_workspace()
+
+        assert app.workspace_manager.folders == [temp_workspace, extra]
+    finally:
+        shutil.rmtree(extra)

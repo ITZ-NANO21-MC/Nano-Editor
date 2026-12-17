@@ -96,11 +96,9 @@ class VSCodeFileTree(ctk.CTkFrame):
         if hasattr(self.app, 'workspace_manager') and self.app.workspace_manager.folders:
             self.on_workspace_changed(self.app.workspace_manager.folders)
         else:
-            try:
-                default_path = os.getcwd()
-                self.load_directory(default_path)
-            except (OSError, PermissionError):
-                pass
+            # Sin workspace: árbol vacío e invitación a abrir carpeta, sin
+            # mostrar el directorio desde el que se lanzó el editor.
+            self.on_workspace_changed([])
 
     def _create_tree_icons(self):
         """Creates PhotoImages for the treeview."""

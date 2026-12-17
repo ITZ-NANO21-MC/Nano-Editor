@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 119 tareas: **109 IA** (86 ejecutables completadas + 2 descartadas + 21 pendientes) + **10 humanas (completadas)**.
+> 120 tareas: **110 IA** (87 ejecutables completadas + 2 descartadas + 21 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -164,3 +164,4 @@
 | T-117 | Cerrar correctamente el desplegable de la barra superior al hacer clic en sus botones (el evento llega al canvas interno del `CTkButton`), sin cerrar el menú recién abierto | IA | ✅ Hecho | T-116 | - | hy4-flash-free · 2026-12-16 |
 | T-118 | Añadir 15 bibliotecas de snippets por lenguaje (bash, sql, json, markdown, yaml, php, csharp, kotlin, swift, ruby, lua, jsx, vue, dockerfile, gitignore) con validación de JSON y expansión | IA | ✅ Hecho | T-114 | T-119 | hy4-flash-free · 2026-12-16 |
 | T-119 | Honrar el campo `prefix` declarado con fallback a la clave, ampliar el mapa de extensiones y resolver nombres especiales (`Dockerfile`, `.gitignore`, `.jsx`/`.tsx` → `jsx`) | IA | ✅ Hecho | T-118 | - | hy4-flash-free · 2026-12-16 |
+| T-120 | Sesión y workspace por proyecto: un único `.nano/session.json` en la raíz, `.nano/workspace.json` junto a él, restauración del último workspace antes de crear paneles y sin fallback al directorio de la aplicación | IA | ✅ Hecho | T-119 | - | hy4-flash-free · 2026-12-16 |

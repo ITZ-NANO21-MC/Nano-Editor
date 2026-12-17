@@ -9,31 +9,86 @@ class SessionManager:
     """Manages saving and restoring the editor session state."""
     
     SESSION_FILE = ".nano/session.json"
+    WORKSPACE_FILE = ".nano/workspace.json"
     GLOBAL_DIR = Path.home() / ".nano-editor"
     LAST_WORKSPACE_FILE = GLOBAL_DIR / "last_workspace.json"
-    
+
     def __init__(self, app):
         self.app = app
         self.GLOBAL_DIR.mkdir(parents=True, exist_ok=True)
-    
+
+    def _project_root(self) -> Path:
+        """Raíz del proyecto: el primer folder del workspace.
+
+        Si el propio directorio ``.nano`` se abrió como workspace, se usa su
+        padre para no generar un ``.nano/.nano/session.json`` huérfano.
+        """
+        manager = getattr(self.app, "workspace_manager", None)
+        if manager is not None and manager.folders:
+            base = Path(manager.folders[0]).expanduser().resolve()
+            if base.name == ".nano":
+                base = base.parent
+            return base
+        return self.GLOBAL_DIR
+
+    def project_root(self) -> Path:
+        """Raíz del proyecto ya normalizada (expuesta a otros componentes)."""
+        return self._project_root()
+
     @property
     def session_path(self) -> Path:
-        """Get the path to the session file, based on current workspace."""
-        if hasattr(self.app, 'workspace_manager') and self.app.workspace_manager.folders:
-            base = Path(self.app.workspace_manager.folders[0])
-        else:
-            base = self.GLOBAL_DIR
-        
-        path = base / self.SESSION_FILE
-        path.parent.mkdir(parents=True, exist_ok=True)
-        return path
+        """Único archivo de sesión del proyecto."""
+        return self._project_root() / self.SESSION_FILE
+
+    @property
+    def workspace_path(self) -> Path:
+        """Archivo workspace junto al session.json, en la raíz del proyecto."""
+        return self._project_root() / self.WORKSPACE_FILE
+
+    def restore_workspace(self) -> None:
+        """Aplicar el último workspace antes de construir los paneles."""
+        manager = getattr(self.app, "workspace_manager", None)
+        if manager is None:
+            return
+        last_ws = self._get_last_workspace()
+        if not last_ws:
+            return  # sin workspace: no caer en el directorio de la aplicación
+        current = list(getattr(manager, "folders", []))
+        same = (
+            bool(current)
+            and os.path.normcase(os.path.abspath(current[0]))
+            == os.path.normcase(os.path.abspath(last_ws))
+        )
+        if not same:
+            manager.clear()
+            manager.add_folder(last_ws)
+        # Una raíz no escribible no debe impedir el arranque del editor.
+        try:
+            marker = self.workspace_path
+            if marker.exists():
+                manager.load_workspace(str(marker))
+        except OSError as e:
+            logger.error(f"Failed to load workspace marker: {e}")
+
+    def _save_workspace_marker(self) -> None:
+        """Guardar la definición del workspace junto al session.json."""
+        manager = getattr(self.app, "workspace_manager", None)
+        if manager is None or not manager.folders:
+            return
+        try:
+            path = self.workspace_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            manager.save_workspace(str(path))
+        except OSError as e:
+            logger.error(f"Failed to save workspace marker: {e}")
 
     def _save_last_workspace(self):
         """Save the current workspace path globally so we can restore it on next launch."""
         try:
             workspace = None
-            if hasattr(self.app, 'workspace_manager') and self.app.workspace_manager.folders:
-                workspace = self.app.workspace_manager.folders[0]
+            manager = getattr(self.app, "workspace_manager", None)
+            if manager is not None and manager.folders:
+                workspace = str(self._project_root())
             
             with open(self.LAST_WORKSPACE_FILE, 'w', encoding='utf-8') as f:
                 json.dump({"last_workspace": workspace}, f)
@@ -61,10 +116,13 @@ class SessionManager:
                 "ui": self._collect_ui_state()
             }
             
-            with open(self.session_path, 'w', encoding='utf-8') as f:
+            path = self.session_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with open(path, 'w', encoding='utf-8') as f:
                 json.dump(session, f, indent=2, ensure_ascii=False)
             
             self._save_last_workspace()
+            self._save_workspace_marker()
             logger.info(f"Session saved to {self.session_path}")
         except Exception as e:
             logger.error(f"Failed to save session: {e}")
@@ -76,16 +134,10 @@ class SessionManager:
             initial: If True, check last_workspace.json to restore the 
                      previous workspace first (used only on startup).
         """
-        # On startup, check if there was a previous workspace to restore
+        # On startup, reapply the last workspace (idempotent if already set)
         if initial:
-            last_ws = self._get_last_workspace()
-            if last_ws:
-                if hasattr(self.app, 'workspace_manager'):
-                    current_folders = self.app.workspace_manager.folders
-                    if not current_folders or current_folders[0] != last_ws:
-                        self.app.workspace_manager.clear()
-                        self.app.workspace_manager.add_folder(last_ws)
-        
+            self.restore_workspace()
+
         path = self.session_path
         if not path.exists():
             logger.info("No session file found, starting fresh.")

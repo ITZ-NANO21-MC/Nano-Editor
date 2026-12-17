@@ -63,20 +63,29 @@ class App(ctk.CTk, AIHandler, FileHandler):
         
         # 1. Setup Main Layout
         main, content = self._setup_ui()
-        
-        # 2. Initialize Panels & UI Components
+
+        # 2. Workspace y sesión ANTES de los paneles: ningún componente debe
+        #    usar os.getcwd() como fallback (apuntaría al repo de NanoEditor).
+        self._init_workspace_early()
+
+        # 3. Initialize Panels & UI Components
         self._init_panels(content, main)
-        
-        # 3. Initialize Logic Components
         self._init_components()
-        
-        # 4. Bind Events
         self._init_bindings()
-        
-        # 5. Session Management
-        self.session_manager = SessionManager(self)
+
+        # 4. Restaurar pestañas/cursor del último proyecto
         self.after(500, self._restore_session)  # Delay to let UI render
         self.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def _init_workspace_early(self) -> None:
+        """Crear workspace/sesión y restaurar el proyecto antes de los paneles."""
+        self.workspace_manager = WorkspaceManager()
+        self.session_manager = SessionManager(self)
+        self.session_manager.restore_workspace()
+
+    def _workspace_root_or_neutral(self) -> str:
+        """Raíz del proyecto normalizada (o directorio neutro si no hay una)."""
+        return str(self.session_manager.project_root())
 
     def _setup_ui(self):
         """Setup main window layout and containers."""
@@ -135,9 +144,10 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.ai_panel = AIAssistantPanel(self.panel_container, self)
         self.extensions_panel = ExtensionsPanel(self.panel_container, app=self)
         self.settings_panel = SettingsPanel(self.panel_container, self)
+        neutral_root = self._workspace_root_or_neutral()
         self.test_runner = TestRunner(
-            root_dir=os.getcwd(),
-            history_dir=os.path.join(os.getcwd(), ".nano", "testing"),
+            root_dir=neutral_root,
+            history_dir=os.path.join(neutral_root, ".nano", "testing"),
         )
         self.test_explorer = TestExplorer(self.panel_container, app=self, runner=self.test_runner)
         
@@ -189,15 +199,12 @@ class App(ctk.CTk, AIHandler, FileHandler):
         # Visual feedback
         self.feedback = VisualFeedback(self)
         
-        # Workspace
-        self.workspace_manager = WorkspaceManager()
+        # Workspace: ya fue restaurado en __init__, no se añade cwd aquí.
         self.task_runner = TaskRunner(self)
-        if os.getcwd() not in self.workspace_manager.folders:
-            self.workspace_manager.add_folder(os.getcwd())
         event_bus.subscribe(Events.WORKSPACE_CHANGED, self._on_workspace_snippets_changed)
         self._reload_snippet_libraries()
 
-        root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
+        root = self._workspace_root_or_neutral()
         self.plugin_manager = PluginManager(
             os.path.join(root, ".nano", "plugins"),
             event_bus=event_bus,
@@ -214,7 +221,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         completion_engine.ai = AIAssistant(
             client=AIClient().backend_for("autocomplete")
         )
-        self.ai_file_ops = AIFileOperations(os.getcwd())
+        self.ai_file_ops = AIFileOperations(self._workspace_root_or_neutral())
         
         # Goto definition
         self.goto_def = GotoDefinition(
@@ -454,7 +461,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
     def _reload_snippet_libraries(self, folders=None) -> None:
         """Recargar builtin + snippets del workspace activo."""
         folders = folders or getattr(self.workspace_manager, "folders", None)
-        root = folders[0] if folders else os.getcwd()
+        root = folders[0] if folders else self._workspace_root_or_neutral()
         manager = SnippetManager()
         manager.load_builtin()
         manager.load_user_snippets(root)
@@ -469,7 +476,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         if not path:
             return
         folders = getattr(self.workspace_manager, "folders", None)
-        root = folders[0] if folders else os.getcwd()
+        root = folders[0] if folders else self._workspace_root_or_neutral()
         try:
             count = install_vscode_snippets_from_file(
                 path, root, self.tab_manager.text_area.snippet_manager
@@ -481,7 +488,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
     def run_coverage(self):
         """Generate and display coverage for the current file."""
-        root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
+        root = self._workspace_root_or_neutral()
         json_file = os.path.join(root, ".nano", "coverage.json")
         if not CoverageReader.available():
             self.status_bar.configure(text="coverage.py no disponible")
@@ -493,7 +500,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
     def show_coverage(self):
         """Highlight coverage of the file currently open in the editor."""
-        root = self.workspace_manager.folders[0] if self.workspace_manager.folders else os.getcwd()
+        root = self._workspace_root_or_neutral()
         json_file = os.path.join(root, ".nano", "coverage.json")
         data = CoverageReader.load(json_file)
         tab = self.tab_manager.get_current_tab()
@@ -655,7 +662,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
         path = program
         if not os.path.isabs(path):
-            path = os.path.join(cwd or os.getcwd(), path)
+            path = os.path.join(cwd or self._workspace_root_or_neutral(), path)
 
         if not os.path.isfile(path):
             logger.error(f"File not found: {path}")
@@ -866,7 +873,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
             messagebox.showerror("Move to File", "Source and target files cannot be the same.")
             return
             
-        project_root = os.getcwd() # Can use file_tree root if needed
+        project_root = self._workspace_root_or_neutral()
         mover = Mover()
         result = mover.move_to_file(project_root, source_file, target_file, start_line, end_line)
         
@@ -927,8 +934,8 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
     def _get_project_context(self) -> str:
         """Gathers and returns the project context string."""
-        # Determine project root from file tree (prioritize) or current working directory
-        project_root = os.getcwd()
+        # Determine project root from file tree (prioritize) or workspace
+        project_root = self._workspace_root_or_neutral()
         if hasattr(self, 'file_tree') and self.file_tree and self.file_tree.current_path:
              project_root = self.file_tree.current_path
              
@@ -1092,7 +1099,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         if tab and tab.file_path:
             workspace = os.path.dirname(tab.file_path)
         else:
-            workspace = os.getcwd()
+            workspace = self._workspace_root_or_neutral()
         ProjectSearchWindow(self, workspace, self.open_file_at_line, search_options).grab_set()
 
     def open_file_at_line(self, file_path, line_num=1):
