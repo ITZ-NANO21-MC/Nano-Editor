@@ -32,7 +32,7 @@ def _on_root_event(event: Any) -> None:
     # barra ya abrieron su propio desplegable y no deben cerrarlo.
     if menu is not None and event.widget is menu:
         return
-    if event.widget in getattr(bar, "menu_buttons", {}):
+    if _in_menu_bar(event.widget, bar):
         return
     bar._dismiss_dropdown()
 
@@ -45,6 +45,21 @@ def _ensure_bound(toplevel: Any) -> None:
         funcids.append((sequence, toplevel.bind(sequence, _on_root_event, add="+")))
     _BIND_IDS[toplevel] = funcids
     _BOUND.add(toplevel)
+
+
+def _in_menu_bar(widget: Any, bar: Any) -> bool:
+    """Comprobar ascendencia: el clic real llega al canvas interno del botón."""
+    seen = set()
+    while widget is not None and id(widget) not in seen:
+        if widget is bar:
+            return True
+        seen.add(id(widget))
+        try:
+            parent = widget.winfo_parent()
+            widget = widget.nametowidget(parent) if parent else None
+        except Exception:
+            return False
+    return False
 
 
 def dismiss_active(toplevel: Any) -> None:

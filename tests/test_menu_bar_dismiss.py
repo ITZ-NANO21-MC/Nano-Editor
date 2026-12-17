@@ -107,6 +107,33 @@ def test_abrir_otro_boton_no_cierra_el_nuevo(monkeypatch):
     root.destroy()
 
 
+def test_clic_real_en_boton_no_cierra_el_desplegable(monkeypatch):
+    """El clic real llega al canvas interno del CTkButton, no al botón."""
+    import customtkinter as ctk
+
+    root = ctk.CTk()
+    root.geometry("900x500")
+    root.update()
+    bar = _bar(root, monkeypatch)
+    bar.pack(fill="x")
+    root.update()
+    bar.show_dropdown(_button(bar, "File"))
+    root.update()  # los bindings del toplevel ya están instalados
+
+    canvas = _button(bar, "Edit")._canvas
+    canvas.update()
+    canvas.event_generate(
+        "<Button-1>", when="now",
+        x=canvas.winfo_width() // 2, y=canvas.winfo_height() // 2,
+    )
+    root.update()
+
+    assert bar._dropdown is not None
+    bar._dismiss_dropdown()
+    root.update()
+    root.destroy()
+
+
 def test_escape_con_popup_activo_cierra_el_desplegable(monkeypatch):
     """Un popup del editor no debe bloquear el Escape del desplegable."""
     import customtkinter as ctk

@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 116 tareas: **106 IA** (83 ejecutables completadas + 2 descartadas + 21 pendientes) + **10 humanas (completadas)**.
+> 117 tareas: **107 IA** (84 ejecutables completadas + 2 descartadas + 21 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -161,3 +161,4 @@
 | T-114 | Documentar el esquema JSON de la biblioteca de snippets y los lenguajes integrados | IA | ✅ Hecho | T-100 | - | deepseek-v4.1-flash · 2026-12-15 · db0fd03 |
 | T-115 | Mantener visible el popup de snippets al soltar Ctrl+Shift+Space (la tecla liberada no debe re-filtrar con prefijo vacío y cerrarlo) | IA | ✅ Hecho | T-110, T-102 | T-116 | hy4-flash-free · 2026-12-16 |
 | T-116 | Cerrar el desplegable de la barra superior con clic fuera o Escape, con ciclo de vida sin fugas (patrón T-112) | IA | ✅ Hecho | T-113, T-112 | - | hy4-flash-free · 2026-12-16 |
+| T-117 | Cerrar correctamente el desplegable de la barra superior al hacer clic en sus botones (el evento llega al canvas interno del `CTkButton`), sin cerrar el menú recién abierto | IA | ✅ Hecho | T-116 | - | hy4-flash-free · 2026-12-16 |
