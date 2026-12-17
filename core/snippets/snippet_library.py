@@ -14,9 +14,7 @@ LIBRARY_DIR = Path(__file__).parent / "library"
 EXTENSION_TO_LANGUAGE = {
     ".py": "python",
     ".js": "javascript",
-    ".jsx": "javascript",
     ".ts": "typescript",
-    ".tsx": "typescript",
     ".java": "java",
     ".c": "c",
     ".h": "c",
@@ -29,13 +27,44 @@ EXTENSION_TO_LANGUAGE = {
     ".html": "html",
     ".htm": "html",
     ".css": "css",
+    ".sh": "bash",
+    ".bash": "bash",
+    ".sql": "sql",
+    ".json": "json",
+    ".md": "markdown",
+    ".markdown": "markdown",
+    ".yaml": "yaml",
+    ".yml": "yaml",
+    ".php": "php",
+    ".cs": "csharp",
+    ".kt": "kotlin",
+    ".kts": "kotlin",
+    ".swift": "swift",
+    ".rb": "ruby",
+    ".lua": "lua",
+    # React/TSX tienen su propia biblioteca de hooks y componentes.
+    ".jsx": "jsx",
+    ".tsx": "jsx",
+    ".vue": "vue",
+}
+
+# Archivos sin extensión útil (o con la extensión como nombre completo).
+SPECIAL_FILENAMES = {
+    "dockerfile": "dockerfile",
+    ".gitignore": "gitignore",
 }
 
 
 def language_from_path(file_path: Optional[str]) -> Optional[str]:
     if not file_path:
         return None
-    return EXTENSION_TO_LANGUAGE.get(Path(file_path).suffix.lower())
+    source = Path(file_path)
+    name = source.name.lower()
+    if name in SPECIAL_FILENAMES:
+        return SPECIAL_FILENAMES[name]
+    if name.startswith("dockerfile."):
+        return "dockerfile"
+    return EXTENSION_TO_LANGUAGE.get(source.suffix.lower())
 
 
 def load_snippet_file(
@@ -71,15 +100,23 @@ def load_snippet_file(
         body = ""
         description = ""
         item_language = None
+        declared_prefix = None
         if isinstance(entry, str):
             body = entry
         elif isinstance(entry, dict):
             body = entry.get("body", "")
             description = entry.get("description", "")
             item_language = entry.get("language")
+            declared_prefix = entry.get("prefix")
         else:
             logger.warning(f"Snippet '{prefix}' ignorado por formato inválido en {source}")
             continue
+
+        if declared_prefix is not None:
+            if not isinstance(declared_prefix, str) or not declared_prefix.strip():
+                logger.warning(f"Snippet ignorado por prefijo inválido en {source}: {prefix}")
+                continue
+            prefix = declared_prefix.strip()
 
         if not isinstance(body, str) or not body.strip():
             logger.warning(f"Snippet '{prefix}' ignorado por cuerpo vacío en {source}")

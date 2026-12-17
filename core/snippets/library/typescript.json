@@ -2,20 +2,104 @@
   "language": "typescript",
   "snippets": {
     "interface": {
+      "prefix": "interface",
       "body": "interface ${1:Name} {\n    ${2:field}: ${3:string}\n}",
       "description": "Definición de interfaz"
     },
     "type": {
+      "prefix": "type",
       "body": "type ${1:Name} = ${2:string}",
       "description": "Alias de tipo"
     },
     "fn": {
+      "prefix": "fn",
       "body": "function ${1:name}(${2:args}): ${3:void} {\n    $0\n}",
       "description": "Función tipada"
     },
+    "generic": {
+      "prefix": "generic",
+      "body": "function ${1:name}<${2:T}>(${3:arg}: ${2:T}): ${2:T} {\n    $0\n}",
+      "description": "Función genérica"
+    },
+    "guard": {
+      "prefix": "guard",
+      "body": "function is${1:Type}(x: unknown): x is ${1:Type} {\n    $0\n}",
+      "description": "Type guard"
+    },
     "enum": {
+      "prefix": "enum",
       "body": "enum ${1:Name} {\n    ${2:Value},\n}",
       "description": "Enumeración"
+    },
+    "readonly": {
+      "prefix": "readonly",
+      "body": "readonly ${1:field}: ${2:string};",
+      "description": "Propiedad readonly"
+    },
+    "partial": {
+      "prefix": "partial",
+      "body": "Partial<${1:Type}>",
+      "description": "Utility type Partial"
+    },
+    "record": {
+      "prefix": "record",
+      "body": "Record<${1:string}, ${2:number}>",
+      "description": "Utility type Record"
+    },
+    "class": {
+      "prefix": "class",
+      "body": "class ${1:Name} {\n    constructor(${2:args}) {\n        $0\n    }\n}",
+      "description": "Clase"
+    },
+    "async": {
+      "prefix": "async",
+      "body": "async function ${1:name}(${2:args}): Promise<${3:void}> {\n    $0\n}",
+      "description": "Función async tipada"
+    },
+    "await": {
+      "prefix": "await",
+      "body": "const ${1:res} = await ${2:promise};",
+      "description": "Expresión await"
+    },
+    "import": {
+      "prefix": "import",
+      "body": "import { ${1:name} } from '${2:module}';",
+      "description": "Import ESM"
+    },
+    "export": {
+      "prefix": "export",
+      "body": "export ${1:default} ${2:name};",
+      "description": "Export ESM"
+    },
+    "for": {
+      "prefix": "for",
+      "body": "for (const ${1:item} of ${2:items}) {\n    $0\n}",
+      "description": "Bucle for...of"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while (${1:condition}) {\n    $0\n}",
+      "description": "Bucle while"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if (${1:condition}) {\n    $0\n}",
+      "description": "Condicional if"
+    },
+    "switch": {
+      "prefix": "switch",
+      "body": "switch (${1:value}) {\n    case ${2:case1}:\n        $0\n        break;\n    default:\n        break;\n}",
+      "description": "Sentencia switch"
+    },
+    "try": {
+      "prefix": "try",
+      "body": "try {\n    $0\n} catch (err) {\n    console.error(err);\n}",
+      "description": "try / catch"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "// ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
     }
   }
 }

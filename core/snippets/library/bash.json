@@ -1,0 +1,75 @@
+{
+  "language": "bash",
+  "snippets": {
+    "shebang": {
+      "prefix": "shebang",
+      "body": "#!/usr/bin/env bash\nset -euo pipefail\n\n$0",
+      "description": "Cabecera segura de script"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if [[ ${1:condition} ]]; then\n    $0\nfi",
+      "description": "Condicional if"
+    },
+    "ifelse": {
+      "prefix": "ifelse",
+      "body": "if [[ ${1:condition} ]]; then\n    ${2:true}\nelse\n    $0\nfi",
+      "description": "if / else"
+    },
+    "for": {
+      "prefix": "for",
+      "body": "for ${1:item} in ${2:list}; do\n    $0\ndone",
+      "description": "Bucle for"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while ${1:condition}; do\n    $0\ndone",
+      "description": "Bucle while"
+    },
+    "until": {
+      "prefix": "until",
+      "body": "until ${1:condition}; do\n    $0\ndone",
+      "description": "Bucle until"
+    },
+    "case": {
+      "prefix": "case",
+      "body": "case ${1:value} in\n    ${2:pattern})\n        $0\n        ;;\n    *)\n        ;;\nesac",
+      "description": "Sentencia case"
+    },
+    "func": {
+      "prefix": "func",
+      "body": "${1:name}() {\n    $0\n}",
+      "description": "Definición de función"
+    },
+    "trap": {
+      "prefix": "trap",
+      "body": "trap '${1:cleanup}' EXIT",
+      "description": "Trap de limpieza al salir"
+    },
+    "read": {
+      "prefix": "read",
+      "body": "read -r -p \"${1:Prompt}: \" ${2:var}",
+      "description": "Leer entrada del usuario"
+    },
+    "array": {
+      "prefix": "array",
+      "body": "${1:arr}=(${2:\"item1\" \"item2\"})",
+      "description": "Array bash"
+    },
+    "test_str": {
+      "prefix": "teststr",
+      "body": "[[ \"${1:$var}\" == \"${2:value}\" ]]",
+      "description": "Comparación de cadenas"
+    },
+    "echo": {
+      "prefix": "echo",
+      "body": "echo \"${1:mensaje}\"",
+      "description": "Imprimir mensaje"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "# ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
+    }
+  }
+}

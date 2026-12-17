@@ -1,0 +1,75 @@
+{
+  "language": "swift",
+  "snippets": {
+    "func": {
+      "prefix": "func",
+      "body": "func ${1:name}(${2:args}) -> ${3:Void} {\n    $0\n}",
+      "description": "Definición de función"
+    },
+    "class": {
+      "prefix": "class",
+      "body": "class ${1:Name} {\n    $0\n}",
+      "description": "Clase"
+    },
+    "struct": {
+      "prefix": "struct",
+      "body": "struct ${1:Name} {\n    $0\n}",
+      "description": "Estructura"
+    },
+    "enum": {
+      "prefix": "enum",
+      "body": "enum ${1:Name} {\n    case ${2:value1}\n    case ${3:value2}\n}",
+      "description": "Enumeración"
+    },
+    "protocol": {
+      "prefix": "protocol",
+      "body": "protocol ${1:Name} {\n    $0\n}",
+      "description": "Protocolo"
+    },
+    "extension": {
+      "prefix": "ext",
+      "body": "extension ${1:Type} {\n    $0\n}",
+      "description": "Extensión"
+    },
+    "guard": {
+      "prefix": "guard",
+      "body": "guard let ${1:value} = ${2:optional} else {\n    return\n}",
+      "description": "Guard let"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if ${1:condition} {\n    $0\n}",
+      "description": "Condicional if"
+    },
+    "iflet": {
+      "prefix": "iflet",
+      "body": "if let ${1:value} = ${2:optional} {\n    $0\n}",
+      "description": "if let"
+    },
+    "for": {
+      "prefix": "for",
+      "body": "for ${1:item} in ${2:items} {\n    $0\n}",
+      "description": "Bucle for"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while ${1:condition} {\n    $0\n}",
+      "description": "Bucle while"
+    },
+    "switch": {
+      "prefix": "switch",
+      "body": "switch ${1:value} {\ncase ${2:pattern}:\n    $0\ncase .none:\n    break\n}",
+      "description": "Switch"
+    },
+    "closure": {
+      "prefix": "closure",
+      "body": "{ ${1:params} in\n    $0\n}",
+      "description": "Closure"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "// ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
+    }
+  }
+}

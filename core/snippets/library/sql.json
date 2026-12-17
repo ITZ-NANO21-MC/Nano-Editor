@@ -1,0 +1,65 @@
+{
+  "language": "sql",
+  "snippets": {
+    "select": {
+      "prefix": "select",
+      "body": "SELECT ${1:*}\nFROM ${2:table}\nWHERE ${3:condition};",
+      "description": "Consulta SELECT"
+    },
+    "select_join": {
+      "prefix": "join",
+      "body": "SELECT ${1:a.*}\nFROM ${2:table_a} a\nJOIN ${3:table_b} b ON ${1:a}.id = ${3:b}.${4:table_a}_id\nWHERE ${5:condition};",
+      "description": "SELECT con JOIN"
+    },
+    "insert": {
+      "prefix": "insert",
+      "body": "INSERT INTO ${1:table} (${2:cols})\nVALUES (${3:vals});",
+      "description": "INSERT"
+    },
+    "update": {
+      "prefix": "update",
+      "body": "UPDATE ${1:table}\nSET ${2:col} = ${3:value}\nWHERE ${4:condition};",
+      "description": "UPDATE"
+    },
+    "delete": {
+      "prefix": "delete",
+      "body": "DELETE FROM ${1:table}\nWHERE ${2:condition};",
+      "description": "DELETE"
+    },
+    "create_table": {
+      "prefix": "createtable",
+      "body": "CREATE TABLE ${1:name} (\n    id INT PRIMARY KEY,\n    ${2:col} ${3:VARCHAR(255)},\n    $0\n);",
+      "description": "CREATE TABLE"
+    },
+    "alter_table": {
+      "prefix": "altertable",
+      "body": "ALTER TABLE ${1:name}\nADD COLUMN ${2:col} ${3:type};",
+      "description": "ALTER TABLE"
+    },
+    "index": {
+      "prefix": "index",
+      "body": "CREATE INDEX ${1:idx_name}\nON ${2:table} (${3:col});",
+      "description": "CREATE INDEX"
+    },
+    "transaction": {
+      "prefix": "transaction",
+      "body": "BEGIN TRANSACTION;\n    $0\nCOMMIT;",
+      "description": "Bloque de transacción"
+    },
+    "cte": {
+      "prefix": "cte",
+      "body": "WITH ${1:cte_name} AS (\n    SELECT ${2:*}\n    FROM ${3:table}\n)\nSELECT *\nFROM ${1:cte_name};",
+      "description": "Common Table Expression"
+    },
+    "case": {
+      "prefix": "case",
+      "body": "CASE\n    WHEN ${1:condition} THEN ${2:result}\n    ELSE ${3:default}\nEND",
+      "description": "Expresión CASE"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "-- ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
+    }
+  }
+}

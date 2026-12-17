@@ -1,0 +1,75 @@
+{
+  "language": "jsx",
+  "snippets": {
+    "component": {
+      "prefix": "comp",
+      "body": "export function ${1:Name}(${2:props}) {\n    return (\n        <${3:div}>\n            $0\n        </${3:div}>\n    );\n}",
+      "description": "Componente funcional"
+    },
+    "component_arrow": {
+      "prefix": "compa",
+      "body": "const ${1:Name} = (${2:props}) => {\n    return (\n        <${3:div}>\n            $0\n        </${3:div}>\n    );\n};\n\nexport default ${1:Name};",
+      "description": "Componente flecha con export"
+    },
+    "useState": {
+      "prefix": "state",
+      "body": "const [${1:value}, set${2:Value}] = useState(${3:null});",
+      "description": "Hook useState"
+    },
+    "useEffect": {
+      "prefix": "effect",
+      "body": "useEffect(() => {\n    $0\n    return () => {\n        ${1:/* cleanup */}\n    };\n}, [${2:deps}]);",
+      "description": "Hook useEffect"
+    },
+    "useMemo": {
+      "prefix": "memo",
+      "body": "const ${1:memo} = useMemo(() => ${2:compute()}, [${3:deps}]);",
+      "description": "Hook useMemo"
+    },
+    "useCallback": {
+      "prefix": "callback",
+      "body": "const ${1:handler} = useCallback((${2:args}) => {\n    $0\n}, [${3:deps}]);",
+      "description": "Hook useCallback"
+    },
+    "useRef": {
+      "prefix": "ref",
+      "body": "const ${1:ref} = useRef(null);",
+      "description": "Hook useRef"
+    },
+    "useContext": {
+      "prefix": "context",
+      "body": "const ${1:value} = useContext(${2:MyContext});",
+      "description": "Hook useContext"
+    },
+    "map_render": {
+      "prefix": "map",
+      "body": "{${1:items}.map((${2:item}) => (\n    <${3:div} key={${2:item}.id}>\n        ${4:/* render */}\n    </${3:div}>\n))}",
+      "description": "Render de lista con map"
+    },
+    "cond_render": {
+      "prefix": "cond",
+      "body": "{${1:condition} && (\n    $0\n)}",
+      "description": "Render condicional (&&)"
+    },
+    "ternary": {
+      "prefix": "ternary",
+      "body": "{${1:condition} ? (\n    ${2:/* true */}\n) : (\n    ${3:/* false */}\n)}",
+      "description": "Render condicional ternario"
+    },
+    "onClick": {
+      "prefix": "onclick",
+      "body": "onClick={() => ${1:handler()}}",
+      "description": "Manejador onClick"
+    },
+    "fragment": {
+      "prefix": "frag",
+      "body": "<>\n    $0\n</>",
+      "description": "Fragment"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "{/* ─── ${1:Sección} ─── */}",
+      "description": "Comentario JSX"
+    }
+  }
+}

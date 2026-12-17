@@ -2,20 +2,69 @@
   "language": "css",
   "snippets": {
     "class": {
+      "prefix": "class",
       "body": ".${1:class} {\n    $0\n}",
       "description": "Regla de clase"
     },
     "flex": {
+      "prefix": "flex",
       "body": "display: flex;\nalign-items: ${1:center};\njustify-content: ${2:center};",
       "description": "Contenedor flex"
     },
+    "grid": {
+      "prefix": "grid",
+      "body": "display: grid;\ngrid-template-columns: repeat(${1:3}, 1fr);\ngap: ${2:1rem};",
+      "description": "Contenedor grid"
+    },
     "media": {
+      "prefix": "media",
       "body": "@media (max-width: ${1:768px}) {\n    $0\n}",
       "description": "Consulta de medios"
     },
     "var": {
+      "prefix": "var",
       "body": "--${1:name}: ${2:value};",
       "description": "Variable CSS"
+    },
+    "transition": {
+      "prefix": "transition",
+      "body": "transition: ${1:all} ${2:0.3s} ${3:ease};",
+      "description": "Transición"
+    },
+    "animation": {
+      "prefix": "animation",
+      "body": "animation: ${1:name} ${2:1s} ${3:ease} ${4:infinite};",
+      "description": "Animación"
+    },
+    "keyframes": {
+      "prefix": "keyframes",
+      "body": "@keyframes ${1:name} {\n    from {\n        ${2:opacity: 0;}\n    }\n    to {\n        ${3:opacity: 1;}\n    }\n}",
+      "description": "Regla @keyframes"
+    },
+    "shadow": {
+      "prefix": "shadow",
+      "body": "box-shadow: 0 ${1:4px} ${2:8px} rgba(0, 0, 0, ${3:0.15});",
+      "description": "Sombra de caja"
+    },
+    "gradient": {
+      "prefix": "gradient",
+      "body": "background: linear-gradient(${1:135deg}, ${2:#fff}, ${3:#000});",
+      "description": "Gradiente lineal"
+    },
+    "hover": {
+      "prefix": "hover",
+      "body": "&:hover {\n    $0\n}",
+      "description": "Estado hover (nesting)"
+    },
+    "reset": {
+      "prefix": "reset",
+      "body": "*, *::before, *::after {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n}",
+      "description": "Reset global"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "/* ─── ${1:Sección} ─── */",
+      "description": "Comentario de sección"
     }
   }
 }

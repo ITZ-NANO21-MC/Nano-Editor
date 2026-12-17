@@ -10,14 +10,14 @@ JSON separados:
 
 ```
 core/snippets/library/
-├── python.json
-├── javascript.json
-├── typescript.json
-├── java.json
-├── c.json
-├── cpp.json
-├── go.json
-├── rust.json
+├── python.json          ├── bash.json            ├── json.json
+├── javascript.json      ├── sql.json             ├── markdown.json
+├── typescript.json      ├── yaml.json            ├── php.json
+├── java.json            ├── csharp.json          ├── kotlin.json
+├── c.json               ├── swift.json           ├── ruby.json
+├── cpp.json             ├── lua.json             ├── jsx.json
+├── go.json              ├── vue.json             ├── dockerfile.json
+├── rust.json            └── gitignore.json
 ├── html.json
 └── css.json
 ```
@@ -28,7 +28,9 @@ snippets: basta con editar o crear un JSON.
 
 ## Estructura del JSON
 
-Un objeto con `snippets` (objeto) y `language` (opcional). Como alternativa
+Un objeto con `snippets` (objeto) y `language` (opcional). El disparador que
+ve el usuario es `prefix` (o, si no está, la clave del objeto), y es lo que
+filtra el popup. Como alternativa
 se admite un mapa plano `prefijo → definición` sin la clave `snippets`; en ese
 caso el lenguaje se toma del parámetro, del campo `language` o del nombre del
 archivo.
@@ -55,9 +57,10 @@ archivo.
 |---|---|---|---|
 | `language` | string | no | Identificador del lenguaje. Si falta, se usa el nombre del archivo (`python.json` → `python`). |
 | `snippets` | object | sí | Mapa `prefijo → definición`. La clave es lo que escribes y lo que filtra el popup. |
-| `snippets.<prefijo>.body` | string | sí | Texto a insertar. Admite placeholders (ver abajo). No puede estar vacío. |
-| `snippets.<prefijo>.description` | string | no | Texto descriptivo mostrado en el popup de snippets. |
-| `snippets.<prefijo>.language` | string | no | Sobrescribe el lenguaje por defecto solo para ese snippet; útil en bibliotecas mixtas. |
+| `snippets.<clave>.prefix` | string | no | Disparador real. Si falta, se usa la clave del objeto. Tiene prioridad sobre la clave. |
+| `snippets.<clave>.body` | string | sí | Texto a insertar. Admite placeholders (ver abajo). No puede estar vacío. |
+| `snippets.<clave>.description` | string | no | Texto descriptivo mostrado en el popup de snippets. |
+| `snippets.<clave>.language` | string | no | Sobrescribe el lenguaje por defecto solo para ese snippet; útil en bibliotecas mixtas. |
 
 También se admite la forma corta `"prefijo": "texto"` cuando solo se
 necesita el cuerpo. Las entradas individuales inválidas (prefijo vacío,
@@ -78,13 +81,13 @@ copiarlo a `library/`.
 
 ## Lenguajes que deben ir
 
-Los diez lenguajes con biblioteca propia (nombre de archivo = identificador):
+Los **25 lenguajes** con biblioteca propia (nombre de archivo = identificador):
 
 | Archivo | `language` | Extensiones mapeadas |
 |---|---|---|
 | `python.json` | `python` | `.py` |
-| `javascript.json` | `javascript` | `.js`, `.jsx` |
-| `typescript.json` | `typescript` | `.ts`, `.tsx` |
+| `javascript.json` | `javascript` | `.js` |
+| `typescript.json` | `typescript` | `.ts` |
 | `java.json` | `java` | `.java` |
 | `c.json` | `c` | `.c`, `.h` |
 | `cpp.json` | `cpp` | `.cpp`, `.cc`, `.cxx`, `.hpp` |
@@ -92,6 +95,21 @@ Los diez lenguajes con biblioteca propia (nombre de archivo = identificador):
 | `rust.json` | `rust` | `.rs` |
 | `html.json` | `html` | `.html`, `.htm` |
 | `css.json` | `css` | `.css` |
+| `bash.json` | `bash` | `.sh`, `.bash` |
+| `sql.json` | `sql` | `.sql` |
+| `json.json` | `json` | `.json` |
+| `markdown.json` | `markdown` | `.md`, `.markdown` |
+| `yaml.json` | `yaml` | `.yaml`, `.yml` |
+| `php.json` | `php` | `.php` |
+| `csharp.json` | `csharp` | `.cs` |
+| `kotlin.json` | `kotlin` | `.kt`, `.kts` |
+| `swift.json` | `swift` | `.swift` |
+| `ruby.json` | `ruby` | `.rb` |
+| `lua.json` | `lua` | `.lua` |
+| `jsx.json` | `jsx` | `.jsx`, `.tsx` (React/TSX) |
+| `vue.json` | `vue` | `.vue` |
+| `dockerfile.json` | `dockerfile` | nombre `Dockerfile`, `Dockerfile.*` |
+| `gitignore.json` | `gitignore` | nombre `.gitignore` |
 
 Además está el ámbito global `global` (`GLOBAL_SCOPE`), para snippets que
 deben aparecer en cualquier lenguaje. Se activa creando `library/global.json`
@@ -99,7 +117,9 @@ con `"language": "global"`. `show_snippet_completions()` siempre añade los
 snippets globales a los del lenguaje activo.
 
 `language_from_path()` traduce la extensión del archivo abierto al
-identificador; si no hay archivo o la extensión es desconocida se usa
+identificador y comprueba primero los nombres especiales (`Dockerfile`,
+`.gitignore`). `.jsx` y `.tsx` se resuelven a `jsx` para mostrar los snippets
+de hooks/componentes. Si no hay archivo o la extensión es desconocida se usa
 `python` por defecto.
 
 ## Snippets del usuario y de VS Code

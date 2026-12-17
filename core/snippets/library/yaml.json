@@ -1,0 +1,55 @@
+{
+  "language": "yaml",
+  "snippets": {
+    "key": {
+      "prefix": "key",
+      "body": "${1:key}: ${2:value}",
+      "description": "Par clave/valor"
+    },
+    "dict": {
+      "prefix": "dict",
+      "body": "${1:key}:\n    ${2:subkey}: ${3:value}",
+      "description": "Diccionario anidado"
+    },
+    "list": {
+      "prefix": "list",
+      "body": "${1:key}:\n    - ${2:item1}\n    - ${3:item2}",
+      "description": "Lista"
+    },
+    "multi": {
+      "prefix": "multi",
+      "body": "${1:key}: |\n    $0",
+      "description": "Bloque multilínea"
+    },
+    "anchor": {
+      "prefix": "anchor",
+      "body": "${1:key}: &${2:anchor}\n    ${3:subkey}: ${4:value}\n\n${5:other}: *${2:anchor}",
+      "description": "Ancla y referencia"
+    },
+    "docker_compose": {
+      "prefix": "compose",
+      "body": "services:\n  ${1:web}:\n    image: ${2:nginx:latest}\n    ports:\n      - \"${3:8080}:${4:80}\"\n    volumes:\n      - ${5:./data}:/${6:data}\n    environment:\n      - ${7:KEY=value}\n    restart: ${8:unless-stopped}",
+      "description": "docker-compose básico"
+    },
+    "k8s_deployment": {
+      "prefix": "k8sdeploy",
+      "body": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ${1:app}\n  labels:\n    app: ${1:app}\nspec:\n  replicas: ${2:1}\n  selector:\n    matchLabels:\n      app: ${1:app}\n  template:\n    metadata:\n      labels:\n        app: ${1:app}\n    spec:\n      containers:\n        - name: ${1:app}\n          image: ${3:image:tag}\n          ports:\n            - containerPort: ${4:80}",
+      "description": "Deployment de Kubernetes"
+    },
+    "k8s_service": {
+      "prefix": "k8ssvc",
+      "body": "apiVersion: v1\nkind: Service\nmetadata:\n  name: ${1:app}\nspec:\n  selector:\n    app: ${1:app}\n  ports:\n    - port: ${2:80}\n      targetPort: ${3:80}\n  type: ${4:ClusterIP}",
+      "description": "Service de Kubernetes"
+    },
+    "gh_workflow": {
+      "prefix": "ghworkflow",
+      "body": "name: ${1:CI}\n\non:\n  push:\n    branches: [ ${2:main} ]\n  pull_request:\n    branches: [ ${2:main} ]\n\njobs:\n  build:\n    runs-on: ${3:ubuntu-latest}\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '${4:20}'\n      - run: ${5:npm ci}\n      - run: ${6:npm test}",
+      "description": "GitHub Actions workflow"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "# ─── ${1:Sección} ───",
+      "description": "Comentario YAML"
+    }
+  }
+}

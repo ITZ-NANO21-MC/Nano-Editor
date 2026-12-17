@@ -1,0 +1,55 @@
+{
+  "language": "gitignore",
+  "snippets": {
+    "node": {
+      "prefix": "node",
+      "body": "node_modules/\nnpm-debug.log*\nyarn-debug.log*\n.env\n.env.local\ndist/\nbuild/\ncoverage/",
+      "description": "Plantilla .gitignore para Node"
+    },
+    "python": {
+      "prefix": "python",
+      "body": "__pycache__/\n*.py[cod]\n*\\$py.class\n.venv/\nvenv/\nenv/\n*.egg-info/\n.pytest_cache/\n.mypy_cache/\ndist/\nbuild/",
+      "description": "Plantilla .gitignore para Python"
+    },
+    "go": {
+      "prefix": "go",
+      "body": "bin/\n*.exe\n*.test\n*.out\nvendor/\n.env",
+      "description": "Plantilla .gitignore para Go"
+    },
+    "rust": {
+      "prefix": "rust",
+      "body": "target/\nCargo.lock\n**/*.rs.bk\n",
+      "description": "Plantilla .gitignore para Rust"
+    },
+    "java": {
+      "prefix": "java",
+      "body": "target/\n*.class\n*.jar\n*.war\n.gradle/\nbuild/\n.idea/\n*.iml",
+      "description": "Plantilla .gitignore para Java"
+    },
+    "os_macos": {
+      "prefix": "macos",
+      "body": ".DS_Store\n.AppleDouble\n.LSOverride\n._*",
+      "description": "Plantilla macOS"
+    },
+    "os_windows": {
+      "prefix": "windows",
+      "body": "Thumbs.db\nehthumbs.db\nDesktop.ini\n",
+      "description": "Plantilla Windows"
+    },
+    "ide_vscode": {
+      "prefix": "vscode",
+      "body": ".vscode/\n*.code-workspace\n",
+      "description": "Plantilla VS Code"
+    },
+    "ide_jetbrains": {
+      "prefix": "jetbrains",
+      "body": ".idea/\n*.iml\n*.ipr\n*.iws\n",
+      "description": "Plantilla JetBrains"
+    },
+    "env": {
+      "prefix": "env",
+      "body": ".env\n.env.*\n!.env.example",
+      "description": "Plantilla archivos de entorno"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "language": "json",
+  "snippets": {
+    "obj": {
+      "prefix": "obj",
+      "body": "{\n    \"${1:key}\": \"${2:value}\"\n}",
+      "description": "Objeto JSON"
+    },
+    "obj_nested": {
+      "prefix": "objnested",
+      "body": "{\n    \"${1:key}\": {\n        \"${2:subkey}\": \"${3:value}\"\n    }\n}",
+      "description": "Objeto JSON anidado"
+    },
+    "arr": {
+      "prefix": "arr",
+      "body": "[\n    \"${1:item1}\",\n    \"${2:item2}\"\n]",
+      "description": "Array JSON"
+    },
+    "arr_obj": {
+      "prefix": "arrobj",
+      "body": "[\n    {\n        \"${1:key}\": \"${2:value}\"\n    }\n]",
+      "description": "Array de objetos"
+    },
+    "key": {
+      "prefix": "key",
+      "body": "\"${1:key}\": \"${2:value}\"",
+      "description": "Par clave/valor"
+    },
+    "entry": {
+      "prefix": "entry",
+      "body": "\"${1:key}\": ${2:value},",
+      "description": "Entrada con coma final"
+    },
+    "bool_true": {
+      "prefix": "true",
+      "body": "true",
+      "description": "Booleano true"
+    },
+    "bool_false": {
+      "prefix": "false",
+      "body": "false",
+      "description": "Booleano false"
+    },
+    "null": {
+      "prefix": "null",
+      "body": "null",
+      "description": "Valor null"
+    },
+    "num": {
+      "prefix": "num",
+      "body": "${1:0}",
+      "description": "Número"
+    }
+  }
+}

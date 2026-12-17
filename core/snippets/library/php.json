@@ -1,0 +1,85 @@
+{
+  "language": "php",
+  "snippets": {
+    "php": {
+      "prefix": "php",
+      "body": "<?php\n\n$0",
+      "description": "Apertura de bloque PHP"
+    },
+    "echo": {
+      "prefix": "echo",
+      "body": "echo \"${1:mensaje}\";",
+      "description": "echo"
+    },
+    "var_dump": {
+      "prefix": "dump",
+      "body": "var_dump(${1:var});",
+      "description": "var_dump de depuración"
+    },
+    "class": {
+      "prefix": "class",
+      "body": "class ${1:Name} {\n    public function __construct(${2:args}) {\n        $0\n    }\n}",
+      "description": "Definición de clase"
+    },
+    "function": {
+      "prefix": "fn",
+      "body": "function ${1:name}(${2:args}): ${3:void} {\n    $0\n}",
+      "description": "Definición de función"
+    },
+    "namespace": {
+      "prefix": "namespace",
+      "body": "namespace ${1:App\\Example};",
+      "description": "Namespace"
+    },
+    "use": {
+      "prefix": "use",
+      "body": "use ${1:App\\Model\\User};",
+      "description": "Import con use"
+    },
+    "require": {
+      "prefix": "require",
+      "body": "require_once '${1:file.php}';",
+      "description": "require_once"
+    },
+    "array": {
+      "prefix": "array",
+      "body": "[${1:'item1'}, ${2:'item2'}];",
+      "description": "Array corto"
+    },
+    "foreach": {
+      "prefix": "foreach",
+      "body": "foreach (${1:$items} as ${2:$item}) {\n    $0\n}",
+      "description": "Bucle foreach"
+    },
+    "for": {
+      "prefix": "for",
+      "body": "for (\\$i = 0; \\$i < ${1:$count}; \\$i++) {\n    $0\n}",
+      "description": "Bucle for"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while (${1:$condition}) {\n    $0\n}",
+      "description": "Bucle while"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if (${1:$condition}) {\n    $0\n}",
+      "description": "Condicional if"
+    },
+    "switch": {
+      "prefix": "switch",
+      "body": "switch (${1:$value}) {\n    case ${2:'a'}:\n        $0\n        break;\n    default:\n        break;\n}",
+      "description": "Sentencia switch"
+    },
+    "try": {
+      "prefix": "try",
+      "body": "try {\n    $0\n} catch (${1:Throwable} \\$e) {\n    error_log(\\$e->getMessage());\n}",
+      "description": "try / catch"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "// ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
+    }
+  }
+}

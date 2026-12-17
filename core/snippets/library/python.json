@@ -2,20 +2,89 @@
   "language": "python",
   "snippets": {
     "def": {
+      "prefix": "def",
       "body": "def ${1:name}(${2:args}):\n    $0",
       "description": "Definición de función"
     },
+    "types": {
+      "prefix": "deft",
+      "body": "def ${1:name}(${2:args}) -> ${3:None}:\n    $0",
+      "description": "Función con type hints"
+    },
+    "async": {
+      "prefix": "async",
+      "body": "async def ${1:name}(${2:args}):\n    $0",
+      "description": "Función async"
+    },
+    "lambda": {
+      "prefix": "lambda",
+      "body": "lambda ${1:x}: ${2:x}",
+      "description": "Expresión lambda"
+    },
     "class": {
-      "body": "class ${1:Name}:\n    $0",
+      "prefix": "class",
+      "body": "class ${1:Name}:\n    ${2:def __init__(self):}\n        $0",
       "description": "Definición de clase"
     },
+    "dataclass": {
+      "prefix": "dataclass",
+      "body": "@dataclass\nclass ${1:Name}:\n    ${2:field}: ${3:str}\n    $0",
+      "description": "Dataclass"
+    },
+    "decorator": {
+      "prefix": "decorator",
+      "body": "@${1:decorator}\ndef ${2:name}(${3:args}):\n    $0",
+      "description": "Función decorada"
+    },
     "for": {
+      "prefix": "for",
       "body": "for ${1:item} in ${2:items}:\n    $0",
       "description": "Bucle for"
     },
+    "while": {
+      "prefix": "while",
+      "body": "while ${1:condition}:\n    $0",
+      "description": "Bucle while"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if ${1:condition}:\n    $0",
+      "description": "Condicional if"
+    },
+    "ifelse": {
+      "prefix": "ifelse",
+      "body": "if ${1:condition}:\n    ${2:pass}\nelse:\n    $0",
+      "description": "if / else"
+    },
+    "try": {
+      "prefix": "try",
+      "body": "try:\n    $0\nexcept ${1:Exception} as e:\n    print(e)",
+      "description": "try / except"
+    },
+    "with": {
+      "prefix": "with",
+      "body": "with open(${1:path}, '${2:r}') as ${3:f}:\n    $0",
+      "description": "Context manager"
+    },
+    "listcomp": {
+      "prefix": "lcomp",
+      "body": "[${1:expr} for ${2:x} in ${3:items}]",
+      "description": "List comprehension"
+    },
+    "dictcomp": {
+      "prefix": "dcomp",
+      "body": "{${1:k}: ${2:v} for ${1:k}, ${2:v} in ${3:items}.items()}",
+      "description": "Dict comprehension"
+    },
     "main": {
+      "prefix": "main",
       "body": "if __name__ == '__main__':\n    $0",
       "description": "Punto de entrada principal"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "# ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
     }
   }
 }

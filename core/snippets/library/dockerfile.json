@@ -1,0 +1,75 @@
+{
+  "language": "dockerfile",
+  "snippets": {
+    "from": {
+      "prefix": "from",
+      "body": "FROM ${1:alpine}:${2:latest}",
+      "description": "Imagen base"
+    },
+    "from_as": {
+      "prefix": "fromas",
+      "body": "FROM ${1:golang}:${2:1.22} AS ${3:builder}",
+      "description": "Imagen base con alias (multi-stage)"
+    },
+    "workdir": {
+      "prefix": "workdir",
+      "body": "WORKDIR ${1:/app}",
+      "description": "Directorio de trabajo"
+    },
+    "copy": {
+      "prefix": "copy",
+      "body": "COPY ${1:.} ${2:./}",
+      "description": "Copiar archivos"
+    },
+    "copy_from": {
+      "prefix": "copyfrom",
+      "body": "COPY --from=${1:builder} ${2:/app/bin} ${3:/app/}",
+      "description": "Copiar desde otra stage"
+    },
+    "run": {
+      "prefix": "run",
+      "body": "RUN ${1:apt-get update && apt-get install -y} ${2:package}",
+      "description": "Ejecutar comando en build"
+    },
+    "env": {
+      "prefix": "env",
+      "body": "ENV ${1:KEY}=${2:value}",
+      "description": "Variable de entorno"
+    },
+    "arg": {
+      "prefix": "arg",
+      "body": "ARG ${1:KEY}=${2:default}",
+      "description": "Argumento de build"
+    },
+    "expose": {
+      "prefix": "expose",
+      "body": "EXPOSE ${1:8080}",
+      "description": "Puerto expuesto"
+    },
+    "cmd": {
+      "prefix": "cmd",
+      "body": "CMD [\"${1:executable}\", \"${2:arg1}\"]",
+      "description": "Comando por defecto"
+    },
+    "entrypoint": {
+      "prefix": "entrypoint",
+      "body": "ENTRYPOINT [\"${1:executable}\"]",
+      "description": "Entrypoint"
+    },
+    "healthcheck": {
+      "prefix": "health",
+      "body": "HEALTHCHECK --interval=${1:30s} --timeout=${2:3s} \\\n    CMD ${3:curl -f http://localhost/ || exit 1}",
+      "description": "Healthcheck"
+    },
+    "multi_stage": {
+      "prefix": "multistage",
+      "body": "FROM ${1:golang}:${2:1.22} AS builder\nWORKDIR /src\nCOPY . .\nRUN ${3:go build -o /out/app ./cmd}\n\nFROM ${4:alpine}:${5:latest}\nCOPY --from=builder /out/app /app\nEXPOSE ${6:8080}\nCMD [\"/app\"]",
+      "description": "Dockerfile multi-stage completo"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "# ─── ${1:Sección} ───",
+      "description": "Comentario Dockerfile"
+    }
+  }
+}

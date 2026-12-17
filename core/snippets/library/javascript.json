@@ -2,20 +2,109 @@
   "language": "javascript",
   "snippets": {
     "fn": {
+      "prefix": "fn",
       "body": "function ${1:name}(${2:args}) {\n    $0\n}",
       "description": "Declaración de función"
     },
     "arrow": {
+      "prefix": "arrow",
       "body": "const ${1:name} = (${2:args}) => {\n    $0\n}",
       "description": "Función flecha"
     },
+    "async": {
+      "prefix": "async",
+      "body": "async function ${1:name}(${2:args}) {\n    $0\n}",
+      "description": "Función async"
+    },
+    "await": {
+      "prefix": "await",
+      "body": "const ${1:res} = await ${2:promise};",
+      "description": "Expresión await"
+    },
+    "promise": {
+      "prefix": "promise",
+      "body": "new Promise((resolve, reject) => {\n    $0\n});",
+      "description": "Nueva promesa"
+    },
+    "class": {
+      "prefix": "class",
+      "body": "class ${1:Name} {\n    constructor(${2:args}) {\n        $0\n    }\n}",
+      "description": "Clase ES6"
+    },
+    "import": {
+      "prefix": "import",
+      "body": "import { ${1:name} } from '${2:module}';",
+      "description": "Import ESM"
+    },
+    "export": {
+      "prefix": "export",
+      "body": "export ${1:default} ${2:name};",
+      "description": "Export ESM"
+    },
     "for": {
+      "prefix": "for",
       "body": "for (const ${1:item} of ${2:items}) {\n    $0\n}",
       "description": "Bucle for...of"
     },
+    "forin": {
+      "prefix": "forin",
+      "body": "for (const ${1:key} in ${2:obj}) {\n    $0\n}",
+      "description": "Bucle for...in"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while (${1:condition}) {\n    $0\n}",
+      "description": "Bucle while"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if (${1:condition}) {\n    $0\n}",
+      "description": "Condicional if"
+    },
+    "switch": {
+      "prefix": "switch",
+      "body": "switch (${1:value}) {\n    case ${2:case1}:\n        $0\n        break;\n    default:\n        break;\n}",
+      "description": "Sentencia switch"
+    },
+    "try": {
+      "prefix": "try",
+      "body": "try {\n    $0\n} catch (err) {\n    console.error(err);\n}",
+      "description": "try / catch"
+    },
     "log": {
+      "prefix": "log",
       "body": "console.log(${1:value})",
       "description": "Imprimir en consola"
+    },
+    "timeout": {
+      "prefix": "timeout",
+      "body": "setTimeout(() => {\n    $0\n}, ${1:1000});",
+      "description": "setTimeout"
+    },
+    "destruct": {
+      "prefix": "destruct",
+      "body": "const { ${1:a}, ${2:b} } = ${3:obj};",
+      "description": "Desestructuración de objeto"
+    },
+    "map": {
+      "prefix": "map",
+      "body": "${1:arr}.map((${2:x}) => ${3:x});",
+      "description": "Array.map"
+    },
+    "filter": {
+      "prefix": "filter",
+      "body": "${1:arr}.filter((${2:x}) => ${3:condition});",
+      "description": "Array.filter"
+    },
+    "reduce": {
+      "prefix": "reduce",
+      "body": "${1:arr}.reduce((${2:acc}, ${3:cur}) => ${4:acc}, ${5:0});",
+      "description": "Array.reduce"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "// ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
     }
   }
 }

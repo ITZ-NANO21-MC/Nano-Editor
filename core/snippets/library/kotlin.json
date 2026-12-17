@@ -1,0 +1,75 @@
+{
+  "language": "kotlin",
+  "snippets": {
+    "fun": {
+      "prefix": "fun",
+      "body": "fun ${1:name}(${2:args}): ${3:Unit} {\n    $0\n}",
+      "description": "Definición de función"
+    },
+    "class": {
+      "prefix": "class",
+      "body": "class ${1:Name}(${2:val arg: String}) {\n    $0\n}",
+      "description": "Clase"
+    },
+    "data_class": {
+      "prefix": "data",
+      "body": "data class ${1:Name}(\n    val ${2:field}: ${3:String}\n)",
+      "description": "Data class"
+    },
+    "interface": {
+      "prefix": "interface",
+      "body": "interface ${1:Name} {\n    $0\n}",
+      "description": "Interfaz"
+    },
+    "enum": {
+      "prefix": "enum",
+      "body": "enum class ${1:Name} {\n    ${2:VALUE1}, ${3:VALUE2}\n}",
+      "description": "Enum class"
+    },
+    "object": {
+      "prefix": "object",
+      "body": "object ${1:Name} {\n    $0\n}",
+      "description": "Singleton object"
+    },
+    "when": {
+      "prefix": "when",
+      "body": "when (${1:value}) {\n    ${2:pattern} -> ${3:result}\n    else -> ${4:default}\n}",
+      "description": "Expresión when"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if (${1:condition}) {\n    $0\n}",
+      "description": "Condicional if"
+    },
+    "for": {
+      "prefix": "for",
+      "body": "for (${1:item} in ${2:items}) {\n    $0\n}",
+      "description": "Bucle for"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while (${1:condition}) {\n    $0\n}",
+      "description": "Bucle while"
+    },
+    "lambda": {
+      "prefix": "lambda",
+      "body": "{ ${1:args} -> $0 }",
+      "description": "Expresión lambda"
+    },
+    "ext": {
+      "prefix": "ext",
+      "body": "fun ${1:String}.${2:name}(): ${3:Unit} {\n    $0\n}",
+      "description": "Función de extensión"
+    },
+    "coroutine": {
+      "prefix": "launch",
+      "body": "CoroutineScope(Dispatchers.IO).launch {\n    $0\n}",
+      "description": "Coroutine launch"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "// ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
+    }
+  }
+}

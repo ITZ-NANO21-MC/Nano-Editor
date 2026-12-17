@@ -1,0 +1,70 @@
+{
+  "language": "ruby",
+  "snippets": {
+    "def": {
+      "prefix": "def",
+      "body": "def ${1:name}(${2:args})\n    $0\nend",
+      "description": "Definición de método"
+    },
+    "class": {
+      "prefix": "class",
+      "body": "class ${1:Name}\n    def initialize(${2:args})\n        $0\n    end\nend",
+      "description": "Definición de clase"
+    },
+    "module": {
+      "prefix": "module",
+      "body": "module ${1:Name}\n    $0\nend",
+      "description": "Módulo"
+    },
+    "attr": {
+      "prefix": "attr",
+      "body": "attr_accessor :${1:name}",
+      "description": "attr_accessor"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if ${1:condition}\n    $0\nend",
+      "description": "Condicional if"
+    },
+    "unless": {
+      "prefix": "unless",
+      "body": "unless ${1:condition}\n    $0\nend",
+      "description": "Condicional unless"
+    },
+    "case": {
+      "prefix": "case",
+      "body": "case ${1:value}\nwhen ${2:pattern}\n    $0\nelse\n    ${3:default}\nend",
+      "description": "Sentencia case"
+    },
+    "each": {
+      "prefix": "each",
+      "body": "${1:items}.each do |${2:item}|\n    $0\nend",
+      "description": "Bucle each"
+    },
+    "map": {
+      "prefix": "map",
+      "body": "${1:items}.map { |${2:x}| ${3:x} }",
+      "description": "map"
+    },
+    "begin_rescue": {
+      "prefix": "begin",
+      "body": "begin\n    $0\nrescue => e\n    puts e.message\nend",
+      "description": "begin / rescue"
+    },
+    "hash": {
+      "prefix": "hash",
+      "body": "${1:h} = { ${2:key}: ${3:'value'} }",
+      "description": "Hash"
+    },
+    "array": {
+      "prefix": "array",
+      "body": "${1:a} = [${2:'item1'}, ${3:'item2'}]",
+      "description": "Array"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "# ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
+    }
+  }
+}

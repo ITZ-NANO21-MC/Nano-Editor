@@ -1,0 +1,75 @@
+{
+  "language": "vue",
+  "snippets": {
+    "sfc": {
+      "prefix": "sfc",
+      "body": "<script setup lang=\"ts\">\n$0\n</script>\n\n<template>\n    <div>\n        ${1:contenido}\n    </div>\n</template>\n\n<style scoped>\n\n</style>",
+      "description": "Single File Component completo"
+    },
+    "template": {
+      "prefix": "template",
+      "body": "<template>\n    <${1:div}>\n        $0\n    </${1:div}>\n</template>",
+      "description": "Bloque template"
+    },
+    "script_setup": {
+      "prefix": "script",
+      "body": "<script setup lang=\"ts\">\n$0\n</script>",
+      "description": "Bloque script setup"
+    },
+    "style_scoped": {
+      "prefix": "style",
+      "body": "<style scoped>\n$0\n</style>",
+      "description": "Bloque style scoped"
+    },
+    "ref": {
+      "prefix": "ref",
+      "body": "const ${1:value} = ref<${2:string}>(${3:''});",
+      "description": "ref reactivo"
+    },
+    "reactive": {
+      "prefix": "reactive",
+      "body": "const ${1:state} = reactive({\n    $0\n});",
+      "description": "Objeto reactive"
+    },
+    "computed": {
+      "prefix": "computed",
+      "body": "const ${1:derived} = computed(() => ${2:expr});",
+      "description": "computed"
+    },
+    "watch": {
+      "prefix": "watch",
+      "body": "watch(${1:source}, (${2:newVal}, ${3:oldVal}) => {\n    $0\n});",
+      "description": "watch"
+    },
+    "props": {
+      "prefix": "props",
+      "body": "const props = defineProps<{\n    ${1:name}: ${2:string};\n}>();",
+      "description": "defineProps con tipos"
+    },
+    "emit": {
+      "prefix": "emit",
+      "body": "const emit = defineEmits<{\n    (e: '${1:update}', value: ${2:string}): void;\n}>();",
+      "description": "defineEmits con tipos"
+    },
+    "vfor": {
+      "prefix": "vfor",
+      "body": "<${1:li} v-for=\"${2:item} in ${3:items}\" :key=\"${2:item}.id\">\n    $0\n</${1:li}>",
+      "description": "Directiva v-for"
+    },
+    "vif": {
+      "prefix": "vif",
+      "body": "<${1:div} v-if=\"${2:condition}\">\n    $0\n</${1:div}>",
+      "description": "Directiva v-if"
+    },
+    "vmodel": {
+      "prefix": "vmodel",
+      "body": "<input v-model=\"${1:value}\" />",
+      "description": "Directiva v-model"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "<!-- ─── ${1:Sección} ─── -->",
+      "description": "Comentario en template"
+    }
+  }
+}

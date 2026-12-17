@@ -2,20 +2,94 @@
   "language": "html",
   "snippets": {
     "html": {
-      "body": "<!DOCTYPE html>\n<html>\n<head>\n    <meta charset='UTF-8'>\n    <title>${1:Title}</title>\n</head>\n<body>\n    $0\n</body>\n</html>",
+      "prefix": "html",
+      "body": "<!DOCTYPE html>\n<html lang='${1:es}'>\n<head>\n    <meta charset='UTF-8'>\n    <meta name='viewport' content='width=device-width, initial-scale=1.0'>\n    <title>${2:Title}</title>\n</head>\n<body>\n    $0\n</body>\n</html>",
       "description": "Documento HTML básico"
     },
     "div": {
+      "prefix": "div",
       "body": "<div class='${1:class}'>\n    $0\n</div>",
       "description": "Contenedor div"
     },
     "script": {
+      "prefix": "script",
       "body": "<script>\n    $0\n</script>",
       "description": "Bloque de script"
     },
     "style": {
+      "prefix": "style",
       "body": "<style>\n    $0\n</style>",
       "description": "Bloque de estilos"
+    },
+    "link": {
+      "prefix": "link",
+      "body": "<link rel='stylesheet' href='${1:styles.css}'>",
+      "description": "Enlace a hoja de estilos"
+    },
+    "img": {
+      "prefix": "img",
+      "body": "<img src='${1:url}' alt='${2:descripción}'>",
+      "description": "Imagen"
+    },
+    "a": {
+      "prefix": "a",
+      "body": "<a href='${1:url}'>${2:text}</a>",
+      "description": "Enlace"
+    },
+    "ul": {
+      "prefix": "ul",
+      "body": "<ul>\n    <li>$0</li>\n</ul>",
+      "description": "Lista desordenada"
+    },
+    "table": {
+      "prefix": "table",
+      "body": "<table>\n    <thead>\n        <tr><th>${1:Header}</th></tr>\n    </thead>\n    <tbody>\n        <tr><td>$0</td></tr>\n    </tbody>\n</table>",
+      "description": "Tabla"
+    },
+    "form": {
+      "prefix": "form",
+      "body": "<form action='${1:#}' method='${2:post}'>\n    $0\n</form>",
+      "description": "Formulario"
+    },
+    "input": {
+      "prefix": "input",
+      "body": "<input type='${1:text}' name='${2:name}' placeholder='${3:...}'>",
+      "description": "Campo de entrada"
+    },
+    "header": {
+      "prefix": "header",
+      "body": "<header>\n    $0\n</header>",
+      "description": "Cabecera semántica"
+    },
+    "nav": {
+      "prefix": "nav",
+      "body": "<nav>\n    $0\n</nav>",
+      "description": "Navegación"
+    },
+    "main": {
+      "prefix": "main",
+      "body": "<main>\n    $0\n</main>",
+      "description": "Contenido principal"
+    },
+    "section": {
+      "prefix": "section",
+      "body": "<section>\n    $0\n</section>",
+      "description": "Sección"
+    },
+    "article": {
+      "prefix": "article",
+      "body": "<article>\n    $0\n</article>",
+      "description": "Artículo"
+    },
+    "footer": {
+      "prefix": "footer",
+      "body": "<footer>\n    $0\n</footer>",
+      "description": "Pie de página"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "<!-- ─── ${1:Sección} ─── -->",
+      "description": "Comentario HTML"
     }
   }
 }

@@ -2,20 +2,89 @@
   "language": "rust",
   "snippets": {
     "fn": {
-      "body": "fn ${1:name}(${2:args}) {\n    $0\n}",
+      "prefix": "fn",
+      "body": "fn ${1:name}(${2:args}) -> ${3:()} {\n    $0\n}",
       "description": "Definición de función"
     },
     "struct": {
+      "prefix": "struct",
       "body": "struct ${1:Name} {\n    $0\n}",
       "description": "Definición de estructura"
     },
+    "enum": {
+      "prefix": "enum",
+      "body": "enum ${1:Name} {\n    ${2:Variant},\n}",
+      "description": "Enumeración"
+    },
+    "trait": {
+      "prefix": "trait",
+      "body": "trait ${1:Name} {\n    fn ${2:method}(&self);\n}",
+      "description": "Trait"
+    },
     "impl": {
+      "prefix": "impl",
       "body": "impl ${1:Name} {\n    $0\n}",
       "description": "Bloque de implementación"
     },
+    "derive": {
+      "prefix": "derive",
+      "body": "#[derive(${1:Debug}, ${2:Clone})]\n$0",
+      "description": "Atributo derive"
+    },
     "for": {
+      "prefix": "for",
       "body": "for ${1:item} in ${2:items} {\n    $0\n}",
       "description": "Bucle for"
+    },
+    "while": {
+      "prefix": "while",
+      "body": "while ${1:cond} {\n    $0\n}",
+      "description": "Bucle while"
+    },
+    "loop": {
+      "prefix": "loop",
+      "body": "loop {\n    $0\n}",
+      "description": "Bucle infinito"
+    },
+    "if": {
+      "prefix": "if",
+      "body": "if ${1:cond} {\n    $0\n}",
+      "description": "Condicional if"
+    },
+    "iflet": {
+      "prefix": "iflet",
+      "body": "if let ${1:Some(x)} = ${2:opt} {\n    $0\n}",
+      "description": "if let"
+    },
+    "match": {
+      "prefix": "match",
+      "body": "match ${1:value} {\n    ${2:Pattern} => ${3:result},\n    _ => ${4:default},\n}",
+      "description": "Expresión match"
+    },
+    "use": {
+      "prefix": "use",
+      "body": "use ${1:std::collections::HashMap};",
+      "description": "Declaración use"
+    },
+    "vec": {
+      "prefix": "vec",
+      "body": "let ${1:v}: Vec<${2:i32}> = vec![$0];",
+      "description": "Vector"
+    },
+    "unwrap": {
+      "prefix": "unwrap",
+      "body": "${1:expr}.unwrap_or(${2:default});",
+      "description": "unwrap_or"
+    },
+    "println": {
+      "prefix": "println",
+      "body": "println!(\"${1:{}}\", ${2:value});",
+      "description": "Macro println!"
+    },
+    "comment": {
+      "prefix": "comment",
+      "body": "// ─── ${1:Sección} ───",
+      "description": "Comentario de sección"
     }
   }
 }

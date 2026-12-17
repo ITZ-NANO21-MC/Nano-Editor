@@ -54,8 +54,8 @@ def test_language_resolution_filters_builtin_library():
     assert language_from_path("app.ts") == "typescript"
     assert manager.get("interface", "typescript") is not None
     assert manager.get("interface", "python") is None
-    assert {item.prefix for item in manager.all("typescript")} == {
-        "interface", "type", "fn", "enum",
+    assert {"interface", "type", "fn", "enum"} <= {
+        item.prefix for item in manager.all("typescript")
     }
 
 
