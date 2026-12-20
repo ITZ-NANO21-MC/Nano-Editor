@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 120 tareas: **110 IA** (87 ejecutables completadas + 2 descartadas + 21 pendientes) + **10 humanas (completadas)**.
+> 127 tareas: **117 IA** (94 ejecutables completadas + 2 descartadas + 21 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -165,3 +165,10 @@
 | T-118 | Añadir 15 bibliotecas de snippets por lenguaje (bash, sql, json, markdown, yaml, php, csharp, kotlin, swift, ruby, lua, jsx, vue, dockerfile, gitignore) con validación de JSON y expansión | IA | ✅ Hecho | T-114 | T-119 | hy4-flash-free · 2026-12-16 |
 | T-119 | Honrar el campo `prefix` declarado con fallback a la clave, ampliar el mapa de extensiones y resolver nombres especiales (`Dockerfile`, `.gitignore`, `.jsx`/`.tsx` → `jsx`) | IA | ✅ Hecho | T-118 | - | hy4-flash-free · 2026-12-16 |
 | T-120 | Sesión y workspace por proyecto: un único `.nano/session.json` en la raíz, `.nano/workspace.json` junto a él, restauración del último workspace antes de crear paneles y sin fallback al directorio de la aplicación | IA | ✅ Hecho | T-119 | - | hy4-flash-free · 2026-12-16 |
+| T-121 | El scroll acompaña al cursor al insertar saltos de línea, con sincronización de números de línea | IA | ✅ Hecho | T-120 | T-122 | hy4-flash-free · 2026-12-18 |
+| T-122 | Deshacer seguro: las cargas programáticas no ensucian la pila de undo y una pestaña Untitled no restaura el archivo anterior | IA | ✅ Hecho | T-121 | T-123 | hy4-flash-free · 2026-12-18 |
+| T-123 | Retroceso inteligente por niveles de indentación estilo VS Code (tab stops de 4 columnas) | IA | ✅ Hecho | T-122 | T-124 | hy4-flash-free · 2026-12-18 |
+| T-124 | Guías visuales de indentación: líneas verticales por nivel de bloque sin alterar el contenido | IA | ✅ Hecho | T-123 | T-125 | hy4-flash-free · 2026-12-18 |
+| T-125 | Enrutamiento real del backend y modelo por función (autocompletado y generador de snippets) al cambiar backend en la UI | IA | ✅ Hecho | T-124 | T-126 | hy4-flash-free · 2026-12-18 |
+| T-126 | Ninguna excepción de IA aparece o se inserta como autocompletado; fallback a LiteLLM con modelo válido | IA | ✅ Hecho | T-125 | T-127 | hy4-flash-free · 2026-12-18 |
+| T-127 | session.json guarda y restaura la tipografía y el backend/modelo de IA por función | IA | ✅ Hecho | T-126 | hy4-flash-free · 2026-12-18 | - |

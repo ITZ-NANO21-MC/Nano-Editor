@@ -8,6 +8,20 @@ from __future__ import annotations
 import tkinter
 from typing import Tuple
 
+def reset_undo_stack(widget) -> None:
+    """Limpiar la pila de undo tras una escritura programática (T-122).
+
+    Cargar un archivo o cambiar de pestaña no es una acción del usuario: si
+    queda en el historial, un ``Ctrl+Z`` posterior puede borrar el contenido
+    recién cargado o restaurar el de la pestaña anterior.
+    """
+    target = getattr(widget, "_textbox", widget)
+    try:
+        target.edit_reset()
+    except (AttributeError, tkinter.TclError):
+        pass
+
+
 _COMMENT = {
     "python": ("#", ""), "javascript": ("//", ""), "typescript": ("//", ""),
     "java": ("//", ""), "c": ("//", ""), "cpp": ("//", ""),
@@ -99,6 +113,51 @@ def toggle_comment(widget, language: str = "python") -> Tuple[int, int]:
         delta = len(marker) + 1
     _write(widget, lines, line, max(0, col + delta))
     return line, max(0, col + delta)
+
+
+def smart_backspace(widget, indent_size: int = 4) -> bool:
+    """Retroceso que recorre niveles de indentación (T-123).
+
+    Devuelve ``True`` si la tecla fue consumida; con selección activa o en
+    texto normal delega en el borrado por defecto del widget.
+    """
+    try:
+        if widget.tag_ranges("sel"):
+            return False
+    except (AttributeError, tkinter.TclError):
+        return False
+
+    try:
+        line, col = map(int, widget.index(tkinter.INSERT).split("."))
+        text = widget.get(f"{line}.0", f"{line}.end")
+    except (AttributeError, ValueError, tkinter.TclError):
+        return False
+
+    prefix = text[:col]
+    if prefix and all(char in " \t" for char in prefix):
+        # Un tab equivale a un nivel completo (4 columnas).
+        width = sum(indent_size if char == "\t" else 1 for char in prefix)
+        step = width - ((width - 1) // indent_size) * indent_size
+        removed = 0
+        count = 0
+        for char in reversed(prefix):
+            removed += indent_size if char == "\t" else 1
+            count += 1
+            if removed >= step:
+                break
+        target = col - count
+        widget.delete(f"{line}.{target}", f"{line}.{col}")
+        widget.mark_set(tkinter.INSERT, f"{line}.{target}")
+        return True
+
+    if col == 0 and text and text[0] in " \t":
+        leading = text[: len(text) - len(text.lstrip(" \t"))]
+        count = 1 if leading[0] == "\t" else min(indent_size, len(leading))
+        widget.delete(f"{line}.0", f"{line}.{count}")
+        widget.mark_set(tkinter.INSERT, f"{line}.0")
+        return True
+
+    return False
 
 
 def indent_selection(widget, outdent: bool = False) -> Tuple[int, int]:

@@ -2,6 +2,8 @@
 import customtkinter
 import tkinter
 from core.text_area import CodeEditor
+from core import text_edit_commands as edits
+from core.indent_guides import apply_indent_guides
 from core.line_numbers import LineNumbers
 from typing import Optional
 from event_bus import event_bus, Events
@@ -208,7 +210,11 @@ class TabManager(customtkinter.CTkFrame):
         # Clear and load content
         self.text_area.delete("1.0", "end")
         self.text_area.insert("1.0", tab.content)
-        
+        # T-122: cargar contenido no debe dejar historial de undo; si no, un
+        # Ctrl+Z posterior borraría el archivo o restauraría la pestaña previa.
+        edits.reset_undo_stack(self.text_area)
+        apply_indent_guides(self.text_area)
+
         # Restore cursor and scroll position
         try:
             self.text_area.mark_set(customtkinter.INSERT, tab.cursor_position)

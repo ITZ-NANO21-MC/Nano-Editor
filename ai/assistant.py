@@ -16,7 +16,10 @@ class AIAssistant:
         self.ai_client = client or AIClient()
 
     def _get_model(self) -> str:
-        """Get the model for the active backend."""
+        """Modelo del backend efectivo del cliente inyectado (T-125)."""
+        resolver = getattr(self.ai_client, "resolve_model", None)
+        if callable(resolver):
+            return resolver()
         backend = str(config.get('AI_BACKEND', 'litellm') or 'litellm').strip().lower()
         if is_opencode_backend(backend):
             return config.get('OPENCODE_MODEL', 'opencode/hy4-flash-free')

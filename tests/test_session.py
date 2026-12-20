@@ -45,6 +45,7 @@ class _Var:
 class MockSettingsPanel:
     def __init__(self):
         self.font_size_var = _Var(13)
+        self.font_family_var = _Var("monospace")
         self.style_var = _Var("monokai")
         self.show_terminal_var = _Var(True)
         self.show_ai_var = _Var(True)
@@ -112,8 +113,8 @@ class MockApp:
         tab = MockTab(path)
         self.tab_manager.tabs.append(tab)
     
-    def update_font_size(self, size):
-        pass
+    def update_font_size(self, size, family=None):
+        self.font_args = (size, family)
     
     def set_syntax_theme(self, theme):
         pass
@@ -310,3 +311,45 @@ def test_restore_workspace_loads_project_marker(temp_workspace, isolated_global)
         assert app.workspace_manager.folders == [temp_workspace, extra]
     finally:
         shutil.rmtree(extra)
+
+
+def test_session_persists_font_family_and_ai_roles(temp_workspace, monkeypatch):
+    """T-127: la sesión conserva la fuente y el backend/modelo por función."""
+    from config import config
+    from core.session_manager import SessionManager
+
+    values = {
+        "AI_BACKEND": "opencode",
+        "AI_MODEL": "gemini/gemini-2.0-flash",
+        "OPENCODE_MODEL": "opencode/big-pickle",
+        "AUTOCOMPLETE_BACKEND": "opencode-cli",
+        "AUTOCOMPLETE_MODEL": "opencode/big-pickle",
+        "SNIPPET_BACKEND": "litellm",
+    }
+    monkeypatch.setattr(config, "get", lambda key, default=None: values.get(key, default))
+    monkeypatch.setattr(config, "set", lambda key, value: values.__setitem__(key, str(value)))
+
+    app = MockApp(temp_workspace)
+    app.settings_panel.font_size_var.set(16)
+    app.settings_panel.font_family_var.set("Consolas")
+    sm = SessionManager(app)
+    sm.save_session()
+
+    data = json.loads(sm.session_path.read_text(encoding="utf-8"))
+    assert data["ui"]["font_family"] == "Consolas"
+    assert data["ui"]["ai"]["backend"] == "opencode"
+    assert data["ui"]["ai"]["roles"]["autocomplete"] == {
+        "backend": "opencode-cli", "model": "opencode/big-pickle",
+    }
+
+    app2 = MockApp(temp_workspace)
+    sm2 = SessionManager(app2)
+    sm2.restore_session()
+
+    assert app2.settings_panel.font_size_var.get() == 16
+    assert app2.settings_panel.font_family_var.get() == "Consolas"
+    assert app2.font_args == (16, "Consolas")
+    assert config.get("AUTOCOMPLETE_BACKEND") == "opencode-cli"
+
+    app.destroy()
+    app2.destroy()

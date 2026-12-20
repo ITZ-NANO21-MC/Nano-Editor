@@ -4,6 +4,15 @@ import os
 from pathlib import Path
 from logger import logger
 
+# T-127: backend/modelo guardados por función de IA.
+_AI_ROLE_KEYS = {
+    "agent": ("AGENT_BACKEND", "AGENT_MODEL"),
+    "assistant": ("ASSISTANT_BACKEND", "ASSISTANT_MODEL"),
+    "terminal": ("TERMINAL_BACKEND", "TERMINAL_MODEL"),
+    "autocomplete": ("AUTOCOMPLETE_BACKEND", "AUTOCOMPLETE_MODEL"),
+    "snippet": ("SNIPPET_BACKEND", "SNIPPET_MODEL"),
+}
+
 
 class SessionManager:
     """Manages saving and restoring the editor session state."""
@@ -191,12 +200,15 @@ class SessionManager:
         if hasattr(self.app, 'settings_panel'):
             sp = self.app.settings_panel
             ui["font_size"] = sp.font_size_var.get()
+            ui["font_family"] = sp.font_family_var.get()
             ui["syntax_theme"] = sp.style_var.get()
             ui["show_terminal"] = sp.show_terminal_var.get()
             ui["show_ai"] = sp.show_ai_var.get()
             ui["provider"] = sp.provider_var.get()
             ui["model"] = sp.ai_model_var.get()
         
+        ui["ai"] = self._collect_ai_state()
+
         if hasattr(self.app, 'sidebar') and hasattr(self.app.sidebar, 'current_view'):
             ui["sidebar_view"] = self.app.sidebar.current_view
         
@@ -208,18 +220,71 @@ class SessionManager:
         
         return ui
 
+    def _collect_ai_state(self) -> dict:
+        """Backend y modelo globales y por función (T-127)."""
+        from config import config
+
+        roles = {}
+        for role, (backend_key, model_key) in _AI_ROLE_KEYS.items():
+            backend = str(config.get(backend_key, "") or "")
+            model = str(config.get(model_key, "") or "")
+            if backend or model:
+                roles[role] = {"backend": backend, "model": model}
+        return {
+            "backend": str(config.get("AI_BACKEND", "litellm") or "litellm"),
+            "model": str(config.get("AI_MODEL", "gemini/gemini-2.0-flash") or ""),
+            "opencode_model": str(config.get("OPENCODE_MODEL", "") or ""),
+            "roles": roles,
+        }
+
+    def _restore_ai_state(self, ai: dict) -> None:
+        """Aplicar a `config` los backends/modelos guardados en la sesión."""
+        if not isinstance(ai, dict):
+            return
+        from config import config
+
+        roles = ai.get("roles") or {}
+        for role, data in roles.items():
+            keys = _AI_ROLE_KEYS.get(str(role))
+            if not keys or not isinstance(data, dict):
+                continue
+            if data.get("backend"):
+                config.set(keys[0], data["backend"])
+            if data.get("model"):
+                config.set(keys[1], data["model"])
+        for key, value in (
+            ("AI_BACKEND", ai.get("backend")),
+            ("AI_MODEL", ai.get("model")),
+            ("OPENCODE_MODEL", ai.get("opencode_model")),
+        ):
+            if value:
+                config.set(key, value)
+
+        from event_bus import Events, event_bus
+
+        event_bus.emit(Events.AI_BACKEND_CHANGED, config.get("AI_BACKEND", "litellm"))
+
     def _restore_ui_state(self, ui: dict):
         """Restore UI configuration from session data."""
         if not ui:
             return
-            
+
+        # La configuración de IA se restaura aunque no haya panel de ajustes.
+        self._restore_ai_state(ui.get("ai", {}))
+
         if hasattr(self.app, 'settings_panel'):
             sp = self.app.settings_panel
             
+            family_var = getattr(sp, "font_family_var", None)
+            family = ui.get("font_family", family_var.get() if family_var else "monospace")
+            if family_var and "font_family" in ui:
+                family_var.set(family)
             if "font_size" in ui:
                 sp.font_size_var.set(ui["font_size"])
-                self.app.update_font_size(ui["font_size"])
-            
+                self.app.update_font_size(ui["font_size"], family)
+            elif "font_family" in ui:
+                self.app.update_font_size(sp.font_size_var.get(), family)
+
             if "syntax_theme" in ui:
                 sp.style_var.set(ui["syntax_theme"])
                 self.app.set_syntax_theme(ui["syntax_theme"])

@@ -561,6 +561,10 @@ class AIModelSettingsWindow(SettingsWindowBase):
     def _set_role_backend(self, key, choice):
         value = "" if choice == "(global)" else str(choice)
         self.config.set(key, value)
+        self.config.save()
+        # T-125: los clientes ya creados (autocompletado, snippets…) deben
+        # refrescar su backend; si no, siguen usando el backend anterior.
+        event_bus.emit(Events.AI_BACKEND_CHANGED, key)
         self.model_status.configure(text=f"{key}: {choice or '(global)'}")
 
     def _set_api_key_visibility(self, visible: bool) -> None:

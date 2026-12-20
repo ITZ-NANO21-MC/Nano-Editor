@@ -8,6 +8,8 @@ from core.completion_popup import CompletionPopup
 from core.prefix_replacement import current_word_prefix, replace_current_prefix
 from core.completion_provider import keyword_suggestions, merge_unique
 from core import text_edit_commands as edits
+from core.cursor import keep_cursor_visible
+from core.indent_guides import apply_indent_guides, visible_start
 from core.async_highlighter import AsyncHighlighter
 from core.snippets import (
     GLOBAL_SCOPE,
@@ -49,6 +51,7 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.bind("<Control-Shift-Return>", lambda event: self._edit_command("insert_above"))
         self.bind("<Control-slash>", lambda event: self._edit_command("comment"))
         self.bind("<Shift-Tab>", lambda event: self._edit_command("outdent"))
+        self.bind("<BackSpace>", self._on_smart_backspace)
         self.bind("<Control-z>", lambda event: self._edit_command("undo"))
         self.bind("<Control-y>", lambda event: self._edit_command("redo"))
         self.bind("<Up>", lambda event: self._on_completion_up(event))
@@ -249,9 +252,19 @@ class CodeEditor(customtkinter.CTkTextbox):
             if text.rstrip().endswith(":"):
                 indent += "    "
             self.insert(tkinter.INSERT, "\n" + indent)
+            keep_cursor_visible(self)
         except (ValueError, tkinter.TclError):
             return "break"
         return "break"
+
+    def reset_undo_stack(self) -> None:
+        """Limpiar el historial tras una carga programática (T-122)."""
+        edits.reset_undo_stack(self)
+
+    def _on_smart_backspace(self, event):
+        """T-123: un Retroceso recorre un nivel de indentación."""
+        if edits.smart_backspace(self):
+            return "break"
 
     def _edit_command(self, name: str) -> str:
         """Ejecuta un comando de edición de T-108."""
@@ -433,6 +446,9 @@ class CodeEditor(customtkinter.CTkTextbox):
                 self.line_numbers.redraw()
 
             if self.edit_modified():
+                # Solo la ventana visible: recorrer miles de líneas en cada
+                # pulsación haría el editor perceptiblemente lento.
+                apply_indent_guides(self, max_lines=120, start_line=visible_start(self))
                 self.highlight_text_async()
                 self.edit_modified(False)
         except tkinter.TclError:

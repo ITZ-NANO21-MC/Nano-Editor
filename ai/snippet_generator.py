@@ -6,7 +6,6 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from ai.backend import is_opencode_backend
 from config import config
 from core.snippets import Snippet, load_snippet_file
 from ai.client import AIClient
@@ -57,10 +56,15 @@ def generate_snippet(
     active_client = client or AIClient().backend_for("snippet")
     if model:
         active_model = model
-    elif is_opencode_backend(config.get("AI_BACKEND", "litellm")):
-        active_model = config.get("OPENCODE_MODEL", "opencode/hy4-flash-free")
     else:
-        active_model = config.get("AI_MODEL", "gemini/gemini-2.0-flash")
+        # T-125: el modelo debe corresponder al backend real del cliente,
+        # no al backend global (que puede ser distinto para este rol).
+        resolver = getattr(active_client, "resolve_model", None)
+        active_model = (
+            resolver()
+            if callable(resolver)
+            else config.get("AI_MODEL", "gemini/gemini-2.0-flash")
+        )
     prompt = build_create_snippet_prompt(language, description, requested_prefix)
     response = active_client.chat_completion(
         messages=[{"role": "user", "content": prompt}],

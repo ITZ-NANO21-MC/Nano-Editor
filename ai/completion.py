@@ -20,6 +20,10 @@ _ERROR_TEXT_PATTERNS = (
     "api error", "invalid api key", "unauthorized", "forbidden",
     "traceback (most recent call last)", "connection error",
     "cuota excedida", "demasiadas solicitudes", "inténtalo más tarde",
+    # T-126: errores de proveedor/litellm que antes se insertaban como código.
+    "badrequest", "bad request", "litellm.", "litellm:",
+    "llm provider not provided", "provider you are trying to call",
+    "docs.litellm.ai", "unknown provider", "provider not provided",
 )
 _TRACEBACK_RE = re.compile(r'File ".*", line \d+')
 
@@ -302,7 +306,11 @@ Return ONLY valid JSON, no explanations."""
         if not text:
             return False
         lowered = text.lower().strip()
-        if lowered.startswith(("error:", "api error:", "exception:", "traceback")):
+        # Prefijos de error con emoji (⚠️, 🚫, ⏳, ❌) usados por `Backend`.
+        stripped = lowered.lstrip("⚠️🚫⏳❌ ")
+        if stripped.startswith(("error:", "api error:", "exception:", "traceback")):
+            return True
+        if lowered.startswith(("⚠️", "🚫", "⏳", "❌")):
             return True
         if _TRACEBACK_RE.search(text):
             return True
