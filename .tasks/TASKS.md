@@ -135,7 +135,7 @@
 | T-088 | Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente | IA | ⬜ Pendiente | T-087 | T-089 | space-bunny |
 | T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | T-088 | T-090 | deepseek-v4.1-flash |
 | T-090 | Documentar idiomas y actualizar paneles About/Shortcuts con funciones, atajos y versión reales | IA | ⬜ Pendiente | T-089, T-104, T-108 | T-107 | big-pickle |
-| T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ⬜ Pendiente | T-109 | T-093 | deepseek-v4.1-flash |
+| T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ✅ Hecho | T-109 | T-093 | deepseek-v4.1-flash · 2026-12-22 · 696e186 |
 | T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ⬜ Pendiente | T-096 | T-098 | space-bunny |
 | T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ⬜ Pendiente | T-091 | T-096 | deepseek-v4.1-flash |
 | T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ✅ Hecho | T-099 | T-103 | deepseek-v4.1-flash · 2026-12-13 · a8d3d28 |
