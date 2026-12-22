@@ -1,28 +1,170 @@
 """Tab management system for multiple file editing."""
+import os
+import stat
+from typing import Any, Optional
+
 import customtkinter
 import tkinter
-from core.text_area import CodeEditor
+
 from core import text_edit_commands as edits
 from core.indent_guides import apply_indent_guides
 from core.line_numbers import LineNumbers
-from typing import Optional
-from event_bus import event_bus, Events
+from core.text_area import CodeEditor
+from event_bus import Events, event_bus
+
+
+FileSignature = tuple[int, int]
+
+
+def get_file_signature(file_path: Optional[str]) -> Optional[FileSignature]:
+    """Return ``(mtime_ns, size)`` for a regular file, or ``None`` if inaccessible."""
+    if not file_path:
+        return None
+    try:
+        st = os.stat(file_path)
+    except OSError:
+        return None
+    if not stat.S_ISREG(st.st_mode):
+        return None
+    return (st.st_mtime_ns, st.st_size)
+
+
+def scan_tabs_for_external_changes(
+    entries: list[tuple[Any, str, Optional[FileSignature], bool]],
+) -> list[dict[str, Any]]:
+    """Inspect tab snapshots against disk without touching Tkinter widgets.
+
+    Each entry is ``(token, file_path, known_signature, modified)``.
+    """
+    results: list[dict[str, Any]] = []
+    for token, file_path, known_signature, modified in entries:
+        current_signature = get_file_signature(file_path)
+        if current_signature is None:
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "missing",
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
+        if known_signature is None:
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "baseline",
+                    "signature": current_signature,
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
+        if current_signature == known_signature:
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "unchanged",
+                    "signature": current_signature,
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
+        if modified:
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "conflict",
+                    "signature": current_signature,
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
+        try:
+            with open(file_path, encoding="utf-8") as handle:
+                content = handle.read()
+        except (OSError, UnicodeDecodeError):
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "unreadable",
+                    "signature": current_signature,
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
+        results.append(
+            {
+                "token": token,
+                "path": file_path,
+                "status": "reload",
+                "signature": current_signature,
+                "snapshot_signature": known_signature,
+                "content": content,
+            }
+        )
+
+    return results
+
+
+def _replace_editor_text_silently(widget: Any, content: str) -> None:
+    """Replace widget text without treating it as a user edit or leaving undo history."""
+    prev_suppress = getattr(widget, "_suppress_modified_event", False)
+    try:
+        widget._suppress_modified_event = True
+    except AttributeError:
+        pass
+    try:
+        widget.delete("1.0", "end")
+        widget.insert("1.0", content)
+        # T-122: cargar contenido no debe dejar historial de undo; si no, un
+        # Ctrl+Z posterior borraría el archivo o restauraría la pestaña previa.
+        edits.reset_undo_stack(widget)
+        apply_indent_guides(widget)
+        target = getattr(widget, "_textbox", widget)
+        try:
+            target.edit_modified(False)
+        except (AttributeError, tkinter.TclError):
+            pass
+    finally:
+        try:
+            widget._suppress_modified_event = prev_suppress
+        except AttributeError:
+            pass
 
 
 class EditorTab:
     """Represents a single editor tab."""
-    
+
     def __init__(self, file_path: Optional[str] = None):
         self.file_path = file_path
         self.content = ""
         self.modified = False
         self.cursor_position = "1.0"
         self.scroll_position = 0.0
-    
+        self.disk_signature: Optional[FileSignature] = None
+        self.external_conflict_signature: Optional[FileSignature] = None
+        self.external_missing_notified = False
+
+    def record_disk_state(self, signature: Optional[FileSignature] = None) -> None:
+        """Update the last known on-disk signature and clear external alerts."""
+        if signature is None and self.file_path:
+            signature = get_file_signature(self.file_path)
+        self.disk_signature = signature
+        self.external_conflict_signature = None
+        self.external_missing_notified = False
+
     def get_title(self) -> str:
         """Get tab title."""
         if self.file_path:
-            import os
             name = os.path.basename(self.file_path)
             return f"{'*' if self.modified else ''}{name}"
         return "Untitled*" if self.modified else "Untitled"
@@ -200,38 +342,77 @@ class TabManager(customtkinter.CTkFrame):
         except (tkinter.TclError, ValueError, IndexError):
             current_tab.scroll_position = 0.0
     
+    def reload_tab(
+        self,
+        index: int,
+        content: str,
+        signature: Optional[FileSignature] = None,
+    ) -> None:
+        """Reload a clean tab from disk while preserving cursor and scroll."""
+        if index < 0 or index >= len(self.tabs):
+            return
+
+        tab = self.tabs[index]
+        is_active = index == self.current_tab_index
+
+        if is_active:
+            try:
+                tab.cursor_position = self.text_area.index(customtkinter.INSERT)
+            except (tkinter.TclError, ValueError):
+                pass
+            try:
+                yview = self.text_area.yview()
+                raw_scroll = float(yview[0]) if yview else 0.0
+                tab.scroll_position = max(0.0, min(1.0, raw_scroll))
+            except (tkinter.TclError, ValueError, IndexError):
+                pass
+
+        tab.content = content
+        tab.modified = False
+        if hasattr(tab, "record_disk_state"):
+            tab.record_disk_state(signature)
+
+        if is_active:
+            TabManager._load_current_tab(self)
+
+        self.update_tab_title(index)
+
     def _load_current_tab(self) -> None:
         """Load current tab content."""
         if self.current_tab_index < 0:
             return
-        
+
         tab = self.tabs[self.current_tab_index]
-        
-        # Clear and load content
-        self.text_area.delete("1.0", "end")
-        self.text_area.insert("1.0", tab.content)
-        # T-122: cargar contenido no debe dejar historial de undo; si no, un
-        # Ctrl+Z posterior borraría el archivo o restauraría la pestaña previa.
-        edits.reset_undo_stack(self.text_area)
-        apply_indent_guides(self.text_area)
+
+        # Clear and load content without firing <<Modified>> as a user edit
+        _replace_editor_text_silently(self.text_area, tab.content)
+
+        # Record baseline disk state on first load for clean file tabs
+        if (
+            getattr(tab, "file_path", None)
+            and getattr(tab, "disk_signature", None) is None
+            and not getattr(tab, "modified", False)
+            and hasattr(tab, "record_disk_state")
+        ):
+            tab.record_disk_state()
 
         # Restore cursor and scroll position
         try:
             self.text_area.mark_set(customtkinter.INSERT, tab.cursor_position)
         except (tkinter.TclError, ValueError):
             self.text_area.mark_set(customtkinter.INSERT, "1.0")
-        
+
         try:
             if isinstance(tab.scroll_position, (int, float)):
                 self.text_area.yview_moveto(tab.scroll_position)
         except (tkinter.TclError, ValueError):
             pass
-        
+
         # Set file_path for syntax highlighting
         self.text_area.file_path = tab.file_path
         if tab.file_path:
             self.text_area.highlight_text()
-        
+
         # Update line numbers with current file for breakpoint tracking
         if hasattr(self, 'line_numbers') and self.line_numbers and tab.file_path:
             self.line_numbers.set_current_file(tab.file_path)

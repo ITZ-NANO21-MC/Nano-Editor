@@ -33,6 +33,7 @@ class CodeEditor(customtkinter.CTkTextbox):
         except (AttributeError, tkinter.TclError):
             pass
         self.line_numbers = None
+        self._suppress_modified_event = False
         self.highlighter = SyntaxHighlighter(self)
         self.async_highlighter = AsyncHighlighter(delay_ms=300)
         self.bind("<<Modified>>", self.on_text_changed)
@@ -441,6 +442,8 @@ class CodeEditor(customtkinter.CTkTextbox):
         self.line_numbers = line_numbers
 
     def on_text_changed(self, *args):
+        if getattr(self, "_suppress_modified_event", False):
+            return
         try:
             if self.line_numbers:
                 self.line_numbers.redraw()
