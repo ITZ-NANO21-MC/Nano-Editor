@@ -1,5 +1,6 @@
 """Explorador de tests con resultados en vivo."""
 import os
+import tkinter as tk
 from datetime import datetime
 from tkinter import ttk
 
@@ -7,6 +8,7 @@ import customtkinter as ctk
 
 from core.testing import ERROR, FAILED, PASSED, SKIPPED, TestRunner
 from core.testing.test_runner import DiscoveredTest
+from event_bus import Events, event_bus
 
 
 def group_tests(tests: list[DiscoveredTest]) -> dict[str, dict[str, list[DiscoveredTest]]]:
@@ -23,9 +25,11 @@ class TestExplorer(ctk.CTkFrame):
     def __init__(self, master, app=None, runner=None):
         super().__init__(master, fg_color=("#F3F3F3", "#252526"), corner_radius=0)
         self.app = app
+        self._destroyed = False
         self.runner = runner or TestRunner(root_dir=os.getcwd())
         self.runner.add_listener(self._on_runner_event)
         self._items: dict[str, str] = {}
+        event_bus.subscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
 
         header = ctk.CTkFrame(self, height=35, fg_color=("#E8E8E8", "#2D2D2D"), corner_radius=0)
         header.pack(fill="x")
@@ -40,7 +44,7 @@ class TestExplorer(ctk.CTkFrame):
         ctk.CTkButton(toolbar, text="Refrescar", width=80, command=self.refresh).pack(side="left", padx=2)
         ctk.CTkButton(toolbar, text="Run all", width=70, command=self.run_all).pack(side="left", padx=2)
         ctk.CTkButton(toolbar, text="Run selected", width=95, command=self.run_selected).pack(side="left", padx=2)
-        ctk.CTkButton(toolbar, text="Stop", width=50, command=self.runner.cancel).pack(side="left", padx=2)
+        ctk.CTkButton(toolbar, text="Stop", width=50, command=self.stop).pack(side="left", padx=2)
         ctk.CTkButton(toolbar, text="Historial", width=75, command=self.show_history).pack(side="left", padx=2)
 
         self.history_var = ctk.StringVar(value="")
@@ -64,9 +68,46 @@ class TestExplorer(ctk.CTkFrame):
 
         self.refresh()
 
+    def _on_workspace_changed(self, folders):
+        if self._destroyed:
+            return
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+
+        if self.runner is not None:
+            try:
+                self.runner.remove_listener(self._on_runner_event)
+            except Exception:
+                pass
+
+        root = None
+        if isinstance(folders, (list, tuple)):
+            root = next((folder for folder in folders if folder), None)
+
+        if root:
+            self.runner = TestRunner(
+                root_dir=root,
+                history_dir=os.path.join(root, ".nano", "testing"),
+            )
+            self.runner.add_listener(self._on_runner_event)
+        else:
+            self.runner = None
+
+        if self.app is not None and hasattr(self.app, "test_runner"):
+            self.app.test_runner = self.runner
+
+        self.refresh()
+        self.refresh_history()
+
     def refresh(self):
         self.tree.delete(*self.tree.get_children(""))
         self._items.clear()
+        if self.runner is None:
+            self.status.configure(text="Sin workspace activo")
+            return
         for file_name, classes in group_tests(self.runner.discover()).items():
             file_id = self.tree.insert("", "end", text=file_name, values=[file_name], open=True)
             for class_name, tests in classes.items():
@@ -81,10 +122,16 @@ class TestExplorer(ctk.CTkFrame):
                     self._items[test.node_id] = item
 
     def run_all(self):
+        if self.runner is None:
+            self.status.configure(text="Sin workspace activo")
+            return
         if not self.runner.run_async():
             self.status.configure(text="Ya hay una ejecución en curso")
 
     def run_selected(self):
+        if self.runner is None:
+            self.status.configure(text="Sin workspace activo")
+            return
         selection = self.tree.selection()
         if not selection:
             self.run_all()
@@ -94,10 +141,28 @@ class TestExplorer(ctk.CTkFrame):
         if not self.runner.run_async(target):
             self.status.configure(text="Ya hay una ejecución en curso")
 
+    def stop(self):
+        if self.runner is not None:
+            self.runner.cancel()
+
     def _on_runner_event(self, event, payload):
-        self.after(0, lambda: self._handle_event(event, payload))
+        if self._destroyed:
+            return
+        try:
+            if not self.winfo_exists():
+                return
+            self.after(0, lambda: self._handle_event(event, payload))
+        except tk.TclError:
+            pass
 
     def _handle_event(self, event, payload):
+        if self._destroyed:
+            return
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
         if event == "started":
             self.status.configure(text="Ejecutando tests...")
             for item in self._items.values():
@@ -171,5 +236,14 @@ class TestExplorer(ctk.CTkFrame):
         )
 
     def destroy(self):
-        self.runner.remove_listener(self._on_runner_event)
+        self._destroyed = True
+        try:
+            event_bus.unsubscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
+        except Exception:
+            pass
+        if self.runner is not None:
+            try:
+                self.runner.remove_listener(self._on_runner_event)
+            except Exception:
+                pass
         super().destroy()
