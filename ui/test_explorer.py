@@ -1,5 +1,7 @@
 """Explorador de tests con resultados en vivo."""
 import os
+import queue
+import threading
 import tkinter as tk
 from datetime import datetime
 from tkinter import ttk
@@ -26,6 +28,8 @@ class TestExplorer(ctk.CTkFrame):
         super().__init__(master, fg_color=("#F3F3F3", "#252526"), corner_radius=0)
         self.app = app
         self._destroyed = False
+        self._generation = 0
+        self._refresh_queue: queue.Queue = queue.Queue()
         self.runner = runner or TestRunner(root_dir=os.getcwd())
         self.runner.add_listener(self._on_runner_event)
         self._items: dict[str, str] = {}
@@ -66,7 +70,27 @@ class TestExplorer(ctk.CTkFrame):
         )
         self.status.pack(fill="x", padx=8, pady=6)
 
-        self.refresh()
+        history = getattr(self.runner, "history", None)
+        entries = history.load_history(limit=10) if history else []
+        self._apply_refresh(
+            group_tests(self.runner.discover()), entries, self._generation, self.runner
+        )
+        self._poll_refresh()
+
+    def _poll_refresh(self):
+        """Drena en el hilo de Tk los resultados calculados en segundo plano."""
+        if self._destroyed:
+            return
+        try:
+            while True:
+                grouped, entries, generation, runner = self._refresh_queue.get_nowait()
+                self._apply_refresh(grouped, entries, generation, runner)
+        except queue.Empty:
+            pass
+        try:
+            self.after(50, self._poll_refresh)
+        except (tk.TclError, RuntimeError):
+            pass
 
     def _on_workspace_changed(self, folders):
         if self._destroyed:
@@ -77,8 +101,11 @@ class TestExplorer(ctk.CTkFrame):
         except tk.TclError:
             return
 
+        # Invalida callbacks `after` ya encolados y cancela ejecuciones del root anterior.
+        self._generation += 1
         if self.runner is not None:
             try:
+                self.runner.cancel()
                 self.runner.remove_listener(self._on_runner_event)
             except Exception:
                 pass
@@ -99,27 +126,61 @@ class TestExplorer(ctk.CTkFrame):
         if self.app is not None and hasattr(self.app, "test_runner"):
             self.app.test_runner = self.runner
 
+        self.status.configure(text="Sin ejecuciones")
         self.refresh()
-        self.refresh_history()
 
     def refresh(self):
+        """Descubre tests e historial en segundo plano y aplica en el hilo de Tk."""
+        generation = self._generation
+        runner = self.runner
+        if runner is None:
+            self._apply_refresh({}, [], generation, runner)
+            return
+
+        def _compute():
+            try:
+                grouped = group_tests(runner.discover())
+            except Exception:
+                grouped = {}
+            history = getattr(runner, "history", None)
+            entries = history.load_history(limit=10) if history else []
+            self._refresh_queue.put((grouped, entries, generation, runner))
+
+        threading.Thread(target=_compute, daemon=True).start()
+
+    def _apply_refresh(self, grouped, history_entries, generation, runner):
+        if self._destroyed or generation != self._generation:
+            return
+        try:
+            if not self.winfo_exists():
+                return
+        except tk.TclError:
+            return
+
         self.tree.delete(*self.tree.get_children(""))
         self._items.clear()
-        if self.runner is None:
+        if runner is None:
             self.status.configure(text="Sin workspace activo")
-            return
-        for file_name, classes in group_tests(self.runner.discover()).items():
-            file_id = self.tree.insert("", "end", text=file_name, values=[file_name], open=True)
-            for class_name, tests in classes.items():
-                parent = file_id
-                if class_name:
-                    parent = self.tree.insert(file_id, "end", text=class_name, values=[class_name], open=True)
-                for test in tests:
-                    item = self.tree.insert(
-                        parent, "end", text=test.name,
-                        values=[test.node_id, test.line],
-                    )
-                    self._items[test.node_id] = item
+        else:
+            for file_name, classes in grouped.items():
+                file_id = self.tree.insert("", "end", text=file_name, values=[file_name], open=True)
+                for class_name, tests in classes.items():
+                    parent = file_id
+                    if class_name:
+                        parent = self.tree.insert(
+                            file_id, "end", text=class_name, values=[class_name], open=True
+                        )
+                    for test in tests:
+                        item = self.tree.insert(
+                            parent, "end", text=test.name,
+                            values=[test.node_id, test.line],
+                        )
+                        self._items[test.node_id] = item
+
+        self._history_entries = history_entries
+        labels = [self._history_label(entry, index) for index, entry in enumerate(history_entries, 1)]
+        self.history_menu.configure(values=labels)
+        self.history_var.set(labels[0] if labels else "")
 
     def run_all(self):
         if self.runner is None:
@@ -148,15 +209,16 @@ class TestExplorer(ctk.CTkFrame):
     def _on_runner_event(self, event, payload):
         if self._destroyed:
             return
+        generation = self._generation
         try:
             if not self.winfo_exists():
                 return
-            self.after(0, lambda: self._handle_event(event, payload))
+            self.after(0, lambda: self._handle_event(event, payload, generation))
         except tk.TclError:
             pass
 
-    def _handle_event(self, event, payload):
-        if self._destroyed:
+    def _handle_event(self, event, payload, generation):
+        if self._destroyed or generation != self._generation:
             return
         try:
             if not self.winfo_exists():
@@ -236,13 +298,17 @@ class TestExplorer(ctk.CTkFrame):
         )
 
     def destroy(self):
+        if self._destroyed:
+            return
         self._destroyed = True
+        self._generation += 1
         try:
             event_bus.unsubscribe(Events.WORKSPACE_CHANGED, self._on_workspace_changed)
         except Exception:
             pass
         if self.runner is not None:
             try:
+                self.runner.cancel()
                 self.runner.remove_listener(self._on_runner_event)
             except Exception:
                 pass
