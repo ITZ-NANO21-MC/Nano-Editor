@@ -2,7 +2,11 @@
 import customtkinter as ctk
 import tkinter as tk
 from tkinter import filedialog, messagebox
-from core.tab_manager import TabManager, scan_tabs_for_external_changes
+from core.tab_manager import (
+    TabManager,
+    scan_tabs_for_external_changes,
+    signature_from_stat,
+)
 from core.snippets import SnippetManager
 from ui.file_tree import VSCodeFileTree, VSCodeSections
 from ui.sidebar import VSCodeSidebar, SearchPanel, SettingsPanel
@@ -42,6 +46,7 @@ from ai.handler import AIHandler
 from core.file_handler import FileHandler
 from ui.menu_bar import ModernMenuBar
 import os
+import queue
 import shlex
 import shutil
 import threading
@@ -239,7 +244,10 @@ class App(ctk.CTk, AIHandler, FileHandler):
         event_bus.subscribe(Events.USER_NOTIFICATION, self._on_user_notification)
 
         # T-093: monitor de cambios externos en disco sin bloquear el hilo de Tk
+        self._closing = False
         self._external_check_inflight = False
+        self._external_results: queue.Queue = queue.Queue()
+        self._external_drain_after = None
         self._external_poll_after = self.after(2000, self._poll_external_changes)
 
         self.update_status_bar()
@@ -476,6 +484,8 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
     def check_external_changes(self, background: bool = True) -> None:
         """Detectar cambios externos en pestañas abiertas sin bloquear la UI."""
+        if getattr(self, "_closing", False):
+            return
         if getattr(self, "_external_check_inflight", False):
             return
         tab_manager = getattr(self, "tab_manager", None)
@@ -491,18 +501,72 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
         self._external_check_inflight = True
         if not background:
-            results = scan_tabs_for_external_changes(entries)
+            try:
+                results = scan_tabs_for_external_changes(entries)
+            except Exception:
+                logger.exception("Error comprobando cambios externos")
+                self._external_check_inflight = False
+                return
             self._apply_external_changes(results)
             return
 
         def worker() -> None:
-            results = scan_tabs_for_external_changes(entries)
             try:
-                self.after(0, lambda: self._apply_external_changes(results))
-            except (tk.TclError, RuntimeError):
-                self._external_check_inflight = False
+                results = scan_tabs_for_external_changes(entries)
+            except Exception:
+                logger.exception("Error comprobando cambios externos")
+                results = []
+            # Solo se comparte estado por cola; el hilo de Tk drena el resultado.
+            self._external_results.put(results)
 
         threading.Thread(target=worker, daemon=True).start()
+        try:
+            self._external_drain_after = self.after(50, self._drain_external_results)
+        except (tk.TclError, RuntimeError):
+            self._external_check_inflight = False
+
+    def _drain_external_results(self) -> None:
+        """Aplicar en el hilo de Tk los resultados escaneados en segundo plano."""
+        self._external_drain_after = None
+        if getattr(self, "_closing", False):
+            self._external_check_inflight = False
+            return
+        try:
+            results = self._external_results.get_nowait()
+        except queue.Empty:
+            if getattr(self, "_external_check_inflight", False):
+                try:
+                    self._external_drain_after = self.after(
+                        50, self._drain_external_results
+                    )
+                except (tk.TclError, RuntimeError):
+                    self._external_check_inflight = False
+            return
+        self._apply_external_changes(results)
+
+    def _tab_has_unsaved_changes(self, tab) -> bool:
+        """Comprobar si la pestaña tiene ediciones locales, incluso sin flag modified."""
+        if getattr(tab, "modified", False):
+            return True
+        tab_manager = getattr(self, "tab_manager", None)
+        if tab_manager is None:
+            return False
+        tabs = getattr(tab_manager, "tabs", None)
+        current_index = getattr(tab_manager, "current_tab_index", -1)
+        if (
+            not isinstance(current_index, int)
+            or not tabs
+            or not (0 <= current_index < len(tabs))
+            or tabs[current_index] is not tab
+        ):
+            return False
+        text_area = getattr(tab_manager, "text_area", None)
+        if text_area is None:
+            return False
+        try:
+            return text_area.get("1.0", "end-1c") != getattr(tab, "content", "")
+        except (tk.TclError, AttributeError, RuntimeError):
+            return False
 
     def _notify_external_conflict(self, tab, index: int, signature) -> None:
         """Avisar una vez por firma externa sin sobrescribir cambios locales."""
@@ -522,6 +586,8 @@ class App(ctk.CTk, AIHandler, FileHandler):
     def _apply_external_changes(self, results: list[dict]) -> None:
         """Aplicar resultados del escaneo de disco en el hilo de Tkinter."""
         self._external_check_inflight = False
+        if getattr(self, "_closing", False):
+            return
         tab_manager = getattr(self, "tab_manager", None)
         if tab_manager is None:
             return
@@ -537,6 +603,9 @@ class App(ctk.CTk, AIHandler, FileHandler):
             status = result.get("status")
             signature = result.get("signature")
             snapshot_signature = result.get("snapshot_signature")
+            if getattr(tab, "disk_signature", None) != snapshot_signature:
+                # La pestaña se guardó/recargó mientras el escaneo estaba en vuelo.
+                continue
 
             if status == "baseline":
                 if getattr(tab, "disk_signature", None) is None:
@@ -547,9 +616,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
                 if getattr(tab, "external_conflict_signature", None) is not None:
                     tab.external_conflict_signature = None
             elif status == "reload":
-                if getattr(tab, "disk_signature", None) != snapshot_signature:
-                    continue
-                if tab.modified:
+                if self._tab_has_unsaved_changes(tab):
                     self._notify_external_conflict(tab, index, signature)
                     continue
                 tab_manager.reload_tab(index, result["content"], signature=signature)
@@ -559,6 +626,8 @@ class App(ctk.CTk, AIHandler, FileHandler):
                     self.update_status_bar()
             elif status == "conflict":
                 tab.external_missing_notified = False
+                if not self._tab_has_unsaved_changes(tab):
+                    continue
                 self._notify_external_conflict(tab, index, signature)
             elif status in ("missing", "unreadable"):
                 if not getattr(tab, "external_missing_notified", False):
@@ -725,11 +794,13 @@ class App(ctk.CTk, AIHandler, FileHandler):
             
             with open(tab.file_path, "w", encoding="utf-8") as f:
                 f.write(content)
+                f.flush()
+                signature = signature_from_stat(os.fstat(f.fileno()))
             
             tab.modified = False
             tab.content = content
             if hasattr(tab, "record_disk_state"):
-                tab.record_disk_state()
+                tab.record_disk_state(signature)
             self.tab_manager.update_tab_title()
             self.status_bar.set_file_path(f"Saved: {tab.file_path}")
             logger.info(f"Saved: {tab.file_path}")
@@ -1269,13 +1340,15 @@ class App(ctk.CTk, AIHandler, FileHandler):
 
     def _on_close(self):
         """Handle window close: save session and exit."""
-        poll_after = getattr(self, "_external_poll_after", None)
-        if poll_after is not None:
-            try:
-                self.after_cancel(poll_after)
-            except (tk.TclError, RuntimeError):
-                pass
-            self._external_poll_after = None
+        self._closing = True
+        for attr in ("_external_poll_after", "_external_drain_after"):
+            after_id = getattr(self, attr, None)
+            if after_id is not None:
+                try:
+                    self.after_cancel(after_id)
+                except (tk.TclError, RuntimeError):
+                    pass
+                setattr(self, attr, None)
         try:
             self.session_manager.save_session()
         except Exception as e:

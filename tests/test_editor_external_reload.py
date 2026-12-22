@@ -1,6 +1,8 @@
 """Tests TDD para T-093: recarga automática y detección de conflicto externo."""
 import os
+import queue
 import threading
+import time
 import tkinter
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -33,6 +35,7 @@ def test_get_file_signature_handles_valid_missing_and_directory(tmp_path):
     assert get_file_signature(str(tmp_path / "missing.py")) is None
     assert get_file_signature(str(tmp_path)) is None
     assert get_file_signature(None) is None
+    assert get_file_signature("ruta\x00invalida.py") is None
 
 
 def test_scan_external_changes_clean_dirty_missing_and_unreadable(tmp_path):
@@ -83,6 +86,23 @@ def test_scan_external_changes_clean_dirty_missing_and_unreadable(tmp_path):
     assert by_token["t_same"]["status"] == "unchanged"
     assert by_token["t_new"]["status"] == "baseline"
     assert by_token["t_new"]["signature"] == same_sig
+
+
+def test_scan_reload_uses_signature_of_opened_file(tmp_path):
+    from core.tab_manager import get_file_signature, scan_tabs_for_external_changes
+
+    f = tmp_path / "race.py"
+    f.write_text("v1\n", encoding="utf-8")
+    old_sig = get_file_signature(str(f))
+    _write_and_bump(f, "v2 estable\n")
+    actual_sig = get_file_signature(str(f))
+
+    with patch("core.tab_manager.get_file_signature", return_value=(999, 999)):
+        results = scan_tabs_for_external_changes([("t1", str(f), old_sig, False)])
+
+    assert results[0]["status"] == "reload"
+    assert results[0]["content"] == "v2 estable\n"
+    assert results[0]["signature"] == actual_sig
 
 
 def test_scan_external_changes_handles_permission_error(tmp_path):
@@ -200,6 +220,13 @@ def _make_fake_app(tabs, current_index=0):
     tab_manager = MagicMock()
     tab_manager.tabs = list(tabs)
     tab_manager.current_tab_index = current_index
+    tab_manager.text_area = SimpleNamespace(
+        get=lambda _start, _end: (
+            tab_manager.tabs[tab_manager.current_tab_index].content
+            if tab_manager.tabs
+            else ""
+        )
+    )
 
     status_bar = MagicMock()
     notifications = []
@@ -208,12 +235,19 @@ def _make_fake_app(tabs, current_index=0):
     fake = SimpleNamespace(
         tab_manager=tab_manager,
         status_bar=status_bar,
+        _closing=False,
         _external_check_inflight=False,
+        _external_results=queue.Queue(),
+        _external_drain_after=None,
         _show_user_notification=lambda msg, kind="info": notifications.append((kind, msg)),
         update_status_bar=MagicMock(),
-        after=lambda _ms, fn: (scheduled.append(fn), fn())[0],
+        after=lambda _ms, fn: (scheduled.append(fn), len(scheduled))[1],
     )
     fake._apply_external_changes = lambda results: App._apply_external_changes(fake, results)
+    fake._drain_external_results = lambda: App._drain_external_results(fake)
+    fake._tab_has_unsaved_changes = (
+        lambda tab: App._tab_has_unsaved_changes(fake, tab)
+    )
     fake._notify_external_conflict = (
         lambda tab, index, sig: App._notify_external_conflict(fake, tab, index, sig)
     )
@@ -306,7 +340,7 @@ def test_app_dirty_conflict_warns_once_without_overwriting(tmp_path):
     assert "conflicto" in msg.lower() or "sin guardar" in msg.lower()
 
 
-def test_app_background_check_does_not_block_and_applies_via_after(tmp_path):
+def test_app_background_check_uses_queue_and_applies_in_tk_thread(tmp_path):
     from core.editor_view import App
     from core.tab_manager import EditorTab, get_file_signature
 
@@ -318,25 +352,65 @@ def test_app_background_check_does_not_block_and_applies_via_after(tmp_path):
     tab.disk_signature = get_file_signature(str(f))
     _write_and_bump(f, "v2\n")
 
-    done = threading.Event()
     fake = _make_fake_app([tab], current_index=0)
     caller_thread = threading.get_ident()
-    worker_threads = []
-
+    applied_threads = []
     original_apply = fake._apply_external_changes
 
     def _capture_apply(results):
-        worker_threads.append(threading.get_ident())
+        applied_threads.append(threading.get_ident())
         original_apply(results)
-        done.set()
 
     fake._apply_external_changes = _capture_apply
-    fake.after = lambda _ms, fn: fn()
 
     App.check_external_changes(fake, background=True)
-    assert done.wait(timeout=3.0)
-    assert worker_threads and worker_threads[0] != caller_thread
+    assert len(fake._scheduled) == 1, "debe programar el drenaje en el hilo de Tk"
+
+    deadline = time.monotonic() + 3.0
+    while fake._external_results.empty() and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert not fake._external_results.empty()
+    fake.tab_manager.reload_tab.assert_not_called()
+
+    fake._scheduled.pop(0)()
+    assert applied_threads == [caller_thread]
     fake.tab_manager.reload_tab.assert_called_once()
+
+
+def test_app_discards_stale_conflict_and_missing_results(tmp_path):
+    from core.editor_view import App
+    from core.tab_manager import EditorTab
+
+    f = tmp_path / "stale.py"
+    f.write_text("v1\n", encoding="utf-8")
+    tab = EditorTab(str(f))
+    tab.content = "cambios locales"
+    tab.modified = True
+    tab.disk_signature = (9, 9)
+
+    fake = _make_fake_app([tab], current_index=0)
+    App._apply_external_changes(
+        fake,
+        [
+            {
+                "token": tab,
+                "path": str(f),
+                "status": "conflict",
+                "snapshot_signature": (1, 1),
+                "signature": (2, 2),
+            },
+            {
+                "token": tab,
+                "path": str(f),
+                "status": "missing",
+                "snapshot_signature": (1, 1),
+            },
+        ],
+    )
+
+    assert fake._notifications == []
+    assert tab.external_conflict_signature is None
+    assert tab.external_missing_notified is False
 
 
 def test_save_file_records_disk_signature_to_avoid_self_reload(tmp_path):
@@ -393,3 +467,122 @@ def test_app_missing_and_unreadable_notify_once_without_exceptions(tmp_path):
     assert len(fake._notifications) == 2
     assert all(kind == "warning" for kind, _ in fake._notifications)
 
+
+def test_app_dirty_safeguard_blocks_reload_even_without_modified_flag(tmp_path):
+    from core.editor_view import App
+    from core.tab_manager import EditorTab, get_file_signature
+
+    f = tmp_path / "safeguard.py"
+    f.write_text("v1\n", encoding="utf-8")
+    tab = EditorTab(str(f))
+    tab.content = "v1\n"
+    tab.modified = False
+    tab.disk_signature = get_file_signature(str(f))
+    _write_and_bump(f, "v2\n")
+
+    fake = _make_fake_app([tab], current_index=0)
+    fake.tab_manager.text_area = SimpleNamespace(get=lambda _s, _e: "v1\nlocal\n")
+
+    App.check_external_changes(fake, background=False)
+
+    fake.tab_manager.reload_tab.assert_not_called()
+    assert tab.content == "v1\n"
+    assert len(fake._notifications) == 1
+    assert fake._notifications[0][0] == "warning"
+
+
+@pytest.mark.skipif(not os.environ.get("DISPLAY"), reason="Requiere display X11")
+def test_real_editor_typing_marks_modified_and_blocks_external_reload(tmp_path):
+    import customtkinter as ctk
+
+    from core.editor_view import App
+    from core.tab_manager import TabManager, get_file_signature
+
+    f = tmp_path / "real.py"
+    f.write_text("v1\n", encoding="utf-8")
+    root = ctk.CTk()
+    root.withdraw()
+    manager = TabManager(root)
+    manager.text_area.highlight_text_async = lambda: None
+    try:
+        tab = manager.get_current_tab()
+        tab.file_path = str(f)
+        tab.content = "v1\n"
+        tab.modified = False
+        manager._load_current_tab()
+        root.update()
+        assert tab.disk_signature == get_file_signature(str(f))
+        assert tab.modified is False
+
+        manager.text_area.insert("end-1c", "local\n")
+        root.update()
+        assert tab.modified is True
+
+        _write_and_bump(f, "v2 externa\n")
+        notifications = []
+        fake = SimpleNamespace(
+            tab_manager=manager,
+            status_bar=MagicMock(),
+            _closing=False,
+            _external_check_inflight=False,
+            _external_results=queue.Queue(),
+            _external_drain_after=None,
+            _show_user_notification=lambda msg, kind="info": notifications.append((kind, msg)),
+            update_status_bar=MagicMock(),
+            after=lambda _ms, fn: 0,
+        )
+        fake._apply_external_changes = lambda results: App._apply_external_changes(fake, results)
+        fake._drain_external_results = lambda: App._drain_external_results(fake)
+        fake._tab_has_unsaved_changes = (
+            lambda tab_: App._tab_has_unsaved_changes(fake, tab_)
+        )
+        fake._notify_external_conflict = (
+            lambda tab_, idx, sig: App._notify_external_conflict(fake, tab_, idx, sig)
+        )
+
+        App.check_external_changes(fake, background=False)
+
+        assert manager.text_area.get("1.0", "end-1c") == "v1\nlocal\n"
+        assert tab.modified is True
+        assert len(notifications) == 1
+        assert notifications[0][0] == "warning"
+        assert "real.py" in notifications[0][1]
+    finally:
+        manager.destroy()
+        root.destroy()
+
+
+def test_focus_in_triggers_external_check_and_ignores_child_widgets():
+    from core.editor_view import App
+
+    calls = []
+    fake = SimpleNamespace(check_external_changes=lambda: calls.append(1))
+
+    App._on_window_focus_in(fake, None)
+    App._on_window_focus_in(fake, SimpleNamespace(widget=fake))
+    App._on_window_focus_in(fake, SimpleNamespace(widget=object()))
+
+    assert len(calls) == 2
+
+
+def test_close_cancels_external_poll_and_drain_timers():
+    from core.editor_view import App
+
+    canceled = []
+    fake = SimpleNamespace(
+        _closing=False,
+        _external_poll_after="poll-id",
+        _external_drain_after="drain-id",
+        after_cancel=lambda after_id: canceled.append(after_id),
+        session_manager=MagicMock(),
+        destroy=MagicMock(),
+    )
+
+    App._on_close(fake)
+
+    assert fake._closing is True
+    assert canceled == ["poll-id", "drain-id"]
+    assert fake._external_poll_after is None
+    assert fake._external_drain_after is None
+    fake.session_manager.save_session.assert_called_once()
+    fake.destroy.assert_called_once()

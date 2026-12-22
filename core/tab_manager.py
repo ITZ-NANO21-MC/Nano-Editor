@@ -16,17 +16,22 @@ from event_bus import Events, event_bus
 FileSignature = tuple[int, int]
 
 
+def signature_from_stat(st: os.stat_result) -> Optional[FileSignature]:
+    """Return ``(mtime_ns, size)`` for a regular file stat, or ``None``."""
+    if not stat.S_ISREG(st.st_mode):
+        return None
+    return (st.st_mtime_ns, st.st_size)
+
+
 def get_file_signature(file_path: Optional[str]) -> Optional[FileSignature]:
     """Return ``(mtime_ns, size)`` for a regular file, or ``None`` if inaccessible."""
     if not file_path:
         return None
     try:
         st = os.stat(file_path)
-    except OSError:
+    except (OSError, ValueError, TypeError):
         return None
-    if not stat.S_ISREG(st.st_mode):
-        return None
-    return (st.st_mtime_ns, st.st_size)
+    return signature_from_stat(st)
 
 
 def scan_tabs_for_external_changes(
@@ -88,8 +93,10 @@ def scan_tabs_for_external_changes(
 
         try:
             with open(file_path, encoding="utf-8") as handle:
+                before_signature = signature_from_stat(os.fstat(handle.fileno()))
                 content = handle.read()
-        except (OSError, UnicodeDecodeError):
+                after_signature = signature_from_stat(os.fstat(handle.fileno()))
+        except (OSError, UnicodeDecodeError, ValueError):
             results.append(
                 {
                     "token": token,
@@ -101,12 +108,37 @@ def scan_tabs_for_external_changes(
             )
             continue
 
+        if before_signature is None or before_signature != after_signature:
+            # El archivo cambió mientras se leía o dejó de ser un fichero regular.
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "unreadable",
+                    "signature": current_signature,
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
+        if before_signature == known_signature:
+            results.append(
+                {
+                    "token": token,
+                    "path": file_path,
+                    "status": "unchanged",
+                    "signature": before_signature,
+                    "snapshot_signature": known_signature,
+                }
+            )
+            continue
+
         results.append(
             {
                 "token": token,
                 "path": file_path,
                 "status": "reload",
-                "signature": current_signature,
+                "signature": before_signature,
                 "snapshot_signature": known_signature,
                 "content": content,
             }
@@ -207,6 +239,7 @@ class TabManager(customtkinter.CTkFrame):
         
         self.line_numbers.text_widget = self.text_area
         self.text_area.set_line_numbers(self.line_numbers)
+        self.text_area.on_user_edit = self._mark_current_tab_modified
         
         # Create first tab and switch to it
         first_tab = self.new_tab()
@@ -328,6 +361,16 @@ class TabManager(customtkinter.CTkFrame):
             tab_frame, btn, close_btn = self.tab_buttons[index]
             btn.configure(text=tab.get_title())
     
+    def _mark_current_tab_modified(self) -> None:
+        """Marcar la pestaña activa como modificada tras una edición del usuario."""
+        if not (0 <= self.current_tab_index < len(self.tabs)):
+            return
+        tab = self.tabs[self.current_tab_index]
+        if getattr(tab, "modified", False):
+            return
+        tab.modified = True
+        self.update_tab_title(self.current_tab_index)
+
     def _save_current_tab_state(self) -> None:
         """Save current tab state."""
         if self.current_tab_index < 0:

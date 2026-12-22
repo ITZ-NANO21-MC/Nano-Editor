@@ -34,6 +34,7 @@ class CodeEditor(customtkinter.CTkTextbox):
             pass
         self.line_numbers = None
         self._suppress_modified_event = False
+        self.on_user_edit = None
         self.highlighter = SyntaxHighlighter(self)
         self.async_highlighter = AsyncHighlighter(delay_ms=300)
         self.bind("<<Modified>>", self.on_text_changed)
@@ -454,6 +455,8 @@ class CodeEditor(customtkinter.CTkTextbox):
                 apply_indent_guides(self, max_lines=120, start_line=visible_start(self))
                 self.highlight_text_async()
                 self.edit_modified(False)
+                if callable(getattr(self, "on_user_edit", None)):
+                    self.on_user_edit()
         except tkinter.TclError:
             pass
 
