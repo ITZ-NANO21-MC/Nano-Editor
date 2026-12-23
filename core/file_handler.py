@@ -111,7 +111,12 @@ class FileHandler:
         if command:
             if hasattr(self, 'terminal_panel'):
                 self.terminal_panel.run_command(command)
-                if not self.terminal_panel.winfo_viewable():
+                is_visible = (
+                    self._is_grid_managed(self.terminal_panel)
+                    if hasattr(self, "_is_grid_managed")
+                    else self.terminal_panel.winfo_viewable()
+                )
+                if not is_visible:
                     self.toggle_terminal()
         else:
             messagebox.showinfo("Run", f"No run command configured for {ext} files")

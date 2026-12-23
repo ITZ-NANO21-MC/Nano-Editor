@@ -74,6 +74,9 @@ class TaskRunner:
         # Ensure terminal is visible
         if hasattr(self.app, 'terminal'):
             self.app.terminal.grid()
+            refresh = getattr(self.app, "_refresh_layout_weights", None)
+            if callable(refresh):
+                refresh()
             # Set working directory directly on the terminal
             if cwd and os.path.isdir(cwd):
                 self.app.terminal.cwd = cwd

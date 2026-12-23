@@ -57,6 +57,12 @@ from ui.visual_feedback import VisualFeedback
 
 
 class App(ctk.CTk, AIHandler, FileHandler):
+    _EDITOR_ROW_WEIGHT = 70
+    _TERMINAL_ROW_WEIGHT = 15
+    _GEMINI_ROW_WEIGHT = 15
+    _SIDEBAR_MINSIZE = 48
+    _PANEL_CONTAINER_MINSIZE = 250
+
     def __init__(self):
         super().__init__()
         
@@ -108,15 +114,16 @@ class App(ctk.CTk, AIHandler, FileHandler):
         # Content area
         content = ctk.CTkFrame(main, fg_color="transparent")
         content.pack(fill="both", expand=True)
+        self.content = content
         
         # Grid configuration
-        content.grid_rowconfigure(0, weight=70)   # Editor: 70%
-        content.grid_rowconfigure(1, weight=15)   # Terminal: 15%
-        content.grid_rowconfigure(2, weight=15)   # Gemini panel: 15%
+        content.grid_rowconfigure(0, weight=self._EDITOR_ROW_WEIGHT)    # Editor: 70%
+        content.grid_rowconfigure(1, weight=self._TERMINAL_ROW_WEIGHT)  # Terminal: 15%
+        content.grid_rowconfigure(2, weight=self._GEMINI_ROW_WEIGHT)    # Gemini panel: 15%
         
-        content.grid_columnconfigure(0, weight=0, minsize=48)  # Sidebar
-        content.grid_columnconfigure(1, weight=0, minsize=250) # Panel
-        content.grid_columnconfigure(2, weight=1)              # Editor
+        content.grid_columnconfigure(0, weight=0, minsize=self._SIDEBAR_MINSIZE)          # Sidebar
+        content.grid_columnconfigure(1, weight=0, minsize=self._PANEL_CONTAINER_MINSIZE)  # Panel
+        content.grid_columnconfigure(2, weight=1)                                         # Editor
         
         return main, content
 
@@ -199,6 +206,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
             on_capture=self._on_debug_capture
         )
         self.debug_panel_view.exec_controller = self._exec_controller
+        self._refresh_layout_weights()
 
     def _init_components(self):
         """Initialize logic components."""
@@ -300,31 +308,81 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.tab_manager.text_area.bind("<Control-x>", self.cut_text)
         self.tab_manager.text_area.bind("<Control-v>", self.paste_text)
 
+    @staticmethod
+    def _is_grid_managed(widget) -> bool:
+        """Return True when a widget is currently placed in the grid."""
+        try:
+            return bool(widget.grid_info())
+        except (tk.TclError, AttributeError, RuntimeError):
+            return False
+
+    def _refresh_layout_weights(self) -> None:
+        """Reconfigura pesos y minsize del grid principal según los paneles visibles."""
+        content = getattr(self, "content", None)
+        if content is None:
+            return
+
+        panel_container = getattr(self, "panel_container", None)
+        terminal = getattr(self, "terminal", None) or getattr(self, "terminal_panel", None)
+        gemini = getattr(self, "gemini_panel", None)
+
+        panel_visible = bool(
+            getattr(self, "file_tree_visible", False)
+            and panel_container is not None
+            and self._is_grid_managed(panel_container)
+        )
+        terminal_visible = bool(terminal is not None and self._is_grid_managed(terminal))
+        gemini_visible = bool(gemini is not None and self._is_grid_managed(gemini))
+
+        editor_weight = self._EDITOR_ROW_WEIGHT
+        terminal_weight = self._TERMINAL_ROW_WEIGHT if terminal_visible else 0
+        gemini_weight = self._GEMINI_ROW_WEIGHT if gemini_visible else 0
+        if not terminal_visible:
+            editor_weight += self._TERMINAL_ROW_WEIGHT
+        if not gemini_visible:
+            editor_weight += self._GEMINI_ROW_WEIGHT
+
+        content.grid_rowconfigure(0, weight=editor_weight)
+        content.grid_rowconfigure(1, weight=terminal_weight)
+        content.grid_rowconfigure(2, weight=gemini_weight)
+
+        content.grid_columnconfigure(0, weight=0, minsize=self._SIDEBAR_MINSIZE)
+        content.grid_columnconfigure(
+            1,
+            weight=0,
+            minsize=self._PANEL_CONTAINER_MINSIZE if panel_visible else 0,
+        )
+        content.grid_columnconfigure(2, weight=1)
+
+    def _ensure_panel_container_visible(self) -> None:
+        """Asegura que la columna de paneles laterales sea visible y actualiza pesos."""
+        if not self.file_tree_visible or not self._is_grid_managed(self.panel_container):
+            self.panel_container.grid()
+            self.file_tree_visible = True
+        self._refresh_layout_weights()
+
     def toggle_file_tree(self):
-        if self.file_tree_visible:
+        if self.file_tree_visible and self._is_grid_managed(self.panel_container):
             self.panel_container.grid_remove()
             self.file_tree_visible = False
         else:
             self.panel_container.grid()
             self.file_tree_visible = True
+        self._refresh_layout_weights()
     
     def show_explorer(self):
         """Show explorer panel."""
         self._hide_all_panels()
         self.explorer_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.explorer_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
     
     def show_search(self):
         """Show search panel."""
         self._hide_all_panels()
         self.search_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.search_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
             
     def show_task_runner(self):
         """Show a dialog to run workspace tasks."""
@@ -423,45 +481,35 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self._hide_all_panels()
         self.source_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.source_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
     
     def show_run_debug(self):
         """Show run and debug panel."""
         self._hide_all_panels()
         self.run_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.run_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
     
     def show_ai_assistant(self):
         """Show AI assistant panel."""
         self._hide_all_panels()
         self.ai_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.ai_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
     
     def show_extensions(self):
         """Show extensions panel."""
         self._hide_all_panels()
         self.extensions_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.extensions_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
     
     def show_tests(self):
         """Show the Test Explorer panel."""
         self._hide_all_panels()
         self.test_explorer.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.test_explorer
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
 
     def _poll_plugins(self):
         manager = getattr(self, "plugin_manager", None)
@@ -705,18 +753,14 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self._hide_all_panels()
         self.settings_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.settings_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
     
     def show_agent(self):
         """Show Agent panel."""
         self._hide_all_panels()
         self.agent_panel.grid(row=0, column=0, rowspan=3, sticky="nsew")
         self.current_panel = self.agent_panel
-        if not self.file_tree_visible:
-            self.panel_container.grid()
-            self.file_tree_visible = True
+        self._ensure_panel_container_visible()
 
     def show_account(self):
         """Show account info."""
@@ -730,16 +774,18 @@ class App(ctk.CTk, AIHandler, FileHandler):
             panel.grid_remove()
 
     def toggle_terminal(self):
-        if self.terminal.winfo_viewable():
+        if self._is_grid_managed(self.terminal):
             self.terminal.grid_remove()
         else:
             self.terminal.grid()
+        self._refresh_layout_weights()
 
     def toggle_gemini(self):
-        if self.gemini_panel.winfo_viewable():
+        if self._is_grid_managed(self.gemini_panel):
             self.gemini_panel.grid_remove()
         else:
             self.gemini_panel.grid()
+        self._refresh_layout_weights()
 
     def open_find_replace_window(self):
         FindReplaceWindow(self, self.tab_manager.text_area).grab_set()

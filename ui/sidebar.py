@@ -922,3 +922,7 @@ class SettingsPanel(ctk.CTkFrame):
             self.app.gemini_panel.grid()
         else:
             self.app.gemini_panel.grid_remove()
+
+        refresh = getattr(self.app, "_refresh_layout_weights", None)
+        if callable(refresh):
+            refresh()
