@@ -155,8 +155,8 @@ class ModernMenuBar(ctk.CTkFrame):
                 ("No plugins cargados", lambda: None)
             ]),
             ("Terminal", [
-                ("Show Terminal", lambda: app.terminal.grid()),
-                ("Hide Terminal", lambda: app.terminal.grid_remove()),
+                ("Show Terminal", lambda: self._set_terminal_visible(True)),
+                ("Hide Terminal", lambda: self._set_terminal_visible(False)),
                 ("Clear", lambda: app.terminal.clear_terminal())
             ]),
             ("AI Assistant", [
@@ -325,3 +325,13 @@ class ModernMenuBar(ctk.CTkFrame):
         finally:
             # Sin grab, los clics fuera llegan al toplevel y _on_root_event cierra.
             menu.grab_release()
+
+    def _set_terminal_visible(self, visible: bool) -> None:
+        """Muestra u oculta el terminal y reajusta los pesos del grid principal."""
+        if visible:
+            self.app.terminal.grid()
+        else:
+            self.app.terminal.grid_remove()
+        refresh = getattr(self.app, "_refresh_layout_weights", None)
+        if callable(refresh):
+            refresh()
