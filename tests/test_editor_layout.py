@@ -241,6 +241,24 @@ def test_menu_bar_terminal_show_hide_refreshes_layout_weights():
     assert _row_weights(app.content) == (70, 15, 15)
 
 
+def test_task_runner_showing_terminal_refreshes_layout_weights():
+    from core.tasks.task_runner import TaskRunner
+
+    app = _make_fake_app(terminal_visible=False, gemini_visible=False)
+    app.workspace_manager = SimpleNamespace(folders=[])
+    app.terminal._execute_command = lambda command: None
+    app._refresh_layout_weights()
+    assert _row_weights(app.content) == (100, 0, 0)
+
+    runner = TaskRunner.__new__(TaskRunner)
+    runner.app = app
+    runner.tasks = {"build": {"label": "build", "command": "echo ok"}}
+
+    assert runner.execute_task("build") is True
+    assert app.terminal.grid_info()
+    assert _row_weights(app.content) == (85, 15, 0)
+
+
 @pytest.mark.skipif(
     not os.environ.get("DISPLAY"),
     reason="Requiere un display X11 (variable DISPLAY)",
