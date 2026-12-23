@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 127 tareas: **117 IA** (100 ejecutables completadas + 2 descartadas + 15 pendientes) + **10 humanas (completadas)**.
+> 127 tareas: **117 IA** (101 ejecutables completadas + 2 descartadas + 14 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -140,7 +140,7 @@
 | T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ✅ Hecho | T-091 | T-096 | deepseek-v4.1-flash · 2026-12-22 · d84e885 |
 | T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ✅ Hecho | T-099 | T-103 | deepseek-v4.1-flash · 2026-12-13 · a8d3d28 |
 | T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ✅ Hecho | T-103 | T-102 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
-| T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ⬜ Pendiente | T-093 | T-092 | space-bunny |
+| T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ✅ Hecho | T-093 | T-092 | space-bunny · 2026-12-23 · a6069ab |
 | T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ✅ Hecho | T-100 | T-108 | deepseek-v4.1-flash · 2026-12-14 · 298a694 |
 | T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | T-092 | T-076 | deepseek-v4.1-flash |
 | T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ✅ Hecho | - | T-094 | deepseek-v4.1-flash · 2026-12-13 · 62a77f8 |
