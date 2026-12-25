@@ -217,9 +217,7 @@ def test_destroy_cancels_watcher_and_unsubscribes(tree_env, monkeypatch, tmp_pat
     monkeypatch.setattr(tree, "after_cancel", spy_cancel)
     scheduled_id = tree._watch_after_id
     assert scheduled_id is not None
-
-    called = []
-    monkeypatch.setattr(tree, "on_workspace_changed", lambda folders: called.append(folders))
+    handlers = list(tree._bus_handlers)
 
     tree.destroy()
     root.update()
@@ -227,8 +225,71 @@ def test_destroy_cancels_watcher_and_unsubscribes(tree_env, monkeypatch, tmp_pat
     assert scheduled_id in cancelled
     assert tree._watch_after_id is None
     assert tree._destroyed is True
-    event_bus.emit(Events.WORKSPACE_CHANGED, [str(tmp_path)])
-    assert called == []
+    for event, handler in handlers:
+        assert handler not in event_bus._listeners.get(event, [])
+    event_bus.emit(Events.WORKSPACE_CHANGED, [str(tmp_path)])  # sin errores ni callbacks muertos
+
+
+def test_cascade_destroy_cleans_watcher_and_subscriptions(tree_env):
+    from event_bus import Events, event_bus
+
+    tree, root, _workspace, _app = tree_env
+    handlers = list(tree._bus_handlers)
+
+    tree.event_generate("<Destroy>")
+    root.update()
+
+    assert tree._destroyed is True
+    assert tree._watch_after_id is None
+    for event, handler in handlers:
+        assert handler not in event_bus._listeners.get(event, [])
+
+
+def test_watcher_differential_sync_preserves_open_and_selection(tree_env, tmp_path):
+    from event_bus import Events, event_bus
+
+    tree, root, workspace, _app = tree_env
+    opened = []
+    listener = lambda folder: opened.append(folder)
+    event_bus.subscribe(Events.FOLDER_OPENED, listener)
+    try:
+        pkg = workspace / "pkg"
+        pkg_item = tree._find_child_by_path(tree.tree.get_children("")[0], str(pkg))
+        tree._ensure_loaded(pkg_item, str(pkg))
+        selected = pkg / "mod.py"
+        tree.reveal_file(str(selected))
+        root.update()
+        opened.clear()
+
+        external = workspace / "added_by_watcher.py"
+        external.write_text("z = 3\n")
+        removed = pkg / "mod.py"
+        removed.unlink()
+        tree._poll_workspace_changes()
+        root.update()
+
+        assert opened == []  # no reemite FOLDER_OPENED ni reinicia el cwd de la terminal
+        assert tree.tree.item(pkg_item, "open")
+        assert tree._find_child_by_path(tree.tree.get_children("")[0], str(external)) is not None
+        assert tree._find_child_by_path(pkg_item, str(removed)) is None
+    finally:
+        event_bus.unsubscribe(Events.FOLDER_OPENED, listener)
+
+
+@pytest.mark.parametrize("name", ["", ".", "..", "../escape.txt", "/tmp/abs.txt", "bad\0name"])
+def test_resolve_new_entry_path_rejects_unsafe_names(tree_env, name):
+    tree, _root, workspace, _app = tree_env
+    assert tree._resolve_new_entry_path(str(workspace), name) is None
+
+
+def test_resolve_new_entry_path_rejects_symlink_escape(tree_env, tmp_path):
+    tree, _root, workspace, _app = tree_env
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    link = workspace / "link_out"
+    link.symlink_to(outside, target_is_directory=True)
+    assert tree._resolve_new_entry_path(str(link), "escape.txt") is None
+    assert tree._resolve_new_entry_path(str(workspace), "link_out/escape.txt") is None
 
 
 def test_reveal_file_keeps_workspace_root_when_selecting_subfolder_file(tree_env):
