@@ -10,6 +10,7 @@ non-``CTkImage`` is used, and raw SVG images look blurry on HiDPI screens.
 
 import os
 import tempfile
+import tkinter as tk
 
 from PIL import Image, ImageTk
 from tkfontawesome import icon_to_image
@@ -18,6 +19,15 @@ from logger import logger
 
 _CTK_ICON_CACHE: dict = {}
 _TK_ICON_CACHE: dict = {}
+
+
+def _root_scoped(cache: dict) -> dict:
+    """Descarta el caché cuando cambia el intérprete Tk (evita `image "pyimageN" doesn't exist`)."""
+    root_id = id(tk._default_root)
+    if cache.get("__root__") != root_id:
+        cache.clear()
+        cache["__root__"] = root_id
+    return cache
 
 
 def render_icon(name: str, fill=None, width: int = 20):
@@ -53,8 +63,9 @@ def render_tk_icon(name: str, fill=None, size: int = 16, scale: float = 2.0):
     Devuelve ``None`` cuando el icono no puede renderizarse.
     """
     key = (name, fill, size, scale)
-    if key in _TK_ICON_CACHE:
-        return _TK_ICON_CACHE[key]
+    cache = _root_scoped(_TK_ICON_CACHE)
+    if key in cache:
+        return cache[key]
 
     pixels = max(1, int(round(size * scale)))
     svg = render_icon(name, fill=fill, width=pixels)
@@ -76,7 +87,7 @@ def render_tk_icon(name: str, fill=None, size: int = 16, scale: float = 2.0):
         logger.warning(f"Failed to build PhotoImage for '{name}': {e}")
         return None
 
-    _TK_ICON_CACHE[key] = image
+    cache[key] = image
     return image
 
 
@@ -91,8 +102,9 @@ def render_ctk_icon(name: str, fill=None, size: int = 20, scale: float = 2.0):
     back to :func:`render_icon`.
     """
     key = (name, fill, size, scale)
-    if key in _CTK_ICON_CACHE:
-        return _CTK_ICON_CACHE[key]
+    cache = _root_scoped(_CTK_ICON_CACHE)
+    if key in cache:
+        return cache[key]
 
     pixels = max(1, int(round(size * scale)))
     try:
@@ -132,7 +144,7 @@ def render_ctk_icon(name: str, fill=None, size: int = 20, scale: float = 2.0):
         logger.warning(f"Failed to build CTkImage for '{name}': {e}")
         return None
 
-    _CTK_ICON_CACHE[key] = image
+    cache[key] = image
     return image
 
 
