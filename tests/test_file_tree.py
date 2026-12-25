@@ -137,3 +137,53 @@ def test_workspace_changed_refreshes_tree(tree_env, tmp_path):
     root_items = tree.tree.get_children("")
     assert len(root_items) == 1
     assert tree.tree.item(root_items[0], "values")[0] == str(new_ws)
+
+
+def test_explorer_header_buttons_exist(tree_env):
+    tree, _root, _workspace, _app = tree_env
+    assert hasattr(tree, "new_file_btn")
+    assert hasattr(tree, "new_folder_btn")
+    assert hasattr(tree, "refresh_btn")
+
+
+def test_new_file_button_creates_file_in_selected_folder(tree_env, monkeypatch):
+    from tkinter import simpledialog
+
+    tree, root, workspace, _app = tree_env
+    pkg_dir = workspace / "pkg"
+    pkg_item = tree._find_child_by_path(tree.tree.get_children("")[0], str(pkg_dir))
+    assert pkg_item is not None
+    tree.tree.selection_set(pkg_item)
+
+    monkeypatch.setattr(simpledialog, "askstring", lambda *a, **kw: "created.py")
+    tree.new_file_btn.invoke()
+    root.update()
+
+    created = pkg_dir / "created.py"
+    assert created.is_file()
+    assert _selected_path(tree) == str(created)
+
+
+def test_new_folder_button_creates_folder_in_workspace_root(tree_env, monkeypatch):
+    from tkinter import simpledialog
+
+    tree, root, workspace, _app = tree_env
+    monkeypatch.setattr(simpledialog, "askstring", lambda *a, **kw: "new_dir")
+    tree.new_folder_btn.invoke()
+    root.update()
+
+    created = workspace / "new_dir"
+    assert created.is_dir()
+    assert _selected_path(tree) == str(created)
+
+
+def test_refresh_button_reloads_disk_changes(tree_env):
+    tree, root, workspace, _app = tree_env
+    external = workspace / "added_on_disk.py"
+    external.write_text("y = 2\n")
+
+    tree.refresh_btn.invoke()
+    root.update()
+
+    root_item = tree.tree.get_children("")[0]
+    assert tree._find_child_by_path(root_item, str(external)) is not None

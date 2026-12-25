@@ -4,11 +4,11 @@ import os
 import re
 import subprocess
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, simpledialog, ttk
 
 import customtkinter as ctk
 
-from core.icon_utils import render_icon, render_tk_icon
+from core.icon_utils import render_ctk_icon, render_icon, render_tk_icon
 from event_bus import Events, event_bus
 
 
@@ -44,6 +44,15 @@ class VSCodeFileTree(ctk.CTkFrame):
         # Buttons
         btn_frame = ctk.CTkFrame(header, fg_color="transparent")
         btn_frame.pack(side="right", padx=5)
+        self.new_file_btn = self._make_header_button(
+            btn_frame, "file-medical", "+", self.create_new_file
+        )
+        self.new_folder_btn = self._make_header_button(
+            btn_frame, "folder-plus", "D", self.create_new_folder
+        )
+        self.refresh_btn = self._make_header_button(
+            btn_frame, "sync-alt", "R", self.refresh
+        )
         
         # Tree container
         tree_container = ctk.CTkFrame(self, fg_color="transparent")
@@ -99,6 +108,116 @@ class VSCodeFileTree(ctk.CTkFrame):
             # Sin workspace: árbol vacío e invitación a abrir carpeta, sin
             # mostrar el directorio desde el que se lanzó el editor.
             self.on_workspace_changed([])
+
+    def _make_header_button(self, parent, icon_name: str, fallback_text: str, command):
+        """Create a compact icon button for the explorer header."""
+        icon_color = "#383838" if ctk.get_appearance_mode() == "Light" else "#CCCCCC"
+        icon_img = render_ctk_icon(icon_name, fill=icon_color, size=14)
+        btn = ctk.CTkButton(
+            parent,
+            text="" if icon_img is not None else fallback_text,
+            image=icon_img,
+            width=24,
+            height=24,
+            fg_color="transparent",
+            hover_color=("#D8D8D8", "#3C3C3C"),
+            text_color=("#383838", "#CCCCCC"),
+            corner_radius=4,
+            command=command,
+        )
+        btn.pack(side="left", padx=1)
+        return btn
+
+    def _get_target_directory(self) -> str | None:
+        """Return the selected folder, parent of selected file, or workspace root."""
+        try:
+            selection = self.tree.selection()
+            if selection:
+                values = self.tree.item(selection[0], "values")
+                if values:
+                    path, kind = values[0], values[1]
+                    if kind == "folder" and os.path.isdir(path):
+                        return path
+                    parent_dir = os.path.dirname(path)
+                    if os.path.isdir(parent_dir):
+                        return parent_dir
+        except (tk.TclError, IndexError, KeyError):
+            pass
+
+        if self.current_path and os.path.isdir(self.current_path):
+            return self.current_path
+
+        wm = getattr(self.app, "workspace_manager", None)
+        if wm and hasattr(wm, "get_folders"):
+            for folder in wm.get_folders():
+                if os.path.isdir(folder):
+                    return folder
+        return None
+
+    def _resolve_new_entry_path(self, base_dir: str, name: str | None) -> str | None:
+        """Validate and resolve a new file/folder name inside base_dir."""
+        if not name:
+            return None
+        cleaned = name.strip()
+        if not cleaned or cleaned in (".", "..") or os.path.isabs(cleaned):
+            return None
+        base_abs = os.path.abspath(base_dir)
+        target = os.path.normpath(os.path.join(base_abs, cleaned))
+        try:
+            if os.path.commonpath([base_abs, target]) != base_abs:
+                return None
+        except ValueError:
+            return None
+        if target == base_abs:
+            return None
+        return target
+
+    def create_new_file(self, name: str | None = None) -> str | None:
+        """Create a new file in the active directory, refresh, and open it."""
+        base_dir = self._get_target_directory()
+        if not base_dir:
+            return None
+        if name is None:
+            name = simpledialog.askstring("Nuevo archivo", "Nombre del archivo:", parent=self)
+        target = self._resolve_new_entry_path(base_dir, name)
+        if not target:
+            return None
+        if os.path.exists(target):
+            messagebox.showwarning("Nuevo archivo", f"Ya existe: {os.path.basename(target)}")
+            return None
+        try:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8"):
+                pass
+        except OSError as e:
+            messagebox.showerror("Error", f"No se pudo crear el archivo: {e}")
+            return None
+        self.refresh()
+        self.reveal_file(target)
+        event_bus.emit(Events.FILE_OPEN_REQUEST, target)
+        return target
+
+    def create_new_folder(self, name: str | None = None) -> str | None:
+        """Create a new folder in the active directory and reveal it."""
+        base_dir = self._get_target_directory()
+        if not base_dir:
+            return None
+        if name is None:
+            name = simpledialog.askstring("Nueva carpeta", "Nombre de la carpeta:", parent=self)
+        target = self._resolve_new_entry_path(base_dir, name)
+        if not target:
+            return None
+        if os.path.exists(target):
+            messagebox.showwarning("Nueva carpeta", f"Ya existe: {os.path.basename(target)}")
+            return None
+        try:
+            os.makedirs(target, exist_ok=False)
+        except OSError as e:
+            messagebox.showerror("Error", f"No se pudo crear la carpeta: {e}")
+            return None
+        self.refresh()
+        self.reveal_file(target)
+        return target
 
     def _create_tree_icons(self):
         """Creates PhotoImages for the treeview."""
