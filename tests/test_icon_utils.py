@@ -38,6 +38,36 @@ def test_ctk_icon_cache_is_scoped_to_active_tk_root():
         second.destroy()
 
 
+def test_icon_cache_uses_weakref_and_stays_stable_within_same_root():
+    import weakref
+
+    import customtkinter as ctk
+
+    from core import icon_utils
+
+    root = ctk.CTk()
+    root.withdraw()
+    try:
+        first = icon_utils.render_ctk_icon("folder-plus", fill="#CCCCCC", size=14)
+        second = icon_utils.render_ctk_icon("folder-plus", fill="#CCCCCC", size=14)
+        assert first is not None and first is second
+        ref = icon_utils._CTK_ICON_CACHE.get("__root__")
+        assert isinstance(ref, weakref.ref) and ref() is root
+    finally:
+        root.destroy()
+
+    replacement = ctk.CTk()
+    replacement.withdraw()
+    try:
+        # Al sustituir el root, la caché anterior se descarta aunque el id se reutilice.
+        new_icon = icon_utils.render_ctk_icon("folder-plus", fill="#CCCCCC", size=14)
+        ref2 = icon_utils._CTK_ICON_CACHE.get("__root__")
+        assert isinstance(ref2, weakref.ref) and ref2() is replacement
+        assert new_icon is not first
+    finally:
+        replacement.destroy()
+
+
 def test_tk_icon_cache_is_scoped_to_active_tk_root():
     import customtkinter as ctk
 

@@ -11,6 +11,7 @@ non-``CTkImage`` is used, and raw SVG images look blurry on HiDPI screens.
 import os
 import tempfile
 import tkinter as tk
+import weakref
 
 from PIL import Image, ImageTk
 from tkfontawesome import icon_to_image
@@ -22,11 +23,17 @@ _TK_ICON_CACHE: dict = {}
 
 
 def _root_scoped(cache: dict) -> dict:
-    """Descarta el caché cuando cambia el intérprete Tk (evita `image "pyimageN" doesn't exist`)."""
-    root_id = id(tk._default_root)
-    if cache.get("__root__") != root_id:
+    """Descarta el caché cuando cambia el intérprete Tk (evita `image "pyimageN" doesn't exist`).
+
+    Se guarda una referencia débil en vez de ``id(root)``: un ``id`` puede
+    reutilizarse tras recolectar el root anterior y dejar imágenes de un Tk muerto.
+    """
+    root = tk._default_root
+    ref = cache.get("__root__")
+    alive = ref() if isinstance(ref, weakref.ref) else None
+    if root is None or alive is not root:
         cache.clear()
-        cache["__root__"] = root_id
+        cache["__root__"] = weakref.ref(root) if root is not None else None
     return cache
 
 
