@@ -229,3 +229,70 @@ def test_destroy_cancels_watcher_and_unsubscribes(tree_env, monkeypatch, tmp_pat
     assert tree._destroyed is True
     event_bus.emit(Events.WORKSPACE_CHANGED, [str(tmp_path)])
     assert called == []
+
+
+def test_reveal_file_keeps_workspace_root_when_selecting_subfolder_file(tree_env):
+    tree, root, workspace, app = tree_env
+    nested = workspace / "pkg" / "mod.py"
+
+    result = tree.reveal_file(str(nested))
+    root.update()
+
+    assert result is True
+    assert _selected_path(tree) == str(nested)
+    assert tree.current_path == str(workspace)
+    assert app.workspace_manager.get_folders() == [str(workspace)]
+    root_items = tree.tree.get_children("")
+    assert len(root_items) == 1
+    assert tree.tree.item(root_items[0], "values")[0] == str(workspace)
+
+
+def test_file_handler_open_file_does_not_replace_root_with_subfolder(tree_env):
+    from core.file_handler import FileHandler
+
+    tree, root, workspace, app = tree_env
+    nested = workspace / "pkg" / "mod.py"
+
+    class FakeTextArea:
+        pass
+
+    class FakeLineNumbers:
+        def set_current_file(self, _path):
+            pass
+
+    class DummyTab:
+        def __init__(self, path):
+            self.file_path = path
+            self.content = ""
+
+    class DummyTabManager:
+        def __init__(self):
+            self.tabs = []
+            self.line_numbers = FakeLineNumbers()
+            self.text_area = FakeTextArea()
+
+        def new_tab(self, path):
+            self.tabs.append(DummyTab(path))
+            return len(self.tabs) - 1
+
+        def switch_tab(self, _idx):
+            pass
+
+    class DummyStatusBar:
+        def set_file_path(self, _path):
+            pass
+
+    class DummyEditor(FileHandler):
+        def __init__(self):
+            self.tab_manager = DummyTabManager()
+            self.status_bar = DummyStatusBar()
+            self.file_tree = tree
+            self.current_file = None
+
+    editor = DummyEditor()
+    editor.open_file(str(nested))
+    root.update()
+
+    assert tree.current_path == str(workspace)
+    assert app.workspace_manager.get_folders() == [str(workspace)]
+    assert _selected_path(tree) == str(nested)

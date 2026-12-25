@@ -450,7 +450,11 @@ class VSCodeFileTree(ctk.CTkFrame):
         super().destroy()
 
     def load_directory(self, path: str) -> None:
-        """Legacy compatibility: load a single directory replacing the workspace."""
+        """Load a directory only when it is not already inside an open workspace root."""
+        target = os.path.normpath(os.path.abspath(path))
+        if self._find_root_for_path(target) is not None:
+            self.reveal_file(target)
+            return
         if hasattr(self.app, 'workspace_manager'):
             self.app.workspace_manager.clear()
             self.app.workspace_manager.add_folder(path)
@@ -544,24 +548,24 @@ class VSCodeFileTree(ctk.CTkFrame):
         except Exception:
             pass
 
-    def reveal_file(self, path: str) -> None:
+    def reveal_file(self, path: str) -> bool:
         """Expand and select the given file in the tree if it is inside the workspace."""
         try:
             target = os.path.normpath(os.path.abspath(path))
             root_item = self._find_root_for_path(target)
             if not root_item:
-                return
+                return False
 
             root_path = os.path.normpath(self.tree.item(root_item, "values")[0])
             if target == root_path:
                 self.tree.selection_set(root_item)
                 self.tree.focus(root_item)
                 self.tree.see(root_item)
-                return
+                return True
 
             rel = os.path.relpath(target, root_path)
             if rel.startswith(".."):
-                return
+                return False
 
             current_item = root_item
             current_path = root_path
@@ -573,7 +577,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 current_path = os.path.join(current_path, part)
                 next_item = self._find_child_by_path(current_item, current_path)
                 if not next_item:
-                    return
+                    return False
                 current_item = next_item
                 values = self.tree.item(current_item, "values")
                 if values and values[1] == "folder":
@@ -582,8 +586,9 @@ class VSCodeFileTree(ctk.CTkFrame):
             self.tree.selection_set(current_item)
             self.tree.focus(current_item)
             self.tree.see(current_item)
+            return True
         except (tk.TclError, IndexError, KeyError, ValueError, OSError):
-            pass
+            return False
 
     def _find_root_for_path(self, target: str):
         """Find the workspace root tree item that contains target."""

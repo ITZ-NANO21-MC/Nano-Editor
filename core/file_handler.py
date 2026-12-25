@@ -35,12 +35,13 @@ class FileHandler:
                     if self.tab_manager.line_numbers:
                         self.tab_manager.line_numbers.set_current_file(file_path)
                 
-                # Sync file tree if opened file is in a different directory
-                file_dir = os.path.dirname(file_path)
+                # Sync file tree without replacing an open workspace root with a subfolder
                 if hasattr(self, 'file_tree') and self.file_tree:
-                    current_tree_path = getattr(self.file_tree, 'current_path', None)
-                    if current_tree_path != file_dir:
-                        self.file_tree.load_directory(file_dir)
+                    revealed = False
+                    if hasattr(self.file_tree, 'reveal_file'):
+                        revealed = bool(self.file_tree.reveal_file(file_path))
+                    if not revealed and not getattr(self.file_tree, 'current_path', None):
+                        self.file_tree.load_directory(os.path.dirname(file_path))
                 
             except Exception as e:
                 messagebox.showerror("Error", f"Could not open file: {e}")
