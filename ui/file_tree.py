@@ -21,9 +21,14 @@ def _tree_icon(name, color, size):
 
 
 class VSCodeFileTree(ctk.CTkFrame):
+    WATCH_INTERVAL_MS = 2000
+
     def __init__(self, master, app=None):
         super().__init__(master, fg_color=("#F3F3F3", "#252526"), corner_radius=0)
         self.app = app
+        self._watch_after_id = None
+        self._destroyed = False
+        self._workspace_snapshot = None
         
         # Header
         header = ctk.CTkFrame(self, height=35, fg_color=("#E8E8E8", "#2D2D2D"), corner_radius=0)
@@ -108,6 +113,8 @@ class VSCodeFileTree(ctk.CTkFrame):
             # Sin workspace: árbol vacío e invitación a abrir carpeta, sin
             # mostrar el directorio desde el que se lanzó el editor.
             self.on_workspace_changed([])
+
+        self._schedule_watch()
 
     def _make_header_button(self, parent, icon_name: str, fallback_text: str, command):
         """Create a compact icon button for the explorer header."""
@@ -349,6 +356,7 @@ class VSCodeFileTree(ctk.CTkFrame):
         
         if not folders:
             self.current_path = None
+            self._workspace_snapshot = ()
             return
             
         self.current_path = folders[0] # Keep a primary path for fallbacks
@@ -369,7 +377,77 @@ class VSCodeFileTree(ctk.CTkFrame):
             if folder == folders[0] and hasattr(self, 'app') and hasattr(self.app, 'source_panel'):
                 self.app.source_panel.update_repo_path(folder)
 
+        self._workspace_snapshot = self._snapshot_workspace()
         self._reveal_active_file()
+
+    def _snapshot_workspace(self) -> tuple:
+        """Capture directory entries for loaded folder nodes in the tree."""
+        entries = []
+        stack = list(self.tree.get_children(""))
+        while stack:
+            item = stack.pop(0)
+            values = self.tree.item(item, "values")
+            if not values or len(values) < 2 or values[1] != "folder":
+                continue
+            folder_path = values[0]
+            children = self.tree.get_children(item)
+            # Only watch folders whose children have actually been loaded
+            if len(children) == 1 and not self.tree.item(children[0], "text"):
+                continue
+            try:
+                names = tuple(
+                    sorted(n for n in os.listdir(folder_path) if not n.startswith("."))
+                )
+            except OSError:
+                names = None
+            entries.append((folder_path, names))
+            stack.extend(children)
+        return tuple(entries)
+
+    def _schedule_watch(self) -> None:
+        """Schedule the next workspace polling tick."""
+        if self._destroyed:
+            return
+        self._cancel_watch()
+        self._watch_after_id = self.after(self.WATCH_INTERVAL_MS, self._poll_workspace_changes)
+
+    def _cancel_watch(self) -> None:
+        """Cancel any pending workspace polling callback."""
+        if self._watch_after_id is not None:
+            try:
+                self.after_cancel(self._watch_after_id)
+            except (tk.TclError, Exception):
+                pass
+            self._watch_after_id = None
+
+    def _poll_workspace_changes(self) -> None:
+        """Check loaded workspace folders for disk changes and refresh if needed."""
+        self._watch_after_id = None
+        if self._destroyed:
+            return
+        snapshot = self._snapshot_workspace()
+        if self._workspace_snapshot is not None and snapshot != self._workspace_snapshot:
+            self.refresh()
+        else:
+            self._workspace_snapshot = snapshot
+        self._schedule_watch()
+
+    def destroy(self):
+        """Cancel watcher timer, unsubscribe from event bus, and destroy widget."""
+        if self._destroyed:
+            return
+        self._destroyed = True
+        self._cancel_watch()
+        for event, handler in (
+            (Events.WORKSPACE_CHANGED, self.on_workspace_changed),
+            (Events.TAB_CHANGED, self._on_tab_changed),
+            (Events.FILE_OPENED, self._on_file_opened),
+        ):
+            try:
+                event_bus.unsubscribe(event, handler)
+            except Exception:
+                pass
+        super().destroy()
 
     def load_directory(self, path: str) -> None:
         """Legacy compatibility: load a single directory replacing the workspace."""

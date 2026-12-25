@@ -187,3 +187,45 @@ def test_refresh_button_reloads_disk_changes(tree_env):
 
     root_item = tree.tree.get_children("")[0]
     assert tree._find_child_by_path(root_item, str(external)) is not None
+
+
+def test_watcher_schedules_2s_poll_and_detects_disk_changes(tree_env):
+    tree, root, workspace, _app = tree_env
+    assert tree.WATCH_INTERVAL_MS == 2000
+    assert tree._watch_after_id is not None
+
+    external = workspace / "watched_file.py"
+    external.write_text("z = 3\n")
+    tree._poll_workspace_changes()
+    root.update()
+
+    root_item = tree.tree.get_children("")[0]
+    assert tree._find_child_by_path(root_item, str(external)) is not None
+
+
+def test_destroy_cancels_watcher_and_unsubscribes(tree_env, monkeypatch, tmp_path):
+    from event_bus import Events, event_bus
+
+    tree, root, _workspace, _app = tree_env
+    cancelled = []
+    original_after_cancel = tree.after_cancel
+
+    def spy_cancel(after_id):
+        cancelled.append(after_id)
+        return original_after_cancel(after_id)
+
+    monkeypatch.setattr(tree, "after_cancel", spy_cancel)
+    scheduled_id = tree._watch_after_id
+    assert scheduled_id is not None
+
+    called = []
+    monkeypatch.setattr(tree, "on_workspace_changed", lambda folders: called.append(folders))
+
+    tree.destroy()
+    root.update()
+
+    assert scheduled_id in cancelled
+    assert tree._watch_after_id is None
+    assert tree._destroyed is True
+    event_bus.emit(Events.WORKSPACE_CHANGED, [str(tmp_path)])
+    assert called == []
