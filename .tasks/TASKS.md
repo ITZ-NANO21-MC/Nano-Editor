@@ -136,7 +136,7 @@
 | T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | T-088 | T-090 | deepseek-v4.1-flash |
 | T-090 | Documentar idiomas y actualizar paneles About/Shortcuts con funciones, atajos y versión reales | IA | ⬜ Pendiente | T-089, T-104, T-108 | T-107 | big-pickle |
 | T-091 | Test Explorer: seguir `WORKSPACE_CHANGED`, recrear `TestRunner` con el root activo y refrescar | IA | ✅ Hecho | T-109 | T-093 | deepseek-v4.1-flash · 2026-12-22 · 696e186 |
-| T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ⬜ Pendiente | T-096 | T-098 | space-bunny |
+| T-092 | File tree: botones Nuevo archivo/Nueva carpeta/Recargar, watcher de cambios y `reveal_file()` sin fijar subcarpeta como raíz | IA | ✅ Hecho | T-096 | T-098 | agy · opencode · 2026-12-25 · edafa97 |
 | T-093 | Editor: recargar archivo modificado externamente si el buffer está limpio; avisar si está sucio | IA | ✅ Hecho | T-091 | T-096 | deepseek-v4.1-flash · 2026-12-22 · d84e885 |
 | T-094 | Auditoría de atajos: tabla central, resolver duplicado `Ctrl+L` y generar Shortcuts desde la tabla | IA | ✅ Hecho | T-099 | T-103 | deepseek-v4.1-flash · 2026-12-13 · a8d3d28 |
 | T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ✅ Hecho | T-103 | T-102 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |

@@ -4,11 +4,11 @@ import os
 import re
 import subprocess
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, simpledialog, ttk
 
 import customtkinter as ctk
 
-from core.icon_utils import render_icon, render_tk_icon
+from core.icon_utils import render_ctk_icon, render_icon, render_tk_icon
 from event_bus import Events, event_bus
 
 
@@ -21,9 +21,14 @@ def _tree_icon(name, color, size):
 
 
 class VSCodeFileTree(ctk.CTkFrame):
+    WATCH_INTERVAL_MS = 2000
+
     def __init__(self, master, app=None):
         super().__init__(master, fg_color=("#F3F3F3", "#252526"), corner_radius=0)
         self.app = app
+        self._watch_after_id = None
+        self._destroyed = False
+        self._workspace_snapshot = None
         
         # Header
         header = ctk.CTkFrame(self, height=35, fg_color=("#E8E8E8", "#2D2D2D"), corner_radius=0)
@@ -44,6 +49,15 @@ class VSCodeFileTree(ctk.CTkFrame):
         # Buttons
         btn_frame = ctk.CTkFrame(header, fg_color="transparent")
         btn_frame.pack(side="right", padx=5)
+        self.new_file_btn = self._make_header_button(
+            btn_frame, "file-medical", "+", self.create_new_file
+        )
+        self.new_folder_btn = self._make_header_button(
+            btn_frame, "folder-plus", "D", self.create_new_folder
+        )
+        self.refresh_btn = self._make_header_button(
+            btn_frame, "sync-alt", "R", self.refresh
+        )
         
         # Tree container
         tree_container = ctk.CTkFrame(self, fg_color="transparent")
@@ -86,11 +100,16 @@ class VSCodeFileTree(ctk.CTkFrame):
         self.tree.bind("<<TreeviewOpen>>", self.on_open)
         self.tree.bind("<Double-1>", self.on_double_click)
         self.tree.bind("<Button-1>", self.on_click)
-        
-        # Subscribe to workspace/file changes
-        event_bus.subscribe(Events.WORKSPACE_CHANGED, self.on_workspace_changed)
-        event_bus.subscribe(Events.TAB_CHANGED, self._on_tab_changed)
-        event_bus.subscribe(Events.FILE_OPENED, self._on_file_opened)
+        self.bind("<Destroy>", self._on_destroy)
+
+        # Subscribe to workspace/file changes (guardar referencias para desuscribir)
+        self._bus_handlers = (
+            (Events.WORKSPACE_CHANGED, self.on_workspace_changed),
+            (Events.TAB_CHANGED, self._on_tab_changed),
+            (Events.FILE_OPENED, self._on_file_opened),
+        )
+        for event, handler in self._bus_handlers:
+            event_bus.subscribe(event, handler)
         
         # Load initial workspace
         if hasattr(self.app, 'workspace_manager') and self.app.workspace_manager.folders:
@@ -99,6 +118,127 @@ class VSCodeFileTree(ctk.CTkFrame):
             # Sin workspace: árbol vacío e invitación a abrir carpeta, sin
             # mostrar el directorio desde el que se lanzó el editor.
             self.on_workspace_changed([])
+
+        self._schedule_watch()
+
+    def _make_header_button(self, parent, icon_name: str, fallback_text: str, command):
+        """Create a compact icon button for the explorer header."""
+        icon_color = "#383838" if ctk.get_appearance_mode() == "Light" else "#CCCCCC"
+        icon_img = render_ctk_icon(icon_name, fill=icon_color, size=14)
+        btn = ctk.CTkButton(
+            parent,
+            text="" if icon_img is not None else fallback_text,
+            image=icon_img,
+            width=24,
+            height=24,
+            fg_color="transparent",
+            hover_color=("#D8D8D8", "#3C3C3C"),
+            text_color=("#383838", "#CCCCCC"),
+            corner_radius=4,
+            command=command,
+        )
+        btn.pack(side="left", padx=1)
+        return btn
+
+    def _get_target_directory(self) -> str | None:
+        """Return the selected folder, parent of selected file, or workspace root."""
+        try:
+            selection = self.tree.selection()
+            if selection:
+                values = self.tree.item(selection[0], "values")
+                if values:
+                    path, kind = values[0], values[1]
+                    if kind == "folder" and os.path.isdir(path):
+                        return path
+                    parent_dir = os.path.dirname(path)
+                    if os.path.isdir(parent_dir):
+                        return parent_dir
+        except (tk.TclError, IndexError, KeyError):
+            pass
+
+        if self.current_path and os.path.isdir(self.current_path):
+            return self.current_path
+
+        wm = getattr(self.app, "workspace_manager", None)
+        if wm and hasattr(wm, "get_folders"):
+            for folder in wm.get_folders():
+                if os.path.isdir(folder):
+                    return folder
+        return None
+
+    def _resolve_new_entry_path(self, base_dir: str, name: str | None) -> str | None:
+        """Validate and resolve a new file/folder name inside base_dir (no symlink escape)."""
+        if not name:
+            return None
+        cleaned = name.strip()
+        if not cleaned or "\0" in cleaned or cleaned in (".", "..") or os.path.isabs(cleaned):
+            return None
+        base_abs = os.path.abspath(base_dir)
+        target = os.path.normpath(os.path.join(base_abs, cleaned))
+        try:
+            base_real = os.path.realpath(base_abs)
+            target_real = os.path.realpath(target)
+            if os.path.commonpath([base_real, target_real]) != base_real:
+                return None
+            wm = getattr(self.app, "workspace_manager", None)
+            if wm and hasattr(wm, "get_folders"):
+                roots = [os.path.realpath(f) for f in wm.get_folders()]
+                if roots and not any(
+                    os.path.commonpath([root, target_real]) == root for root in roots
+                ):
+                    return None
+        except (OSError, ValueError):
+            return None
+        if target == base_abs:
+            return None
+        return target
+
+    def create_new_file(self, name: str | None = None) -> str | None:
+        """Create a new file in the active directory, refresh, and open it."""
+        base_dir = self._get_target_directory()
+        if not base_dir:
+            return None
+        if name is None:
+            name = simpledialog.askstring("Nuevo archivo", "Nombre del archivo:", parent=self)
+        target = self._resolve_new_entry_path(base_dir, name)
+        if not target:
+            return None
+        if os.path.exists(target):
+            messagebox.showwarning("Nuevo archivo", f"Ya existe: {os.path.basename(target)}")
+            return None
+        try:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "w", encoding="utf-8"):
+                pass
+        except (OSError, ValueError) as e:
+            messagebox.showerror("Error", f"No se pudo crear el archivo: {e}")
+            return None
+        self.refresh()
+        self.reveal_file(target)
+        event_bus.emit(Events.FILE_OPEN_REQUEST, target)
+        return target
+
+    def create_new_folder(self, name: str | None = None) -> str | None:
+        """Create a new folder in the active directory and reveal it."""
+        base_dir = self._get_target_directory()
+        if not base_dir:
+            return None
+        if name is None:
+            name = simpledialog.askstring("Nueva carpeta", "Nombre de la carpeta:", parent=self)
+        target = self._resolve_new_entry_path(base_dir, name)
+        if not target:
+            return None
+        if os.path.exists(target):
+            messagebox.showwarning("Nueva carpeta", f"Ya existe: {os.path.basename(target)}")
+            return None
+        try:
+            os.makedirs(target, exist_ok=False)
+        except (OSError, ValueError) as e:
+            messagebox.showerror("Error", f"No se pudo crear la carpeta: {e}")
+            return None
+        self.refresh()
+        self.reveal_file(target)
+        return target
 
     def _create_tree_icons(self):
         """Creates PhotoImages for the treeview."""
@@ -230,6 +370,7 @@ class VSCodeFileTree(ctk.CTkFrame):
         
         if not folders:
             self.current_path = None
+            self._workspace_snapshot = ()
             return
             
         self.current_path = folders[0] # Keep a primary path for fallbacks
@@ -250,10 +391,140 @@ class VSCodeFileTree(ctk.CTkFrame):
             if folder == folders[0] and hasattr(self, 'app') and hasattr(self.app, 'source_panel'):
                 self.app.source_panel.update_repo_path(folder)
 
+        self._workspace_snapshot = self._snapshot_workspace()
         self._reveal_active_file()
 
+    def _snapshot_workspace(self) -> tuple:
+        """Capture directory entries for loaded folder nodes in the tree."""
+        entries = []
+        try:
+            stack = list(self.tree.get_children(""))
+            while stack:
+                item = stack.pop(0)
+                values = self.tree.item(item, "values")
+                if not values or len(values) < 2 or values[1] != "folder":
+                    continue
+                folder_path = values[0]
+                children = self.tree.get_children(item)
+                # Only watch folders whose children have actually been loaded
+                if len(children) == 1 and not self.tree.item(children[0], "text"):
+                    continue
+                try:
+                    names = tuple(
+                        sorted(n for n in os.listdir(folder_path) if not n.startswith("."))
+                    )
+                except OSError:
+                    names = None
+                entries.append((folder_path, names))
+                stack.extend(children)
+        except (tk.TclError, OSError):
+            return ()
+        return tuple(entries)
+
+    def _find_folder_item_by_path(self, path: str):
+        """Find a loaded folder node by its stored path."""
+        target = os.path.normpath(os.path.abspath(path))
+        stack = list(self.tree.get_children(""))
+        while stack:
+            item = stack.pop(0)
+            values = self.tree.item(item, "values")
+            if values and len(values) >= 2 and values[1] == "folder":
+                if os.path.normpath(os.path.abspath(values[0])) == target:
+                    return item
+                stack.extend(self.tree.get_children(item))
+        return None
+
+    def _sync_workspace(self) -> None:
+        """Differential sync: add/remove changed nodes without collapsing or re-emitting FOLDER_OPENED."""
+        if self._destroyed:
+            return
+        try:
+            snapshot = self._snapshot_workspace()
+            if self._workspace_snapshot is not None and snapshot == self._workspace_snapshot:
+                return
+            for folder_path, names in snapshot:
+                if names is None:
+                    continue
+                item = self._find_folder_item_by_path(folder_path)
+                if item is None:
+                    continue
+                desired = {os.path.join(folder_path, name) for name in names}
+                existing: dict[str, list[str]] = {}
+                for child in self.tree.get_children(item):
+                    values = self.tree.item(child, "values")
+                    if values:
+                        existing.setdefault(values[0], []).append(child)
+                for child_path, nodes in existing.items():
+                    if child_path not in desired:
+                        self.tree.delete(*nodes)
+                for child_path in sorted(desired - set(existing)):
+                    name = os.path.basename(child_path)
+                    if os.path.isdir(child_path) and not os.path.islink(child_path):
+                        node = self.tree.insert(
+                            item, "end", text=f" {name}",
+                            image=self.tree_icons.get("folder", ""),
+                            values=[child_path, "folder"], open=False,
+                        )
+                        self.tree.insert(node, "end", text="")
+                    elif os.path.isfile(child_path):
+                        ext = os.path.splitext(name)[1].lower()
+                        self.tree.insert(
+                            item, "end", text=f" {name}",
+                            image=self.tree_icons.get(ext, self.tree_icons["file"]),
+                            values=[child_path, "file"],
+                        )
+            self._workspace_snapshot = self._snapshot_workspace()
+        except (tk.TclError, OSError):
+            pass
+
+    def _schedule_watch(self) -> None:
+        """Schedule the next workspace polling tick."""
+        if self._destroyed:
+            return
+        self._cancel_watch()
+        self._watch_after_id = self.after(self.WATCH_INTERVAL_MS, self._poll_workspace_changes)
+
+    def _cancel_watch(self) -> None:
+        """Cancel any pending workspace polling callback."""
+        if self._watch_after_id is not None:
+            try:
+                self.after_cancel(self._watch_after_id)
+            except tk.TclError:
+                pass
+            self._watch_after_id = None
+
+    def _poll_workspace_changes(self) -> None:
+        """Check loaded workspace folders for disk changes with a differential sync."""
+        self._watch_after_id = None
+        if self._destroyed:
+            return
+        self._sync_workspace()
+        self._schedule_watch()
+
+    def _cleanup(self) -> None:
+        """Cancel watcher timer and unsubscribe from the global event bus."""
+        if self._destroyed:
+            return
+        self._destroyed = True
+        self._cancel_watch()
+        for event, handler in getattr(self, "_bus_handlers", ()):
+            event_bus.unsubscribe(event, handler)
+
+    def _on_destroy(self, _event=None) -> None:
+        """Catch cascade destruction from Tk root without overriding widget teardown."""
+        self._cleanup()
+
+    def destroy(self):
+        """Cancel watcher timer, unsubscribe from event bus, and destroy widget."""
+        self._cleanup()
+        super().destroy()
+
     def load_directory(self, path: str) -> None:
-        """Legacy compatibility: load a single directory replacing the workspace."""
+        """Load a directory only when it is not already inside an open workspace root."""
+        target = os.path.normpath(os.path.abspath(path))
+        if self._find_root_for_path(target) is not None:
+            self.reveal_file(target)
+            return
         if hasattr(self.app, 'workspace_manager'):
             self.app.workspace_manager.clear()
             self.app.workspace_manager.add_folder(path)
@@ -347,24 +618,24 @@ class VSCodeFileTree(ctk.CTkFrame):
         except Exception:
             pass
 
-    def reveal_file(self, path: str) -> None:
+    def reveal_file(self, path: str) -> bool:
         """Expand and select the given file in the tree if it is inside the workspace."""
         try:
             target = os.path.normpath(os.path.abspath(path))
             root_item = self._find_root_for_path(target)
             if not root_item:
-                return
+                return False
 
             root_path = os.path.normpath(self.tree.item(root_item, "values")[0])
             if target == root_path:
                 self.tree.selection_set(root_item)
                 self.tree.focus(root_item)
                 self.tree.see(root_item)
-                return
+                return True
 
             rel = os.path.relpath(target, root_path)
             if rel.startswith(".."):
-                return
+                return False
 
             current_item = root_item
             current_path = root_path
@@ -376,7 +647,7 @@ class VSCodeFileTree(ctk.CTkFrame):
                 current_path = os.path.join(current_path, part)
                 next_item = self._find_child_by_path(current_item, current_path)
                 if not next_item:
-                    return
+                    return False
                 current_item = next_item
                 values = self.tree.item(current_item, "values")
                 if values and values[1] == "folder":
@@ -385,8 +656,9 @@ class VSCodeFileTree(ctk.CTkFrame):
             self.tree.selection_set(current_item)
             self.tree.focus(current_item)
             self.tree.see(current_item)
+            return True
         except (tk.TclError, IndexError, KeyError, ValueError, OSError):
-            pass
+            return False
 
     def _find_root_for_path(self, target: str):
         """Find the workspace root tree item that contains target."""
