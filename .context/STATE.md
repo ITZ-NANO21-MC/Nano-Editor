@@ -5,9 +5,9 @@
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **127 tareas = 117 numeradas + 10 humanas**; de las numeradas, **102 hechas, 2 descartadas (T-019, T-040) y 13 pendientes (T-046, T-075, T-076, T-087…T-090, T-098, T-101, T-104…T-107)**.
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **127 tareas = 117 numeradas + 10 humanas**; de las numeradas, **103 hechas, 2 descartadas (T-019, T-040) y 12 pendientes (T-046, T-075, T-076, T-087…T-090, T-101, T-104…T-107)**.
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque (secuencial desbloqueante):** T-098 → T-076 → T-075 → T-104 → T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Completadas: T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
+- **Siguiente bloque (secuencial desbloqueante):** T-076 → T-075 → T-104 → T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Completadas: T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
 - **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 14 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
@@ -42,7 +42,7 @@
 
 ## ⏭️ Siguiente Acción
 
-1. **Ola 2 (integridad/workspace), cadena secuencial desbloqueante:** T-098 → T-076 (T-091, T-093, T-096 y T-092 ya completadas). Regla: no iniciar la N+1 hasta que la N pase tests y esté commiteada.
+1. **Ola 2 (integridad/workspace), cadena secuencial desbloqueante:** T-076 (T-091, T-093, T-096 y T-092 ya completadas). Regla: no iniciar la N+1 hasta que la N pase tests y esté commiteada.
 2. Después: ola 3 T-076 → T-075 → T-104 → T-106 → T-105; ola 4 T-087 → T-088 → T-089 → T-090; ola 5 T-107 → T-101 → T-046.
 3. Antes de declarar completado cualquier bloque, ejecutar la suite completa y reportar explícitamente los fallos conocidos.
 
@@ -61,6 +61,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 114 tareas (104 numeradas + 10 humanas completadas): Fase 3, propuestas de Fase 4, mantenimiento/UX, metodología SDD, ADR-006 y los bloques T-075/T-076, T-087…T-090, T-091…T-109 → ver `.tasks/TASKS.md`
-**Tareas numeradas**: 117 total · 102 completadas · 2 descartadas (T-019, T-040) · 13 pendientes (T-046, T-075, T-076, T-087…T-090, T-098, T-101, T-104…T-107) · 0 bloqueadas
+**Tareas numeradas**: 117 total · 103 completadas · 2 descartadas (T-019, T-040) · 12 pendientes (T-046, T-075, T-076, T-087…T-090, T-101, T-104…T-107) · 0 bloqueadas
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 127 tareas: **117 IA** (101 ejecutables completadas + 2 descartadas + 14 pendientes) + **10 humanas (completadas)**.
+> 127 tareas: **117 IA** (102 ejecutables completadas + 2 descartadas + 13 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -142,7 +142,7 @@
 | T-095 | Autocompletado: mover cómputo a hilo de fondo con sondeo `after()` y cerrar popup con Esc/Tab | IA | ✅ Hecho | T-103 | T-102 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
 | T-096 | Layout: reconfigurar pesos del grid al ocultar/mostrar terminal, panel IA y árbol para expandir el editor | IA | ✅ Hecho | T-093 | T-092 | space-bunny · 2026-12-23 · a6069ab |
 | T-097 | Auto-indent al pulsar Enter y ancho de tabulación fijo de 4 espacios | IA | ✅ Hecho | T-100 | T-108 | deepseek-v4.1-flash · 2026-12-14 · 298a694 |
-| T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ⬜ Pendiente | T-092 | T-076 | deepseek-v4.1-flash |
+| T-098 | Sesión: guardar/restaurar `font_family`, `appearance_mode`, `AI_BACKEND`, `OPENCODE_MODEL` y backends por función | IA | ✅ Hecho | T-092 | T-076 | opencode · 2026-12-31 |
 | T-099 | Reemplazo de prefijo en los 4 caminos de autocompletado (Jedi, IA, snippets y ghost text) para evitar `claclass` | IA | ✅ Hecho | - | T-094 | deepseek-v4.1-flash · 2026-12-13 · 62a77f8 |
 | T-102 | Autocompletado estilo VS Code: mantener el popup abierto mientras se escribe y re-filtrar sugerencias en vez de cerrarlo | IA | ✅ Hecho | T-095 | T-100 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
 | T-100 | Proveedor estático de keywords/snippets por lenguaje desde JSON, combinado con Jedi y la biblioteca | IA | ✅ Hecho | T-102 | T-097 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
