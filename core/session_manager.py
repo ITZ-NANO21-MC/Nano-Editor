@@ -209,6 +209,12 @@ class SessionManager:
         
         ui["ai"] = self._collect_ai_state()
 
+        try:
+            import customtkinter as ctk
+            ui["appearance_mode"] = ctk.get_appearance_mode()
+        except Exception as e:
+            logger.error(f"Failed to read appearance mode: {e}")
+
         if hasattr(self.app, 'sidebar') and hasattr(self.app.sidebar, 'current_view'):
             ui["sidebar_view"] = self.app.sidebar.current_view
         
@@ -271,6 +277,16 @@ class SessionManager:
 
         # La configuración de IA se restaura aunque no haya panel de ajustes.
         self._restore_ai_state(ui.get("ai", {}))
+
+        appearance_mode = ui.get("appearance_mode")
+        if appearance_mode:
+            mode = str(appearance_mode).capitalize()
+            if mode in {"Light", "Dark", "System"}:
+                try:
+                    import customtkinter as ctk
+                    ctk.set_appearance_mode(mode)
+                except Exception as e:
+                    logger.error(f"Failed to restore appearance mode: {e}")
 
         if hasattr(self.app, 'settings_panel'):
             sp = self.app.settings_panel

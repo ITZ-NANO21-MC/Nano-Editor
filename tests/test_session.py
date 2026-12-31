@@ -353,3 +353,84 @@ def test_session_persists_font_family_and_ai_roles(temp_workspace, monkeypatch):
 
     app.destroy()
     app2.destroy()
+
+
+def test_session_roundtrip_font_appearance_and_backends(temp_workspace, monkeypatch):
+    """T-098: round-trip de fuente, apariencia, backend global y roles."""
+    import customtkinter as ctk
+    from config import config
+    from core.session_manager import SessionManager
+
+    modes = {"value": "Light"}
+    applied = []
+
+    def fake_set(mode):
+        applied.append(str(mode))
+        modes["value"] = str(mode)
+
+    monkeypatch.setattr(ctk, "get_appearance_mode", lambda: modes["value"])
+    monkeypatch.setattr(ctk, "set_appearance_mode", fake_set)
+
+    values = {
+        "AI_BACKEND": "opencode",
+        "AI_MODEL": "gemini/gemini-2.0-flash",
+        "OPENCODE_MODEL": "opencode/big-pickle",
+        "AGENT_BACKEND": "opencode-cli",
+        "AGENT_MODEL": "opencode/big-pickle",
+    }
+    monkeypatch.setattr(config, "get", lambda key, default=None: values.get(key, default))
+    monkeypatch.setattr(config, "set", lambda key, value: values.__setitem__(key, str(value)))
+
+    app = MockApp(temp_workspace)
+    app.settings_panel.font_family_var.set("DejaVu Sans Mono")
+    sm = SessionManager(app)
+    sm.save_session()
+
+    data = json.loads(sm.session_path.read_text(encoding="utf-8"))
+    assert data["ui"]["font_family"] == "DejaVu Sans Mono"
+    assert data["ui"]["appearance_mode"] == "Light"
+    assert data["ui"]["ai"]["backend"] == "opencode"
+    assert data["ui"]["ai"]["opencode_model"] == "opencode/big-pickle"
+    assert data["ui"]["ai"]["roles"]["agent"] == {
+        "backend": "opencode-cli", "model": "opencode/big-pickle",
+    }
+
+    modes["value"] = "Dark"
+    values["AI_BACKEND"] = "litellm"
+    values["AGENT_BACKEND"] = "litellm"
+    app2 = MockApp(temp_workspace)
+    SessionManager(app2).restore_session()
+
+    assert applied == ["Light"]
+    assert app2.settings_panel.font_family_var.get() == "DejaVu Sans Mono"
+    assert app2.font_args == (app2.settings_panel.font_size_var.get(), "DejaVu Sans Mono")
+    assert config.get("AI_BACKEND") == "opencode"
+    assert config.get("OPENCODE_MODEL") == "opencode/big-pickle"
+    assert config.get("AGENT_BACKEND") == "opencode-cli"
+
+    app.destroy()
+    app2.destroy()
+
+
+def test_session_restore_old_file_and_headless_appearance(temp_workspace, monkeypatch):
+    """T-098: sesiones antiguas y fallo de customtkinter no impiden restaurar."""
+    import customtkinter as ctk
+    from core.session_manager import SessionManager
+
+    monkeypatch.setattr(ctk, "get_appearance_mode", lambda: (_ for _ in ()).throw(RuntimeError("no display")))
+    monkeypatch.setattr(ctk, "set_appearance_mode", lambda mode: (_ for _ in ()).throw(RuntimeError("no display")))
+
+    path = SessionManager(MockApp(temp_workspace)).session_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps({"ui": {"font_size": 15, "font_family": "Consolas", "appearance_mode": "corrupto"}}),
+        encoding="utf-8",
+    )
+
+    app = MockApp(temp_workspace)
+    SessionManager(app).restore_session()
+
+    assert app.settings_panel.font_size_var.get() == 15
+    assert app.settings_panel.font_family_var.get() == "Consolas"
+    assert app.font_args == (15, "Consolas")
+    app.destroy()
