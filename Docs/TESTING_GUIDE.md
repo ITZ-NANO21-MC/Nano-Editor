@@ -21,6 +21,22 @@ Cada autor ejecuta la suite en su propio entorno; los recuentos sin `DISPLAY` pu
 
 **Regla:** al reportar resultados, indicar autor/venv, versión de Python y modo de display. No mezclar cifras de entornos distintos.
 
+## 🔌 Backend opcional `opencode-sdk` (T-076)
+
+`opencode-python-sdk` es una dependencia **opcional** declarada en `requirements-optional.txt`:
+
+```bash
+pip install -r requirements-optional.txt
+```
+
+Sin instalarla, `ai.backend.available_backends()` devuelve `['litellm', 'opencode', 'opencode-cli']` y la cadena de fallback sigue siendo `ACP → opencode-cli → LiteLLM`. Tras instalarla, `ai.backend` registra automáticamente `opencode-sdk` y `available_backends()` lo incluye:
+
+```bash
+python3 -c "from ai.backend import available_backends; print(available_backends())"
+```
+
+Los tests de `tests/test_optional_sdk_requirement.py` validan ambos casos sin exigir que el paquete esté instalado en el entorno de pruebas.
+
 ---
 
 ## 🏗️ Distribución de Tests por Módulo

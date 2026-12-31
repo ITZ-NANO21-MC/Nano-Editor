@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 127 tareas: **117 IA** (102 ejecutables completadas + 2 descartadas + 13 pendientes) + **10 humanas (completadas)**.
+> 127 tareas: **117 IA** (104 ejecutables completadas + 2 descartadas + 11 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -130,7 +130,7 @@
 | T-073 | Tests de integración y documentación del nuevo flujo (CLI, SDK, MCP, panel y limitaciones) | IA | ✅ Hecho | T-067, T-068, T-069, T-070, T-071, T-072 | - | big-pickle |
 | T-074 | Dispatcher genérico de comandos: descubrir `.md` de OpenCode global, workspace, bundle y `.nano/commands/`; expansion de `$ARGUMENTS`, override de agente/modelo y botón «Nuevo comando» | IA | ✅ Hecho | - | T-073 | deepseek-v4.1-flash |
 | T-075 | Conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode: inyectar `mcp.servers.nanoeditor` por `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/CLI y pasar `mcpServers` en `session/new` de ACP; verificar aprobación ✅/❌ | IA | ⬜ Pendiente | T-076 | T-104 | nemotron-3-ultra |
-| T-076 | Registrar `opencode-python-sdk` en `requirements-optional.txt` (o documentar su instalación) para futuros `pip install -r ...`; verificar que `available_backends()` lo incluya tras instalar | IA | ⬜ Pendiente | T-098 | T-075 | deepseek-v4.1-flash |
+| T-076 | Registrar `opencode-python-sdk` en `requirements-optional.txt` (o documentar su instalación) para futuros `pip install -r ...`; verificar que `available_backends()` lo incluya tras instalar | IA | ✅ Hecho | T-098 | T-075 | opencode · 2026-12-31 |
 | T-087 | Infraestructura i18n: `i18n.py`, `locales/es.json`/`en.json`, `LANGUAGE`, evento `LANGUAGE_CHANGED`, fallback a inglés | IA | ⬜ Pendiente | T-105 | T-088 | deepseek-v4.1-flash |
 | T-088 | Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente | IA | ⬜ Pendiente | T-087 | T-089 | space-bunny |
 | T-089 | Directiva de idioma de respuesta: `RESPONSE_LANGUAGE=es` en prompts del agente, asistencia, autocompletado, snippets y backends OpenCode | IA | ⬜ Pendiente | T-088 | T-090 | deepseek-v4.1-flash |

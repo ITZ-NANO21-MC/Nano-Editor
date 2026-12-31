@@ -1,9 +1,23 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
-> 63 tareas IA: 0 ejecutables pendientes · 2 descartadas · 0 propuestas de Fase 4 · 60 completadas (Partes 1 y 2 + T-018, T-021…T-027, T-034…T-038, T-039, T-041…T-045, T-047…T-056, T-057…T-063). 0 bloqueadas por dependencias.
-> 4 partes de 12 tareas + bloque de propuestas de Fase 4. Tabla maestra: `.tasks/TASKS.md` · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
+> **Instantánea histórica (63 tareas de las Partes 1 y 2 + T-057…T-063): 60 completadas, 2 descartadas, 0 pendientes en ese bloque.**
+> **Fuente de verdad vigente:** `.tasks/TASKS.md` (117 tareas numeradas: 104 completadas, 2 descartadas, 11 pendientes) · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
-## Pendientes
+## Pendientes vigentes (según `.tasks/TASKS.md`, 2026-12-31)
+
+- [ ] **T-075**: MCP automático en sesión OpenCode (`OPENCODE_CONFIG_CONTENT` + `mcpServers` en ACP)
+- [ ] **T-104**: Unificar las dos pestañas de `AISessionPanel` en «IA Chat» y renombrar etiquetas engañosas
+- [ ] **T-106**: Visor estructurado de eventos ACP y slash commands con registro extensible de TUI
+- [ ] **T-105**: Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend
+- [ ] **T-087**: Infraestructura i18n (`i18n.py`, `locales/es.json`/`en.json`, `LANGUAGE`)
+- [ ] **T-088**: Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente
+- [ ] **T-089**: Directiva `RESPONSE_LANGUAGE=es` en prompts y backends OpenCode
+- [ ] **T-090**: Documentar idiomas y actualizar paneles About/Shortcuts
+- [ ] **T-107**: Terminal PTY integrable en el panel IA (`pexpect` + render ANSI)
+- [ ] **T-101**: Adaptador LSP opcional por lenguaje (JSON-RPC stdio bajo demanda)
+- [ ] **T-046**: Caché de respuestas frecuentes (sólo lectura, TTL 1 h)
+
+## Detalle histórico de las Partes 1 y 2
 
 ### Parte 1 — Cierre del debugger + base del runner de tests (12/12 ✅)
 

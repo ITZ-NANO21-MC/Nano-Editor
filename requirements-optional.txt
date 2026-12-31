@@ -1,0 +1,5 @@
+# Dependencias opcionales de NanoEditor (T-076)
+# Instalar solo si se quiere habilitar el backend "opencode-sdk":
+#   pip install -r requirements-optional.txt
+# Sin este paquete el editor arranca igualmente y usa ACP -> opencode-cli -> LiteLLM.
+opencode-python-sdk

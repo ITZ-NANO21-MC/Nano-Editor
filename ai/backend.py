@@ -1,6 +1,7 @@
 """Contrato de backend de IA y factories lazy."""
 from __future__ import annotations
 
+import importlib
 from abc import ABC, abstractmethod
 from types import SimpleNamespace
 from typing import Callable, Dict, Generator, Optional
@@ -263,9 +264,20 @@ def _opencode_sdk_factory() -> Backend:
     return OpenCodeSdkBackend()
 
 
-try:
-    import opencode as _opencode_sdk_available  # noqa: F401
-except ImportError:
-    pass
-else:
-    register_backend("opencode-sdk", _opencode_sdk_factory)
+def _register_optional_sdk_backend() -> bool:
+    """Registra ``opencode-sdk`` solo si ``opencode-python-sdk`` está instalado y usable."""
+    try:
+        sdk_module = importlib.import_module("opencode")
+    except Exception as error:
+        logger.warning("Backend opencode-sdk no disponible: %s", error)
+        unregister_backend("opencode-sdk")
+        return False
+    if not hasattr(sdk_module, "OpencodeServer"):
+        logger.warning("Backend opencode-sdk no disponible: el módulo opencode no expone OpencodeServer")
+        unregister_backend("opencode-sdk")
+        return False
+    register_backend("opencode-sdk", _opencode_sdk_factory, replace=True)
+    return True
+
+
+_register_optional_sdk_backend()
