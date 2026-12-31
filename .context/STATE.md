@@ -1,16 +1,16 @@
 # STATE - NanoEditor
 
 > Estado operativo del proyecto. Actualizar tras cada avance significativo.
-> Última actualización: 2026-12-23
+> Última actualización: 2026-12-31
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **127 tareas = 117 numeradas + 10 humanas**; de las numeradas, **103 hechas, 2 descartadas (T-019, T-040) y 12 pendientes (T-046, T-075, T-076, T-087…T-090, T-101, T-104…T-107)**.
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **127 tareas = 117 numeradas + 10 humanas**; de las numeradas, **104 hechas, 2 descartadas (T-019, T-040) y 11 pendientes (T-046, T-075, T-087…T-090, T-101, T-104…T-107)**.
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque (secuencial desbloqueante):** T-076 → T-075 → T-104 → T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Completadas: T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
+- **Siguiente bloque (secuencial desbloqueante):** T-075 → T-104 → T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Completadas: T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 14 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
+- **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 11 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -30,6 +30,7 @@
 
 > Historial anterior: `Docs/archive/state-history.md`. Conservar aquí solo las 8 entradas más recientes.
 
+- **Dependencia opcional SDK (2026-12-31):** T-076 — `requirements-optional.txt` declara `opencode-python-sdk` (documentado en README y `Docs/TESTING_GUIDE.md`); `ai.backend._register_optional_sdk_backend()` registra `opencode-sdk` solo si el paquete está instalado, sin romper el arranque sin él. 4 tests TDD nuevos (`tests/test_optional_sdk_requirement.py`) + 34 passed / 4 skipped en regresión acotada de backends/sesión; relevo de Agy (sin cuota 429) registrado en `nano-bus`.
 - **Ola 2 · file tree (2026-12-25):** T-092 — botones *Nuevo archivo*, *Nueva carpeta* y *Recargar*, watcher diferencial de 2 s cancelado en `destroy()`/`<Destroy>` sin reemitir `FOLDER_OPENED`, `reveal_file()`/`FileHandler.open_file()` sin fijar subcarpeta como raíz y caché de iconos con `weakref` por root Tk. Implementada por Agy en 3 pasos TDD y corregida por OpenCode tras `delivery-guard` (LISTO / riesgo BAJO, 2 BAJO no bloqueantes); 21 tests en `test_file_tree.py`, 3 en `test_icon_utils.py` y 58 passed en suite dirigida. Mergeada a `main` (`edafa97`).
 - **Ola 2 · layout dinámico (2026-12-23):** T-096 — helper `_refresh_layout_weights()` en `core/editor_view.py` para redistribuir pesos de filas y `minsize` de columna del árbol al ocultar/mostrar terminal, panel IA o barra lateral, enganchado en `toggle_*`, `show_*`, `ui/menu_bar.py`, `ui/sidebar.py`, `core/file_handler.py` y `core/tasks/task_runner.py`. Re-verificada en `496f56f` y mergeada a `main` en `a6069ab`. 18 tests TDD nuevos (`tests/test_editor_layout.py`) + 28 de regresión (46 passed en `/home/nano/Documentos/dev-env`).
 - **Ola 2 · recarga externa (2026-12-22):** T-093 — detección en segundo plano de archivos modificados en disco y recarga segura del buffer limpio preservando cursor/scroll; conflicto con aviso único si el buffer está sucio, tolerancia a ausente/ilegible y drenaje de resultados en el hilo de Tk. Delegada a Agy vía `nano-bus`, corregida tras auditoría `delivery-guard` (`23cd70e`), re-auditada LISTO / riesgo BAJO y mergeada en `d84e885`. 17 tests TDD nuevos; 35 passed dirigidos y suite completa 626 passed / 2 failed (1 preexistente y 1 flake de T-091 que pasa aislado).
@@ -38,12 +39,11 @@
 - **Sesión por proyecto (2026-12-16):** T-120 — un único `session.json` en la raíz del proyecto con su `workspace.json`, restauración del último workspace antes de los paneles y sin apuntar al repo de NanoEditor. 6 tests nuevos; sesiones antiguas de Arquitectura_patrones respaldadas.
 - **Bibliotecas de snippets (2026-12-16):** T-118 (15 lenguajes nuevos, 25 en total, ~370 snippets) y T-119 (`prefix` declarado con prioridad sobre la clave, extensiones nuevas y nombres especiales). 33 tests nuevos; 109 tests de snippets/completación en verde.
 - **Regresión de menú (2026-12-16):** T-117 — un clic real sobre un botón de la barra entrega el canvas interno del `CTkButton`; la guarda del binding del toplevel ahora comprueba ascendencia y ya no cierra el desplegable recién abierto. 1 test nuevo.
-- **Correcciones de UI (2026-12-16):** T-115 (el popup de snippets sigue visible al soltar Ctrl+Shift+Space) y T-116 (desplegables de la barra superior cerrados con clic fuera/Esc y sin fugas de widgets). 10 tests nuevos, verificados también con eventos reales de Tk (T-117 añade 1 más).
 
 ## ⏭️ Siguiente Acción
 
-1. **Ola 2 (integridad/workspace), cadena secuencial desbloqueante:** T-076 (T-091, T-093, T-096 y T-092 ya completadas). Regla: no iniciar la N+1 hasta que la N pase tests y esté commiteada.
-2. Después: ola 3 T-076 → T-075 → T-104 → T-106 → T-105; ola 4 T-087 → T-088 → T-089 → T-090; ola 5 T-107 → T-101 → T-046.
+1. **Ola 3 (OpenCode administra NanoEditor):** T-075 — conectar automáticamente el servidor MCP de NanoEditor a la sesión OpenCode (`OPENCODE_CONFIG_CONTENT` + `mcpServers` en ACP). Regla: no iniciar la N+1 hasta que la N pase tests y esté commiteada.
+2. Después: T-104 → T-106 → T-105; ola 4 T-087 → T-088 → T-089 → T-090; ola 5 T-107 → T-101 → T-046.
 3. Antes de declarar completado cualquier bloque, ejecutar la suite completa y reportar explícitamente los fallos conocidos.
 
 ## 🧪 Estado de Tests
@@ -60,7 +60,7 @@
 - **Variables de entorno:** `AI_BACKEND` (T-051) y `GROQ_API_KEY`/`OLLAMA_API_BASE` (T-055) ya están expuestas y documentadas en `.env.example`.
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
-**Tareas generadas para la fase actual**: 114 tareas (104 numeradas + 10 humanas completadas): Fase 3, propuestas de Fase 4, mantenimiento/UX, metodología SDD, ADR-006 y los bloques T-075/T-076, T-087…T-090, T-091…T-109 → ver `.tasks/TASKS.md`
-**Tareas numeradas**: 117 total · 103 completadas · 2 descartadas (T-019, T-040) · 12 pendientes (T-046, T-075, T-076, T-087…T-090, T-101, T-104…T-107) · 0 bloqueadas
+**Tareas generadas para la fase actual**: 127 tareas (117 numeradas + 10 humanas completadas): Fase 3, propuestas de Fase 4, mantenimiento/UX, metodología SDD, ADR-006 y los bloques T-075/T-076, T-087…T-090, T-091…T-109 → ver `.tasks/TASKS.md`
+**Tareas numeradas**: 117 total · 104 completadas · 2 descartadas (T-019, T-040) · 11 pendientes (T-046, T-075, T-087…T-090, T-101, T-104…T-107) · 0 bloqueadas
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

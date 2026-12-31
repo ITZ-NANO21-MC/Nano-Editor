@@ -98,6 +98,10 @@ env\Scripts\activate  # Windows
 # 3. Instalar dependencias
 pip install -r requirements.txt
 
+# 3b. Opcional: habilitar el backend "opencode-sdk"
+#     Sin este paquete el editor funciona igual (ACP -> opencode-cli -> LiteLLM).
+pip install -r requirements-optional.txt
+
 # 4. Configurar .env (opcional)
 cp .env.example .env
 # Editar .env con tu GEMINI_API_KEY
@@ -230,7 +234,7 @@ T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → 
 | :--- | :--- | :--- |
 | P0 (10) | T-099, T-094, T-095, T-102, T-100, T-091, T-093, T-096, T-092, T-098 | Reemplazo de prefijo (`claclass`), atajos, hilo de autocompletado, filtrado estilo VS Code, keywords por lenguaje, Test Explorer, recarga externa, layout, file tree y sesión |
 | P1 (4) | T-087 … T-090 | Catálogos JSON de i18n, traducción en caliente y respuestas de IA en español |
-| P2 (5) | T-075, T-076, T-097, T-101, T-046 | MCP automático, `opencode-python-sdk` opcional, auto-indent, adaptador LSP y caché de respuestas |
+| P2 (3) | T-075, T-101, T-046 | MCP automático, adaptador LSP y caché de respuestas |
 
 Tras estas cadenas viene la **Fase 4** (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0). Los bugs conocidos están en `.context/STATE.md` y `Docs/bug_errores_refactorizacion.md`.
 
