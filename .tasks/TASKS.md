@@ -1,7 +1,7 @@
 # TAREAS DEL PROYECTO - NanoEditor (Fase 3)
 
 > Fase 3: **Extensibilidad, Snippets, Testing e IA** — planificada el 2026-10-21.
-> 127 tareas: **117 IA** (106 ejecutables completadas + 2 descartadas + 9 pendientes) + **10 humanas (completadas)**.
+> 127 tareas: **117 IA** (107 ejecutables completadas + 2 descartadas + 8 pendientes) + **10 humanas (completadas)**.
 > Divisible en **4 partes** de 12 tareas, más propuestas de Fase 4, 3 de mantenimiento/UX y 4 de metodología SDD para el agente. Fase 2 (cerrada) archivada en `.tasks/TASKS_FASE2.md`.
 
 ## 🧩 Partes de ejecución
@@ -150,7 +150,7 @@
 | T-103 | Sincronizar el bundle `.opencode/` con la metodología express (9 skills, `/verify`, `/deliver`, `/flujo`, `/manual`, `delivery-guard`) y actualizar documentación | IA | ✅ Hecho | T-094 | T-095 | deepseek-v4.1-flash · 2026-12-14 · 8ddff45 |
 | T-104 | Unificar solo las dos pestañas de `AISessionPanel` en una vista "IA Chat" con selector de backend, renombrar etiquetas "Gemini" engañosas y añadir etiquetas/puente con el Nano-Agent («Delegar al agente» / «Ver en chat»); `AgentPanel` queda fuera del alcance | IA | ✅ Hecho | T-075, T-094 | T-106 | opencode · 2027-01-01 |
 | T-105 | Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (LiteLLM, CLI con `--session`, ACP con `sessionId`) | IA | ⬜ Pendiente | T-106, T-098, T-103, T-104 | T-087 | deepseek-v4.1-flash |
-| T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ⬜ Pendiente | T-104, T-075 | T-105 | deepseek-v4.1-flash |
+| T-106 | Visor estructurado de eventos ACP en el panel IA (pensamiento, tools, comandos, permisos) y slash commands con registro extensible de TUI (opencode, agy) | IA | ✅ Hecho | T-104, T-075 | T-105 | opencode · 2027-01-01 |
 | T-107 | Terminal PTY integrable en el panel IA con registry de TUI (opencode, agy), backend `pexpect` y render ANSI; reemplaza el backend por pipes limitado | IA | ⬜ Pendiente | T-090, T-106 | T-101 | nemotron-3-ultra |
 | T-108 | Comandos de edición estilo VS Code (undo/redo, duplicar/eliminar/mover línea, comentar, insertar línea, indentar) registrados en la tabla central de atajos | IA | ✅ Hecho | T-097, T-094 | T-109 | deepseek-v4.1-flash · 2026-12-14 · 298a694 |
 | T-109 | Menú contextual del editor con clic derecho: edición, refactorización, autocompletado y acciones IA reutilizando los mismos callbacks | IA | ✅ Hecho | T-108 | T-091 | space-bunny · 2026-12-14 · 298a694 |

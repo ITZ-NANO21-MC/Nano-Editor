@@ -1,7 +1,7 @@
 # Diseño: visor estructurado de TUI en el panel IA y terminal PTY extensible
 
 **Fecha:** 2026-12-13
-**Estado:** propuesto
+**Estado:** T-106 implementada (2027-01-01); T-107 pendiente
 **Origen:** el usuario quiere ver en el panel el mismo proceso que ocurre en la TUI de OpenCode (tareas sobre archivos, comandos ejecutados y pensamiento), usar slash commands, y poder añadir otras TUI en el futuro (p. ej. `agy`).
 
 ## Intención

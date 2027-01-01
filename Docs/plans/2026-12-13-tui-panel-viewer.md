@@ -28,10 +28,10 @@
 
 **Files:** `ai/tui_adapters.py` (nuevo), `core/command_registry.py` (nuevo), `ui/ai_session_panel.py`, `tests/test_tui_adapters.py`, `tests/test_command_registry.py`, `tests/test_ai_session_panel.py`, `Docs/Guia_IA_Agent.md`
 
-- [ ] **Step 1:** tests con servidor ACP falso que emite `agent_thought_chunk`, `tool_call`, `permission_request` y `available_commands_update`; comprobar que el panel crea una tarjeta por evento y que `/` autocompleta comandos. Expected: FAIL.
-- [ ] **Step 2:** implementar `TuiAdapter`/registry (incluido stub `agy`), `CommandRegistry` con expansión `$ARGUMENTS`/`$1`, y las tarjetas en `AISessionPanel`.
-- [ ] **Step 3:** verificar `pytest tests/test_tui_adapters.py tests/test_command_registry.py tests/test_ai_session_panel.py -q` y smoke bajo `DISPLAY=:0.0`.
-- [ ] **Step 4:** commit `feat(ui): render OpenCode ACP events and slash commands in AI panel`.
+- [x] **Step 1:** tests con servidor ACP falso que emite `agent_thought_chunk`, `tool_call`, `permission_request` y `available_commands_update`; comprobar que el panel crea una tarjeta por evento y que `/` autocompleta comandos. Expected: FAIL.
+- [x] **Step 2:** implementar `TuiAdapter`/registry (incluido stub `agy`), `CommandRegistry` con expansión `$ARGUMENTS`/`$1`, y las tarjetas en `AISessionPanel`.
+- [x] **Step 3:** verificar `pytest tests/test_tui_adapters.py tests/test_command_registry.py tests/test_ai_session_panel.py -q` y smoke bajo `DISPLAY` (108 passed en verificación dirigida bajo Xvfb).
+- [x] **Step 4:** commit `feat(ui): render OpenCode ACP events and slash commands in AI panel`.
 
 ### T-107: Terminal PTY integrable para varias TUI (largo plazo)
 
