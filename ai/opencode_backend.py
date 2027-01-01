@@ -158,10 +158,16 @@ class OpenCodeBackend(Backend):
         elif kind == "agent_thought_chunk":
             if text and self._on_delta:
                 self._on_delta(f"<thinking>{text}</thinking>")
-        event_bus.emit(
-            Events.OPENCODE_UPDATE,
-            {"sessionId": params.get("sessionId"), "sessionUpdate": kind, "text": text[:200]},
+        payload = dict(update)
+        payload.update(
+            {
+                "sessionId": params.get("sessionId"),
+                "sessionUpdate": kind,
+                "text": text[:200],
+                "toolCallId": update.get("toolCallId") or (update.get("toolCall") or {}).get("toolCallId"),
+            }
         )
+        event_bus.emit(Events.OPENCODE_UPDATE, payload)
 
     def _resolve_permission(self, params: dict) -> dict:
         options = params.get("options") or list(_PERMISSION_OPTIONS)
@@ -181,13 +187,26 @@ class OpenCodeBackend(Backend):
         if message.get("method") != "session/request_permission":
             return
         params = message.get("params") or {}
+        tool_call = params.get("toolCall") or {}
+        event_bus.emit(
+            Events.OPENCODE_UPDATE,
+            {
+                "sessionId": params.get("sessionId"),
+                "sessionUpdate": "permission_request",
+                "toolCallId": tool_call.get("toolCallId"),
+                "title": tool_call.get("title", ""),
+                "message": str(params.get("message", "")),
+                "options": list(params.get("options") or _PERMISSION_OPTIONS),
+                "text": str(params.get("message", ""))[:200],
+            },
+        )
         outcome = self._resolve_permission(params)
         self._write({"jsonrpc": "2.0", "id": message.get("id"), "result": {"outcome": outcome}})
         event_bus.emit(
             Events.OPENCODE_PERMISSION_RESOLVED,
             {
                 "sessionId": params.get("sessionId"),
-                "toolCallId": (params.get("toolCall") or {}).get("toolCallId"),
+                "toolCallId": tool_call.get("toolCallId"),
                 "outcome": outcome,
             },
         )

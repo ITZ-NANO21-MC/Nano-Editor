@@ -45,6 +45,10 @@ Los tests de `tests/test_optional_sdk_requirement.py` validan ambos casos sin ex
 
 `tests/test_ai_chat_unified.py` valida la vista única sin `CTkTabview`, el selector de hasta 4 backends (`litellm`, `opencode`, `opencode-cli`, `opencode-sdk` si está instalado), el pin del backend frente a `AI_BACKEND_CHANGED`, el filtro de bloques `<thinking>` de ACP, el contexto implícito, el botón explícito de *Modo proyecto* y el puente con el Nano-Agent (prompt + resumen + `.nano/chat/last_chat_context.md`). Requiere `DISPLAY` (verificado con `Xvfb` directo); 86 passed en regresión dirigida junto a panel/layout/backend.
 
+## 🧩 Visor ACP y slash commands (T-106)
+
+`tests/test_tui_adapters.py` verifica el registro `TuiAdapter` (`opencode-acp`, `opencode-cli`, stub `agy`, capacidades y `CliSpec`, aislamiento de `session_key`). `tests/test_command_registry.py` cubre carga de `.md` con frontmatter `description`, precedencia proyecto > global > ACP, expansión de `$ARGUMENTS`/`$1` y autocompletado. `tests/test_ai_session_panel.py` comprueba las tarjetas plegables de pensamiento/tool/permiso (✅/❌) y el autocompletado `/` + `<Tab>`; `tests/test_opencode_backend.py` verifica el reenvío enriquecido de `tool_call`/`permission_request`. Verificación dirigida: **108 passed** bajo Xvfb directo; smoke de `App()` bajo Xvfb sin errores.
+
 ---
 
 ## 🏗️ Distribución de Tests por Módulo

@@ -1,10 +1,9 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
 > **Instantánea histórica (63 tareas de las Partes 1 y 2 + T-057…T-063): 60 completadas, 2 descartadas, 0 pendientes en ese bloque.**
-> **Fuente de verdad vigente:** `.tasks/TASKS.md` (117 tareas numeradas: 106 completadas, 2 descartadas, 9 pendientes) · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
+> **Fuente de verdad vigente:** `.tasks/TASKS.md` (117 tareas numeradas: 107 completadas, 2 descartadas, 8 pendientes) · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes vigentes (según `.tasks/TASKS.md`, 2027-01-01)
-- [ ] **T-106**: Visor estructurado de eventos ACP y slash commands con registro extensible de TUI
 - [ ] **T-105**: Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend
 - [ ] **T-087**: Infraestructura i18n (`i18n.py`, `locales/es.json`/`en.json`, `LANGUAGE`)
 - [ ] **T-088**: Traducir menús, paneles y diálogos con `t(...)` y actualizar en caliente

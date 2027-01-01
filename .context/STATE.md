@@ -5,12 +5,12 @@
 
 ## 📍 Estado Actual
 
-- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **127 tareas = 117 numeradas + 10 humanas**; de las numeradas, **106 hechas, 2 descartadas (T-019, T-040) y 9 pendientes (T-046, T-087…T-090, T-101, T-105…T-107)**.
+- **Fase activa:** Fase 3 — Extensibilidad, Snippets, Testing e IA (núcleo completado) + ADR-006 (implementada). Inventario vigente: **127 tareas = 117 numeradas + 10 humanas**; de las numeradas, **107 hechas, 2 descartadas (T-019, T-040) y 8 pendientes (T-046, T-087…T-090, T-101, T-105, T-107)**.
 - **Módulo en curso:** Fase 3 y sus propuestas de Fase 4 completas: debugger/runner/plugins/Test Explorer, snippets/performance/agente, metodología SDD, sandbox, Tavily, lectura de URLs, CoT visible, progreso agéntico, artefactos, code review, regresión del loop, contrato de backends, OpenCode ACP, selector con fallback, catálogo OpenCode, auto-inyección, serialización por sesión, catálogo de modelos y tests de contrato/integración.
-- **Siguiente bloque (secuencial desbloqueante):** T-106 → T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Completadas: T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075 → T-104. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
+- **Siguiente bloque (secuencial desbloqueante):** T-105 → T-087 → T-088 → T-089 → T-090 → T-107 → T-101 → T-046. Completadas: T-099 → T-094 → T-103 → T-095 → T-102 → T-100 → T-097 → T-108 → T-109 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075 → T-104 → T-106. Ver `Docs/plans/2026-12-12-priority-sequence.md` (5 olas: base/edición, integridad, OpenCode-administra-NanoEditor, idioma, pesado/opcional). Luego Fase 4.
 - **Versión del proyecto:** v4.0 (Modular Edition)
 - **Rama Git actual:** `main`
-- **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 9 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
+- **Bloqueos:** 0 tareas bloqueadas por decisiones humanas (T-H101…T-H110 resueltas, ADR-005). ADR-006 quedó implementada (T-064…T-074). Las 8 tareas pendientes están **planificadas y priorizadas**, no bloqueadas: cadena P0 y cadenas P1/P2 (ver plan de prioridad). T-019, T-040 descartadas.
 
 ## 🐛 Bugs conocidos (de `Docs/bug_errores_refactorizacion.md`) — v4.0.1
 
@@ -30,6 +30,7 @@
 
 > Historial anterior: `Docs/archive/state-history.md`. Conservar aquí solo las 8 entradas más recientes.
 
+- **Visor ACP y slash commands (2027-01-01):** T-106 — `ai/tui_adapters.py` (`TuiAdapter`/registry con `opencode-acp`, `opencode-cli` y stub `agy`, `CliSpec` y `session_key` aislado), `core/command_registry.py` (frontmatter `description`, `$ARGUMENTS`/`$1`, precedencia proyecto > global > ACP), eventos enriquecidos en `ai/opencode_backend.py` (`tool_call`, `tool_call_update`, `permission_request`) y tarjetas plegables + autocompletado `/` en `ui/ai_session_panel.py`. Visor solo presenta; aprobación sigue en backend. 108 passed en verificación dirigida.
 - **Panel unificado «IA Chat» (2027-01-01):** T-104 — vista única sin `CTkTabview` con selector de 4 backends (`litellm`, `opencode` ACP, `opencode-cli`, `opencode-sdk` si está instalado), `GeminiClient` con backend fijado y filtro `<thinking>`, etiquetas sin «Gemini», contexto del proyecto implícito y *Modo proyecto* como botón explícito, y puente con el Nano-Agent («Delegar al agente» pasa prompt + resumen + `.nano/chat/last_chat_context.md`; «Ver en chat» restaura el panel). `AgentPanel` intacto. 10 tests TDD nuevos; 86 passed en verificación dirigida con Xvfb.
 - **MCP automático en sesiones OpenCode (2026-12-31):** T-075 — `ai/nano_mcp_config.py` inyecta `mcp.servers.nanoeditor` vía `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/factory CLI y envía `mcpServers` en `session/new` de ACP, preservando servidores existentes; verificación de aprobación ✅/❌ (denegar por defecto, ejecutar tras aprobación). 9 tests TDD nuevos (`tests/test_mcp_autoconnect.py`, 9 passed bajo Xvfb) + 52 passed / 6 skipped en regresión acotada.
 - **Dependencia opcional SDK (2026-12-31):** T-076 — `requirements-optional.txt` declara `opencode-python-sdk` (documentado en README y `Docs/TESTING_GUIDE.md`); `ai.backend._register_optional_sdk_backend()` registra `opencode-sdk` solo si el paquete está instalado, sin romper el arranque sin él. 4 tests TDD nuevos (`tests/test_optional_sdk_requirement.py`) + 34 passed / 4 skipped en regresión acotada de backends/sesión; relevo de Agy (sin cuota 429) registrado en `nano-bus`.
@@ -44,8 +45,8 @@
 
 ## ⏭️ Siguiente Acción
 
-1. **Ola 3 (OpenCode administra NanoEditor):** T-106 — visor estructurado de eventos ACP en el panel IA y slash commands con registro extensible de TUI. Regla: no iniciar la N+1 hasta que la N pase tests y esté commiteada.
-2. Después: T-105; ola 4 T-087 → T-088 → T-089 → T-090; ola 5 T-107 → T-101 → T-046.
+1. **Ola 3 (OpenCode administra NanoEditor):** T-105 — persistir historial de conversaciones en `.nano/chat/` y reanudar por backend (`LiteLLM`, CLI `--session`, ACP `sessionId`). Regla: no iniciar la N+1 hasta que la N pase tests y esté commiteada.
+2. Después: ola 4 T-087 → T-088 → T-089 → T-090; ola 5 T-107 → T-101 → T-046.
 3. Antes de declarar completado cualquier bloque, ejecutar la suite completa y reportar explícitamente los fallos conocidos.
 
 ## 🧪 Estado de Tests
@@ -63,6 +64,6 @@
 - **Validaciones V-1…V-4 resueltas:** ver `.tasks/TASKS.md` (bloque de propuestas) y `PLAN_IMPLEMENTACION_NANOEDITOR.md`; `ruff server` nativo sustituye a `ruff-lsp`.
 
 **Tareas generadas para la fase actual**: 127 tareas (117 numeradas + 10 humanas completadas): Fase 3, propuestas de Fase 4, mantenimiento/UX, metodología SDD, ADR-006 y los bloques T-075/T-076, T-087…T-090, T-091…T-109 → ver `.tasks/TASKS.md`
-**Tareas numeradas**: 117 total · 106 completadas · 2 descartadas (T-019, T-040) · 9 pendientes (T-046, T-087…T-090, T-101, T-105…T-107) · 0 bloqueadas
+**Tareas numeradas**: 117 total · 107 completadas · 2 descartadas (T-019, T-040) · 8 pendientes (T-046, T-087…T-090, T-101, T-105, T-107) · 0 bloqueadas
 **Tareas humanas**: 10 completadas (T-H101 … T-H110 — ver `.tasks/HUMAN_TASKS.md`); decisiones registradas en ADR-005.
 **Fase 2** (cerrada): 18 tareas (15 IA, 3 Humano) → ver `.tasks/TASKS_FASE2.md`

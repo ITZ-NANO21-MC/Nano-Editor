@@ -175,3 +175,26 @@ def test_auth_required_is_friendly(tmp_path):
     process = FakeProcess(auth_error=True)
     result = _backend(tmp_path, process).generate_content("hola", "test/model")
     assert "opencode auth login" in result
+
+
+def test_tool_and_permission_events_are_emitted_for_viewer(tmp_path):
+    from event_bus import Events, event_bus
+
+    captured = []
+    subscribe = [Events.OPENCODE_UPDATE, Events.OPENCODE_PERMISSION_RESOLVED]
+
+    def capture(payload):
+        captured.append(payload)
+
+    for event in subscribe:
+        event_bus.subscribe(event, capture)
+    try:
+        process = FakeProcess()
+        _backend(tmp_path, process).generate_content("hola", "test/model")
+    finally:
+        for event in subscribe:
+            event_bus.unsubscribe(event, capture)
+
+    kinds = [item.get("sessionUpdate") for item in captured if "sessionUpdate" in item]
+    assert "permission_request" in kinds
+    assert any("toolCallId" in item for item in captured)
