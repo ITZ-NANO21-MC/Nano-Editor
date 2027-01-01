@@ -1,11 +1,9 @@
 # TAREAS IA - NanoEditor (Fase 3)
 
 > **Instantánea histórica (63 tareas de las Partes 1 y 2 + T-057…T-063): 60 completadas, 2 descartadas, 0 pendientes en ese bloque.**
-> **Fuente de verdad vigente:** `.tasks/TASKS.md` (117 tareas numeradas: 104 completadas, 2 descartadas, 11 pendientes) · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
+> **Fuente de verdad vigente:** `.tasks/TASKS.md` (117 tareas numeradas: 105 completadas, 2 descartadas, 10 pendientes) · Tareas humanas: `.tasks/HUMAN_TASKS.md`.
 
 ## Pendientes vigentes (según `.tasks/TASKS.md`, 2026-12-31)
-
-- [ ] **T-075**: MCP automático en sesión OpenCode (`OPENCODE_CONFIG_CONTENT` + `mcpServers` en ACP)
 - [ ] **T-104**: Unificar las dos pestañas de `AISessionPanel` en «IA Chat» y renombrar etiquetas engañosas
 - [ ] **T-106**: Visor estructurado de eventos ACP y slash commands con registro extensible de TUI
 - [ ] **T-105**: Persistir historial de conversaciones en `.nano/chat/` y reanudar por backend

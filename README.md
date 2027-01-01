@@ -149,7 +149,7 @@ python3 main.py
 - **Explain/Fix/Docstring/Translate/Optimize**, el autocompletado y el generador de snippets usan un cliente de asistencia derivado: con LiteLLM, sus modelos; con OpenCode, el proveedor/modelo elegido en el desplegable, ejecutado por `opencode run --format json --model <modelo>` en segundo plano.
 - Cadena de fallback de OpenCode: **ACP → CLI (`opencode-cli`) → SDK opcional (`opencode-python-sdk`) → LiteLLM**. El SDK solo se registra si está instalado.
 - El desplegable de OpenCode muestra todos los modelos de la CLI y de OpenCode Console, agrupados por familia (Anthropic, OpenAI, Google, Qwen, DeepSeek, opencode, …); los IDs reales `opencode/<modelo>` se conservan internamente. El catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
-- Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes. El servidor existe; la inyección automática en las sesiones de OpenCode y el envío de `mcpServers` por ACP siguen pendientes (T-075).
+- Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes (denegadas por defecto si no hay callback). **T-075:** `ai/nano_mcp_config.py` inyecta `mcp.servers.nanoeditor` vía `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/CLI y envía `mcpServers` en `session/new` de ACP, conservando los servidores MCP ya configurados.
 - El panel inferior es ahora un **panel de sesión IA**: pestaña *Gemini chat* y pestaña *OpenCode*, con la sesión persistente separada de la terminal de comandos del editor.
 - Los comandos del agente se invocan como `/nombre [argumentos]` y se descubren desde `~/.config/opencode/commands/`, `.opencode/commands/`, `.nano/opencode/commands/` y `.nano/commands/` (o `OPENCODE_COMMANDS_PATH`). Sustituyen `$ARGUMENTS` y pueden fijar `agent`/`model` en el frontmatter. En **Settings → Metodología del agente** hay un botón **Nuevo comando**.
 
@@ -227,14 +227,14 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 Cadena **P0, secuencial desbloqueante** — no se inicia la tarea N+1 hasta que la N pase tests y esté commiteada (detalle en `Docs/plans/2026-12-12-priority-sequence.md`):
 
 ```
-T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098
+T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075
 ```
 
 | Bloque | Tareas | Contenido |
 | :--- | :--- | :--- |
-| P0 (10) | T-099, T-094, T-095, T-102, T-100, T-091, T-093, T-096, T-092, T-098 | Reemplazo de prefijo (`claclass`), atajos, hilo de autocompletado, filtrado estilo VS Code, keywords por lenguaje, Test Explorer, recarga externa, layout, file tree y sesión |
+| P0 (12) | T-099, T-094, T-095, T-102, T-100, T-091, T-093, T-096, T-092, T-098, T-076, T-075 | Reemplazo de prefijo (`claclass`), atajos, hilo de autocompletado, filtrado estilo VS Code, keywords por lenguaje, Test Explorer, recarga externa, layout, file tree, sesión, SDK opcional y MCP automático |
 | P1 (4) | T-087 … T-090 | Catálogos JSON de i18n, traducción en caliente y respuestas de IA en español |
-| P2 (3) | T-075, T-101, T-046 | MCP automático, adaptador LSP y caché de respuestas |
+| P2 (2) | T-101, T-046 | Adaptador LSP y caché de respuestas |
 
 Tras estas cadenas viene la **Fase 4** (colaboración, CI/CD, seguridad, performance, UI/UX y release v4.0). Los bugs conocidos están en `.context/STATE.md` y `Docs/bug_errores_refactorizacion.md`.
 
