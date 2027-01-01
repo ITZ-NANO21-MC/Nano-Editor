@@ -140,7 +140,7 @@ class GeminiPanel(customtkinter.CTkFrame):
 
         self.input_entry = customtkinter.CTkEntry(
             input_frame, 
-            placeholder_text="Ask Gemini AI...",
+            placeholder_text="Pregunta a la IA...",
             height=35,
             font=("Segoe UI", 12)
         )
@@ -157,26 +157,10 @@ class GeminiPanel(customtkinter.CTkFrame):
         )
         self.send_button.grid(row=0, column=1, sticky="ew")
 
-        # Context checkbox with better styling
-        self.context_checkbox = customtkinter.CTkCheckBox(
-            self, 
-            text="Include Context", 
-            font=("Segoe UI", 11),
-            checkbox_width=16,
-            checkbox_height=16
-        )
-        self.context_checkbox.grid(row=2, column=0, sticky="w", padx=10, pady=(0, 10))
-
-        # Project Mode checkbox
-        self.project_mode_checkbox = customtkinter.CTkCheckBox(
-            self,
-            text="Project Mode",
-            font=("Segoe UI", 11),
-            checkbox_width=16,
-            checkbox_height=16,
-            text_color="#FF9800" # Orange to highlight it
-        )
-        self.project_mode_checkbox.grid(row=2, column=0, sticky="w", padx=(130, 0), pady=(0, 10))
+        # El contexto del proyecto se incluye siempre (T-104); el modo proyecto
+        # se activa explícitamente desde el botón de la cabecera de AISessionPanel.
+        self.include_context = True
+        self.project_mode = False
 
         # Setup scrolling
         self._setup_mousewheel_scrolling()
@@ -196,10 +180,18 @@ class GeminiPanel(customtkinter.CTkFrame):
         self.clear_button.grid(row=2, column=1, sticky="e", padx=10, pady=(0, 10))
 
         # Add initial welcome message
-        self._append_message("🤖 Gemini AI Assistant\nType your questions about code, debugging, or programming concepts.\n\n", "system")
+        self._append_message("🤖 Asistente IA\nEscribe tus preguntas sobre código, depuración o conceptos de programación.\n\n", "system")
+
+    def set_client(self, client) -> None:
+        """Cambia el backend de chat en caliente sin reconstruir el panel."""
+        self.gemini_client = client
+
+    def set_project_mode(self, enabled: bool) -> None:
+        """Activa o desactiva la generación explícita de estructura de proyecto."""
+        self.project_mode = bool(enabled)
 
     def send_query(self):
-        """Send query to Gemini AI with optional project context."""
+        """Send query to the AI assistant with optional project context."""
         query = self.input_entry.get().strip()
         if not query or self.is_processing:
             return
@@ -211,15 +203,13 @@ class GeminiPanel(customtkinter.CTkFrame):
         self.send_button.configure(state="disabled", text="Thinking...")
         self.input_entry.delete(0, "end")
         self.input_entry.configure(state="disabled")
-        self.context_checkbox.configure(state="disabled")
-        self.project_mode_checkbox.configure(state="disabled")
 
         # Append user message to chat history
         self._append_message(f"You: {query}\n\n", "user")
 
-        # Prepare query (with context if needed)
+        # Prepare query: el contexto del proyecto va siempre incluido (T-104).
         final_query = query
-        if self.context_checkbox.get():
+        if self.include_context:
             try:
                 project_context = self.context_provider()
                 final_query = f"{project_context}\n\nBased on the project context above, answer the following question:\n\n{query}"
@@ -227,7 +217,7 @@ class GeminiPanel(customtkinter.CTkFrame):
             except Exception as e:
                 self._append_message(f"⚠️ Failed to load project context: {str(e)}\n", "error")
 
-        if self.project_mode_checkbox.get():
+        if self.project_mode:
             self._append_message("🏗️ Project Creation Mode ACTIVE...\n", "system")
             project_inst = """
 IMPORTANT: You are in PROJECT CREATION MODE.
@@ -256,10 +246,10 @@ Return ONLY the JSON. No explanations before or after.
             self.backtick_count = 0
             self.delimiter_char = '`'
             
-            # Start Gemini response with a label
-            self.after(0, lambda: self._start_new_part("gemini", text="Gemini: ", bold=True))
+            # Start AI response with a label
+            self.after(0, lambda: self._start_new_part("gemini", text="IA: ", bold=True))
 
-            project_mode = self.project_mode_checkbox.get()
+            project_mode = self.project_mode
             if project_mode:
                 self.after(0, lambda: self._append_message("🏗️ Project Creation Mode ACTIVE. Generating structure...\n", "system"))
 
@@ -280,7 +270,7 @@ Return ONLY the JSON. No explanations before or after.
             self.after(0, self._append_message, "\n\n", "gemini")
 
                 # If project mode, apply changes
-            if self.project_mode_checkbox.get() and self.app:
+            if project_mode and self.app:
                 def _on_project_done(result, files_data):
                     self.after(0, lambda: self._append_message(f"\n{result}\n", "system"))
                     # Render files in chat if successful
@@ -424,8 +414,6 @@ Return ONLY the JSON. No explanations before or after.
             self.is_processing = False
             self.send_button.configure(state="normal", text="Send")
             self.input_entry.configure(state="normal")
-            self.context_checkbox.configure(state="normal")
-            self.project_mode_checkbox.configure(state="normal")
             self.input_entry.focus_set()
         except tkinter.TclError:
             pass
@@ -440,7 +428,7 @@ Return ONLY the JSON. No explanations before or after.
             self.chat_history = []
             
             # Add welcome message back
-            self._append_message("🤖 Gemini AI Assistant\nType your questions about code, debugging, or programming concepts.\n\n", "system")
+            self._append_message("🤖 Asistente IA\nEscribe tus preguntas sobre código, depuración o conceptos de programación.\n\n", "system")
             
         except tkinter.TclError:
             pass

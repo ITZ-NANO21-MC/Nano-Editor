@@ -150,7 +150,7 @@ python3 main.py
 - Cadena de fallback de OpenCode: **ACP → CLI (`opencode-cli`) → SDK opcional (`opencode-python-sdk`) → LiteLLM**. El SDK solo se registra si está instalado.
 - El desplegable de OpenCode muestra todos los modelos de la CLI y de OpenCode Console, agrupados por familia (Anthropic, OpenAI, Google, Qwen, DeepSeek, opencode, …); los IDs reales `opencode/<modelo>` se conservan internamente. El catálogo de LiteLLM se guarda en `.nano/model_catalog.json` al pulsar **🔄**.
 - Las tools de NanoEditor se exponen a OpenCode mediante un servidor MCP local (`ai/nano_mcp_server.py`), con aprobación ✅/❌ para las mutantes (denegadas por defecto si no hay callback). **T-075:** `ai/nano_mcp_config.py` inyecta `mcp.servers.nanoeditor` vía `OPENCODE_CONFIG_CONTENT` en `AISessionPanel`/CLI y envía `mcpServers` en `session/new` de ACP, conservando los servidores MCP ya configurados.
-- El panel inferior es ahora un **panel de sesión IA**: pestaña *Gemini chat* y pestaña *OpenCode*, con la sesión persistente separada de la terminal de comandos del editor.
+- El panel inferior es un **panel unificado «IA Chat»** (T-104): selector de backend entre `LiteLLM`, `OpenCode ACP`, `OpenCode CLI` y `OpenCode SDK` (este último solo si `opencode-python-sdk` está instalado), con etiquetas honestas (sin «Gemini»), contexto del proyecto incluido por defecto y botón explícito **«🏗️ Modo proyecto»** para generar estructura de archivos. Incluye el puente con el Nano-Agent: **«Delegar al agente»** envía el prompt más un resumen del chat y la transcripción completa en `.nano/chat/last_chat_context.md` (activable/desactivable con «Contexto del chat»), y **«Ver en chat»** vuelve a mostrar el panel. `AgentPanel` no se modifica.
 - Los comandos del agente se invocan como `/nombre [argumentos]` y se descubren desde `~/.config/opencode/commands/`, `.opencode/commands/`, `.nano/opencode/commands/` y `.nano/commands/` (o `OPENCODE_COMMANDS_PATH`). Sustituyen `$ARGUMENTS` y pueden fijar `agent`/`model` en el frontmatter. En **Settings → Metodología del agente** hay un botón **Nuevo comando**.
 
 ### Funciones de IA
@@ -227,12 +227,12 @@ En **Extensions → Tema** se elige un `.json` de tema de VSCode. Se leen `edito
 Cadena **P0, secuencial desbloqueante** — no se inicia la tarea N+1 hasta que la N pase tests y esté commiteada (detalle en `Docs/plans/2026-12-12-priority-sequence.md`):
 
 ```
-T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075
+T-099 → T-094 → T-095 → T-102 → T-100 → T-091 → T-093 → T-096 → T-092 → T-098 → T-076 → T-075 → T-104
 ```
 
 | Bloque | Tareas | Contenido |
 | :--- | :--- | :--- |
-| P0 (12) | T-099, T-094, T-095, T-102, T-100, T-091, T-093, T-096, T-092, T-098, T-076, T-075 | Reemplazo de prefijo (`claclass`), atajos, hilo de autocompletado, filtrado estilo VS Code, keywords por lenguaje, Test Explorer, recarga externa, layout, file tree, sesión, SDK opcional y MCP automático |
+| P0 (13) | T-099, T-094, T-095, T-102, T-100, T-091, T-093, T-096, T-092, T-098, T-076, T-075, T-104 | Reemplazo de prefijo (`claclass`), atajos, hilo de autocompletado, filtrado estilo VS Code, keywords por lenguaje, Test Explorer, recarga externa, layout, file tree, sesión, SDK opcional, MCP automático y panel «IA Chat» |
 | P1 (4) | T-087 … T-090 | Catálogos JSON de i18n, traducción en caliente y respuestas de IA en español |
 | P2 (2) | T-101, T-046 | Adaptador LSP y caché de respuestas |
 
