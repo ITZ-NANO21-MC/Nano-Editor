@@ -41,6 +41,10 @@ Los tests de `tests/test_optional_sdk_requirement.py` validan ambos casos sin ex
 
 `tests/test_mcp_autoconnect.py` cubre la inyección de `mcp.servers.nanoeditor` vía `OPENCODE_CONFIG_CONTENT` (`AISessionPanel` y factory CLI), el envío de `mcpServers` en `session/new` de ACP y el flujo de aprobación ✅/❌ del servidor MCP (denegación por defecto, ejecución tras aprobación). Con `DISPLAY` activo se ejecuta además el test del panel; sin display se omite (`1 skipped`).
 
+## 💬 Panel unificado «IA Chat» (T-104)
+
+`tests/test_ai_chat_unified.py` valida la vista única sin `CTkTabview`, el selector de hasta 4 backends (`litellm`, `opencode`, `opencode-cli`, `opencode-sdk` si está instalado), el pin del backend frente a `AI_BACKEND_CHANGED`, el filtro de bloques `<thinking>` de ACP, el contexto implícito, el botón explícito de *Modo proyecto* y el puente con el Nano-Agent (prompt + resumen + `.nano/chat/last_chat_context.md`). Requiere `DISPLAY` (verificado con `Xvfb` directo); 86 passed en regresión dirigida junto a panel/layout/backend.
+
 ---
 
 ## 🏗️ Distribución de Tests por Módulo

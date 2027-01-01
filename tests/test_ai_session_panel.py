@@ -1,4 +1,4 @@
-"""Tests del panel de sesión IA (modo OpenCode)."""
+"""Tests del panel de sesión IA (vista unificada «IA Chat»)."""
 import os
 import sys
 import time
@@ -31,20 +31,14 @@ def _fake_cli(tmp_path):
     return [sys.executable, str(script), "run"]
 
 
-def test_opencode_tab_sends_prompt_and_shows_response(root, tmp_path):
+def test_opencode_cli_sends_prompt_and_shows_response(root, tmp_path):
     from ui.ai_session_panel import AISessionPanel
 
     panel = AISessionPanel(root, gemini_client=object(), context_provider=lambda: "", app=None)
     try:
         panel.configure_opencode(command=_fake_cli(tmp_path), model="opencode/hy4-flash-free")
-        panel.set_mode("OpenCode")
-        panel.opencode_input.insert(0, "hola")
-        panel._send_prompt()
-        for _ in range(100):
-            root.update()
-            time.sleep(0.02)
-            if "respuesta" in panel.opencode_output.get("1.0", "end"):
-                break
-        assert "respuesta" in panel.opencode_output.get("1.0", "end")
+        assert panel.mode == "opencode-cli"
+        texto = "".join(panel.chat_client.run_gemini_stream("hola"))
+        assert "respuesta" in texto
     finally:
         panel.destroy()

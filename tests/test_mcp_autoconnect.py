@@ -135,6 +135,8 @@ def test_acp_session_new_sends_mcp_servers(tmp_path):
 
 @pytest.mark.skipif(not os.environ.get("DISPLAY"), reason="Requiere DISPLAY")
 def test_ai_session_panel_injects_mcp_config(tmp_path):
+    import time
+
     import customtkinter as ctk
 
     from ui.ai_session_panel import AISessionPanel
@@ -158,16 +160,8 @@ def test_ai_session_panel_injects_mcp_config(tmp_path):
             command=[sys.executable, str(script), "run", "--dump", str(out)],
             model="opencode/hy4-flash-free",
         )
-        assert SERVER_NAME in panel._config_content["mcp"]["servers"]
-        panel.set_mode("OpenCode")
-        panel.opencode_input.insert(0, "hola")
-        panel._send_prompt()
-        for _ in range(100):
-            root.update()
-            if out.exists():
-                break
-            import time
-            time.sleep(0.02)
+        assert SERVER_NAME in panel.chat_client.ai_client.backend.config_content["mcp"]["servers"]
+        "".join(panel.chat_client.run_gemini_stream("hola"))
         assert out.exists()
         content = json.loads(out.read_text(encoding="utf-8"))
         assert SERVER_NAME in content["mcp"]["servers"]

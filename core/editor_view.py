@@ -119,7 +119,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         # Grid configuration
         content.grid_rowconfigure(0, weight=self._EDITOR_ROW_WEIGHT)    # Editor: 70%
         content.grid_rowconfigure(1, weight=self._TERMINAL_ROW_WEIGHT)  # Terminal: 15%
-        content.grid_rowconfigure(2, weight=self._GEMINI_ROW_WEIGHT)    # Gemini panel: 15%
+        content.grid_rowconfigure(2, weight=self._GEMINI_ROW_WEIGHT)    # Panel IA Chat: 15%
         
         content.grid_columnconfigure(0, weight=0, minsize=self._SIDEBAR_MINSIZE)          # Sidebar
         content.grid_columnconfigure(1, weight=0, minsize=self._PANEL_CONTAINER_MINSIZE)  # Panel
@@ -177,7 +177,7 @@ class App(ctk.CTk, AIHandler, FileHandler):
         self.terminal_panel.grid(row=1, column=2, sticky="nsew", padx=5, pady=5)
         self.terminal = self.terminal_panel # Alias
         
-        # Gemini panel
+        # Panel IA Chat
         self.gemini_client = GeminiClient()
         self.gemini_panel = AISessionPanel(
             content,

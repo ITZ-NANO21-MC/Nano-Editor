@@ -53,6 +53,8 @@ def _safe_litellm_args(args: tuple) -> tuple:
 def _on_backend_changed(name=None) -> None:
     reset_backends()
     for client in list(_CLIENTS):
+        if getattr(client, "pinned", False):
+            continue
         role = getattr(client, "role", None)
         if role in _ROLE_KEYS:
             # T-127/T-125: un cliente por función no debe re-resolver al
