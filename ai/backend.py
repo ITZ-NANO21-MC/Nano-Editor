@@ -248,10 +248,12 @@ register_backend("opencode", _opencode_factory)
 
 
 def _opencode_cli_factory() -> Backend:
+    from ai.nano_mcp_config import mcp_config_content
     from ai.opencode_cli_backend import OpenCodeCliBackend
 
     return OpenCodeCliBackend(
-        model=config.get("OPENCODE_MODEL", "opencode/hy4-flash-free")
+        model=config.get("OPENCODE_MODEL", "opencode/hy4-flash-free"),
+        config_content=mcp_config_content(),
     )
 
 

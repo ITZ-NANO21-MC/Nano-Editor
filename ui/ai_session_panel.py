@@ -52,15 +52,16 @@ class AISessionPanel(ctk.CTkFrame):
         config_content: Optional[dict] = None,
     ) -> None:
         """Configura el backend CLI usado por la pestaña OpenCode."""
+        from ai.nano_mcp_config import mcp_config_content
         from ai.opencode_cli_backend import OpenCodeCliBackend
 
         self._command = list(command or ["opencode", "run"])
         self._model = model or self._model
-        self._config_content = config_content
+        self._config_content = mcp_config_content(config_content)
         self._backend = OpenCodeCliBackend(
             command=self._command,
             model=self._model,
-            config_content=config_content,
+            config_content=self._config_content,
         )
 
     def set_mode(self, mode: str) -> None:

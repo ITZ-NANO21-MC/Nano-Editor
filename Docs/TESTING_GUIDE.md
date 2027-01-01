@@ -37,6 +37,10 @@ python3 -c "from ai.backend import available_backends; print(available_backends(
 
 Los tests de `tests/test_optional_sdk_requirement.py` validan ambos casos sin exigir que el paquete esté instalado en el entorno de pruebas.
 
+## 🔌 Conexión automática MCP con OpenCode (T-075)
+
+`tests/test_mcp_autoconnect.py` cubre la inyección de `mcp.servers.nanoeditor` vía `OPENCODE_CONFIG_CONTENT` (`AISessionPanel` y factory CLI), el envío de `mcpServers` en `session/new` de ACP y el flujo de aprobación ✅/❌ del servidor MCP (denegación por defecto, ejecución tras aprobación). Con `DISPLAY` activo se ejecuta además el test del panel; sin display se omite (`1 skipped`).
+
 ---
 
 ## 🏗️ Distribución de Tests por Módulo

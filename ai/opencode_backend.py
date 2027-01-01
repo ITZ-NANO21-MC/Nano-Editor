@@ -10,6 +10,7 @@ from typing import Callable, Generator, Optional
 
 from ai.acp_session import SessionQueueRegistry, session_queues
 from ai.backend import Backend
+from ai.nano_mcp_config import acp_mcp_servers
 from ai.opencode_catalog import OpenCodeCatalog
 from config import config
 from event_bus import Events, event_bus
@@ -221,7 +222,7 @@ class OpenCodeBackend(Backend):
             self._capabilities = result.get("agentCapabilities") or {}
             session = self._send_request(
                 "session/new",
-                {"cwd": str(self.workspace_root), "mcpServers": []},
+                {"cwd": str(self.workspace_root), "mcpServers": acp_mcp_servers()},
             )
             self._session_id = session.get("sessionId")
             if not self._session_id:
